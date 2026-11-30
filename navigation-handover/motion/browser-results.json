@@ -1,0 +1,918 @@
+[
+  {
+    "version": "before",
+    "width": 1366,
+    "height": 844,
+    "cases": [
+      {
+        "route": "BacSi_DanhSach.html?lang=vi",
+        "heading": "Bác sĩ/Chuyên gia",
+        "elapsedMs": 451,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_DanhSach.html?lang=vi",
+        "heading": "Chuyên khoa toàn hệ thống",
+        "elapsedMs": 214,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DichVu_DanhSach.html?lang=vi",
+        "heading": "Dịch vụ & Gói khám",
+        "elapsedMs": 1328,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "HuongDan_LienHe.html?lang=vi",
+        "heading": "Liên hệ và chỉ đường",
+        "elapsedMs": 1325,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "Microsite_TTHHaTinh.html?lang=vi",
+        "heading": "Bệnh viện Đa khoa TTH Hà Tĩnh",
+        "elapsedMs": 2451,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_san-phu-khoa.html?branch=TTH+H%C3%A0+T%C4%A9nh&lang=vi",
+        "heading": "Sản phụ khoa",
+        "elapsedMs": 190,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DatLich_Offline.html?branch=TTH+H%C3%A0+T%C4%A9nh&specialty=S%E1%BA%A3n+ph%E1%BB%A5+khoa&lang=vi",
+        "heading": "Yêu cầu đặt lịch khám",
+        "elapsedMs": 1256,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_mat.html?lang=en",
+        "heading": "Mắt",
+        "elapsedMs": 168,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_mat.html?lang=vi",
+        "heading": "Mắt",
+        "elapsedMs": 151,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "Main.html?lang=vi",
+        "heading": "Chăm sóc sức khỏe toàn diện cho mọi gia đình",
+        "elapsedMs": 2863,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "BacSi_HoSo_ths-bs-nguyen-le-trang.html?lang=vi",
+        "heading": "ThS.BS Nguyễn Lê Trang",
+        "elapsedMs": 201,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DatLich_Offline.html?doctor=ThS.BS+Nguy%E1%BB%85n+L%C3%AA+Trang&branch=TTH+Qu%E1%BA%A3ng+B%C3%ACnh&lang=vi",
+        "heading": "Yêu cầu đặt lịch khám",
+        "elapsedMs": 150,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "BacSi_DanhSach.html?lang=vi",
+        "heading": "Bác sĩ/Chuyên gia",
+        "elapsedMs": 552,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_DanhSach.html?lang=vi",
+        "heading": "Chuyên khoa toàn hệ thống",
+        "elapsedMs": 1182,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DichVu_DanhSach.html?lang=vi",
+        "heading": "Dịch vụ & Gói khám",
+        "elapsedMs": 1314,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "HuongDan_LienHe.html?lang=vi",
+        "heading": "Liên hệ và chỉ đường",
+        "elapsedMs": 264,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "Microsite_TTHHaTinh.html?lang=vi",
+        "heading": "Bệnh viện Đa khoa TTH Hà Tĩnh",
+        "elapsedMs": 2434,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_san-phu-khoa.html?branch=TTH+H%C3%A0+T%C4%A9nh&lang=vi",
+        "heading": "Sản phụ khoa",
+        "elapsedMs": 172,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DatLich_Offline.html?branch=TTH+H%C3%A0+T%C4%A9nh&specialty=S%E1%BA%A3n+ph%E1%BB%A5+khoa&lang=vi",
+        "heading": "Yêu cầu đặt lịch khám",
+        "elapsedMs": 302,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_mat.html?lang=en",
+        "heading": "Mắt",
+        "elapsedMs": 151,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_mat.html?lang=vi",
+        "heading": "Mắt",
+        "elapsedMs": 166,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "Main.html?lang=vi",
+        "heading": "Chăm sóc sức khỏe toàn diện cho mọi gia đình",
+        "elapsedMs": 2745,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "BacSi_HoSo_ths-bs-nguyen-le-trang.html?lang=vi",
+        "heading": "ThS.BS Nguyễn Lê Trang",
+        "elapsedMs": 303,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DatLich_Offline.html?doctor=ThS.BS+Nguy%E1%BB%85n+L%C3%AA+Trang&branch=TTH+Qu%E1%BA%A3ng+B%C3%ACnh&lang=vi",
+        "heading": "Yêu cầu đặt lịch khám",
+        "elapsedMs": 118,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ],
+    "visibleSrcdocWrites": 24,
+    "blankAnimationFrames": 173,
+    "blankIntervalsMs": [
+      1016,
+      1010,
+      2033,
+      1024,
+      2646,
+      1117,
+      1011,
+      1017,
+      2034,
+      1018,
+      2043
+    ]
+  },
+  {
+    "version": "after",
+    "width": 1366,
+    "height": 844,
+    "cases": [
+      {
+        "route": "BacSi_DanhSach.html?lang=vi",
+        "heading": "Bác sĩ/Chuyên gia",
+        "elapsedMs": 530,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_DanhSach.html?lang=vi",
+        "heading": "Chuyên khoa toàn hệ thống",
+        "elapsedMs": 343,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DichVu_DanhSach.html?lang=vi",
+        "heading": "Dịch vụ & Gói khám",
+        "elapsedMs": 417,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "HuongDan_LienHe.html?lang=vi",
+        "heading": "Liên hệ và chỉ đường",
+        "elapsedMs": 367,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "Microsite_TTHHaTinh.html?lang=vi",
+        "heading": "Bệnh viện Đa khoa TTH Hà Tĩnh",
+        "elapsedMs": 632,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_san-phu-khoa.html?branch=TTH+H%C3%A0+T%C4%A9nh&lang=vi",
+        "heading": "Sản phụ khoa",
+        "elapsedMs": 283,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DatLich_Offline.html?branch=TTH+H%C3%A0+T%C4%A9nh&specialty=S%E1%BA%A3n+ph%E1%BB%A5+khoa&lang=vi",
+        "heading": "Yêu cầu đặt lịch khám",
+        "elapsedMs": 239,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_mat.html?lang=en",
+        "heading": "Mắt",
+        "elapsedMs": 393,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_mat.html?lang=vi",
+        "heading": "Mắt",
+        "elapsedMs": 288,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "Main.html?lang=vi",
+        "heading": "Chăm sóc sức khỏe toàn diện cho mọi gia đình",
+        "elapsedMs": 756,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "BacSi_HoSo_ths-bs-nguyen-le-trang.html?lang=vi",
+        "heading": "ThS.BS Nguyễn Lê Trang",
+        "elapsedMs": 341,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DatLich_Offline.html?doctor=ThS.BS+Nguy%E1%BB%85n+L%C3%AA+Trang&branch=TTH+Qu%E1%BA%A3ng+B%C3%ACnh&lang=vi",
+        "heading": "Yêu cầu đặt lịch khám",
+        "elapsedMs": 510,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "BacSi_DanhSach.html?lang=vi",
+        "heading": "Bác sĩ/Chuyên gia",
+        "elapsedMs": 433,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_DanhSach.html?lang=vi",
+        "heading": "Chuyên khoa toàn hệ thống",
+        "elapsedMs": 300,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DichVu_DanhSach.html?lang=vi",
+        "heading": "Dịch vụ & Gói khám",
+        "elapsedMs": 398,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "HuongDan_LienHe.html?lang=vi",
+        "heading": "Liên hệ và chỉ đường",
+        "elapsedMs": 344,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "Microsite_TTHHaTinh.html?lang=vi",
+        "heading": "Bệnh viện Đa khoa TTH Hà Tĩnh",
+        "elapsedMs": 495,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_san-phu-khoa.html?branch=TTH+H%C3%A0+T%C4%A9nh&lang=vi",
+        "heading": "Sản phụ khoa",
+        "elapsedMs": 264,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DatLich_Offline.html?branch=TTH+H%C3%A0+T%C4%A9nh&specialty=S%E1%BA%A3n+ph%E1%BB%A5+khoa&lang=vi",
+        "heading": "Yêu cầu đặt lịch khám",
+        "elapsedMs": 222,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_mat.html?lang=en",
+        "heading": "Mắt",
+        "elapsedMs": 257,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_mat.html?lang=vi",
+        "heading": "Mắt",
+        "elapsedMs": 254,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "Main.html?lang=vi",
+        "heading": "Chăm sóc sức khỏe toàn diện cho mọi gia đình",
+        "elapsedMs": 743,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "BacSi_HoSo_ths-bs-nguyen-le-trang.html?lang=vi",
+        "heading": "ThS.BS Nguyễn Lê Trang",
+        "elapsedMs": 268,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DatLich_Offline.html?doctor=ThS.BS+Nguy%E1%BB%85n+L%C3%AA+Trang&branch=TTH+Qu%E1%BA%A3ng+B%C3%ACnh&lang=vi",
+        "heading": "Yêu cầu đặt lịch khám",
+        "elapsedMs": 222,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ],
+    "visibleSrcdocWrites": 0,
+    "blankAnimationFrames": 0,
+    "blankIntervalsMs": []
+  },
+  {
+    "version": "after",
+    "width": 768,
+    "height": 844,
+    "cases": [
+      {
+        "route": "BacSi_DanhSach.html?lang=vi",
+        "heading": "Bác sĩ/Chuyên gia",
+        "elapsedMs": 1411,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_DanhSach.html?lang=vi",
+        "heading": "Chuyên khoa toàn hệ thống",
+        "elapsedMs": 166,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DichVu_DanhSach.html?lang=vi",
+        "heading": "Dịch vụ & Gói khám",
+        "elapsedMs": 282,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "HuongDan_LienHe.html?lang=vi",
+        "heading": "Liên hệ và chỉ đường",
+        "elapsedMs": 359,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "Microsite_TTHHaTinh.html?lang=vi",
+        "heading": "Bệnh viện Đa khoa TTH Hà Tĩnh",
+        "elapsedMs": 479,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_san-phu-khoa.html?branch=TTH+H%C3%A0+T%C4%A9nh&lang=vi",
+        "heading": "Sản phụ khoa",
+        "elapsedMs": 272,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DatLich_Offline.html?branch=TTH+H%C3%A0+T%C4%A9nh&specialty=S%E1%BA%A3n+ph%E1%BB%A5+khoa&lang=vi",
+        "heading": "Yêu cầu đặt lịch khám",
+        "elapsedMs": 253,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_mat.html?lang=en",
+        "heading": "Mắt",
+        "elapsedMs": 270,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_mat.html?lang=vi",
+        "heading": "Mắt",
+        "elapsedMs": 267,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "Main.html?lang=vi",
+        "heading": "Chăm sóc sức khỏe toàn diện cho mọi gia đình",
+        "elapsedMs": 678,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "BacSi_HoSo_ths-bs-nguyen-le-trang.html?lang=vi",
+        "heading": "ThS.BS Nguyễn Lê Trang",
+        "elapsedMs": 276,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DatLich_Offline.html?doctor=ThS.BS+Nguy%E1%BB%85n+L%C3%AA+Trang&branch=TTH+Qu%E1%BA%A3ng+B%C3%ACnh&lang=vi",
+        "heading": "Yêu cầu đặt lịch khám",
+        "elapsedMs": 236,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "BacSi_DanhSach.html?lang=vi",
+        "heading": "Bác sĩ/Chuyên gia",
+        "elapsedMs": 576,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_DanhSach.html?lang=vi",
+        "heading": "Chuyên khoa toàn hệ thống",
+        "elapsedMs": 289,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DichVu_DanhSach.html?lang=vi",
+        "heading": "Dịch vụ & Gói khám",
+        "elapsedMs": 374,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "HuongDan_LienHe.html?lang=vi",
+        "heading": "Liên hệ và chỉ đường",
+        "elapsedMs": 346,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "Microsite_TTHHaTinh.html?lang=vi",
+        "heading": "Bệnh viện Đa khoa TTH Hà Tĩnh",
+        "elapsedMs": 659,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_san-phu-khoa.html?branch=TTH+H%C3%A0+T%C4%A9nh&lang=vi",
+        "heading": "Sản phụ khoa",
+        "elapsedMs": 288,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DatLich_Offline.html?branch=TTH+H%C3%A0+T%C4%A9nh&specialty=S%E1%BA%A3n+ph%E1%BB%A5+khoa&lang=vi",
+        "heading": "Yêu cầu đặt lịch khám",
+        "elapsedMs": 252,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_mat.html?lang=en",
+        "heading": "Mắt",
+        "elapsedMs": 252,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_mat.html?lang=vi",
+        "heading": "Mắt",
+        "elapsedMs": 254,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "Main.html?lang=vi",
+        "heading": "Chăm sóc sức khỏe toàn diện cho mọi gia đình",
+        "elapsedMs": 856,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "BacSi_HoSo_ths-bs-nguyen-le-trang.html?lang=vi",
+        "heading": "ThS.BS Nguyễn Lê Trang",
+        "elapsedMs": 287,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DatLich_Offline.html?doctor=ThS.BS+Nguy%E1%BB%85n+L%C3%AA+Trang&branch=TTH+Qu%E1%BA%A3ng+B%C3%ACnh&lang=vi",
+        "heading": "Yêu cầu đặt lịch khám",
+        "elapsedMs": 233,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ],
+    "visibleSrcdocWrites": 0,
+    "blankAnimationFrames": 0,
+    "blankIntervalsMs": []
+  },
+  {
+    "version": "after",
+    "width": 390,
+    "height": 844,
+    "cases": [
+      {
+        "route": "BacSi_DanhSach.html?lang=vi",
+        "heading": "Bác sĩ/Chuyên gia",
+        "elapsedMs": 1347,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_DanhSach.html?lang=vi",
+        "heading": "Chuyên khoa toàn hệ thống",
+        "elapsedMs": 650,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DichVu_DanhSach.html?lang=vi",
+        "heading": "Dịch vụ & Gói khám",
+        "elapsedMs": 487,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "HuongDan_LienHe.html?lang=vi",
+        "heading": "Liên hệ và chỉ đường",
+        "elapsedMs": 345,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "Microsite_TTHHaTinh.html?lang=vi",
+        "heading": "Bệnh viện Đa khoa TTH Hà Tĩnh",
+        "elapsedMs": 529,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_san-phu-khoa.html?branch=TTH+H%C3%A0+T%C4%A9nh&lang=vi",
+        "heading": "Sản phụ khoa",
+        "elapsedMs": 197,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DatLich_Offline.html?branch=TTH+H%C3%A0+T%C4%A9nh&specialty=S%E1%BA%A3n+ph%E1%BB%A5+khoa&lang=vi",
+        "heading": "Yêu cầu đặt lịch khám",
+        "elapsedMs": 266,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_mat.html?lang=en",
+        "heading": "Mắt",
+        "elapsedMs": 271,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_mat.html?lang=vi",
+        "heading": "Mắt",
+        "elapsedMs": 289,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "Main.html?lang=vi",
+        "heading": "Chăm sóc sức khỏe toàn diện cho mọi gia đình",
+        "elapsedMs": 830,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "BacSi_HoSo_ths-bs-nguyen-le-trang.html?lang=vi",
+        "heading": "ThS.BS Nguyễn Lê Trang",
+        "elapsedMs": 284,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DatLich_Offline.html?doctor=ThS.BS+Nguy%E1%BB%85n+L%C3%AA+Trang&branch=TTH+Qu%E1%BA%A3ng+B%C3%ACnh&lang=vi",
+        "heading": "Yêu cầu đặt lịch khám",
+        "elapsedMs": 237,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "BacSi_DanhSach.html?lang=vi",
+        "heading": "Bác sĩ/Chuyên gia",
+        "elapsedMs": 548,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_DanhSach.html?lang=vi",
+        "heading": "Chuyên khoa toàn hệ thống",
+        "elapsedMs": 280,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DichVu_DanhSach.html?lang=vi",
+        "heading": "Dịch vụ & Gói khám",
+        "elapsedMs": 399,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "HuongDan_LienHe.html?lang=vi",
+        "heading": "Liên hệ và chỉ đường",
+        "elapsedMs": 371,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "Microsite_TTHHaTinh.html?lang=vi",
+        "heading": "Bệnh viện Đa khoa TTH Hà Tĩnh",
+        "elapsedMs": 416,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_san-phu-khoa.html?branch=TTH+H%C3%A0+T%C4%A9nh&lang=vi",
+        "heading": "Sản phụ khoa",
+        "elapsedMs": 267,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DatLich_Offline.html?branch=TTH+H%C3%A0+T%C4%A9nh&specialty=S%E1%BA%A3n+ph%E1%BB%A5+khoa&lang=vi",
+        "heading": "Yêu cầu đặt lịch khám",
+        "elapsedMs": 221,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_mat.html?lang=en",
+        "heading": "Mắt",
+        "elapsedMs": 271,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "ChuyenKhoa_mat.html?lang=vi",
+        "heading": "Mắt",
+        "elapsedMs": 254,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "Main.html?lang=vi",
+        "heading": "Chăm sóc sức khỏe toàn diện cho mọi gia đình",
+        "elapsedMs": 739,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "BacSi_HoSo_ths-bs-nguyen-le-trang.html?lang=vi",
+        "heading": "ThS.BS Nguyễn Lê Trang",
+        "elapsedMs": 299,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "route": "DatLich_Offline.html?doctor=ThS.BS+Nguy%E1%BB%85n+L%C3%AA+Trang&branch=TTH+Qu%E1%BA%A3ng+B%C3%ACnh&lang=vi",
+        "heading": "Yêu cầu đặt lịch khám",
+        "elapsedMs": 238,
+        "scroll": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ],
+    "visibleSrcdocWrites": 0,
+    "blankAnimationFrames": 0,
+    "blankIntervalsMs": []
+  }
+]
