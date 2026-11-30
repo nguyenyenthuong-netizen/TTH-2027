@@ -1,0 +1,41 @@
+[
+  {
+    "action": "Danh sách → hồ sơ Nguyễn Lê Trang",
+    "heading": "ThS.BS Nguyễn Lê Trang",
+    "route": "https://tth-healthcare-website.vercel.app/#BacSi_HoSo_ths-bs-nguyen-le-trang.html%3Flang%3Dvi",
+    "ready": "true",
+    "pass": true
+  },
+  {
+    "action": "Hồ sơ → đặt lịch",
+    "fields": [
+      "46 text field Nội dung quan tâm, Value: ThS.BS Nguyễn Lê Trang",
+      "55 pop up button (collapsed, settable) Bệnh viện đa khoa, Value: TTH Quảng Bình, Secondary Actions: Expand",
+      "63 text field (settable) Bác sĩ mong muốn (không bắt buộc), Value: ThS.BS Nguyễn Lê Trang",
+      "66 text field (settable) Chuyên khoa, Value: Tim mạch"
+    ],
+    "route": "https://tth-healthcare-website.vercel.app/#DatLich_Offline.html%3Fdoctor%3DThS.BS%2BNguy%25E1%25BB%2585n%2BL%25C3%25AA%2BTrang%26branch%3DTTH%2BQu%25E1%25BA%25A3ng%2BB%25C3%25ACnh%26specialty%3DTim%2Bm%25E1%25BA%25A1ch%26nav_subject%3DThS.BS%2BNguy%25E1%25BB%2585n%2BL%25C3%25AA%2BTrang%26nav_from%3DBacSi_HoSo_ths-bs-nguyen-le-trang.html%26nav_object%3DBacSi_HoSo_ths-bs-nguyen-le-trang.html%26lang%3Dvi",
+    "ready": "true",
+    "pass": true
+  },
+  {
+    "action": "Back → hồ sơ",
+    "heading": "ThS.BS Nguyễn Lê Trang",
+    "ready": "true",
+    "pass": true
+  },
+  {
+    "action": "Đổi EN giữ hồ sơ",
+    "heading": "ThS.BS Nguyễn Lê Trang",
+    "route": "https://tth-healthcare-website.vercel.app/#BacSi_HoSo_ths-bs-nguyen-le-trang.html%3Flang%3Den",
+    "ready": "true",
+    "pass": true
+  },
+  {
+    "action": "Reload giữ hồ sơ và EN",
+    "heading": "ThS.BS Nguyễn Lê Trang",
+    "route": "https://tth-healthcare-website.vercel.app/#BacSi_HoSo_ths-bs-nguyen-le-trang.html%3Flang%3Den",
+    "ready": "true",
+    "pass": true
+  }
+]

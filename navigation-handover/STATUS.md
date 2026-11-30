@@ -1,5 +1,9 @@
 # Trạng thái nguồn phát hành điều hướng TTH — 28/11/2026
 
+## Cập nhật 30/11/2026 — giật màn hình Healthcare
+
+Xem motion/README.md, motion/browser-results.json và motion/build-gate.json. Shell thay trang ngay trong iframe đang hiển thị đã được đổi sang chuẩn bị tài liệu kế tiếp rồi mới kích hoạt khi sẵn sàng; lưu vị trí cuộn/history và giữ cầu nối theo iframe hiện hành. 72 lượt chuyển sau sửa ở 1366/768/390 px không ghi nhận khung hình hiển thị chưa sẵn sàng trong phép đo; bản trước có 173 khung trong 24 lượt. 20 assertions lifecycle cùng các kiểm tra nghiệp vụ trước đều đạt. Không thay thiết kế hoặc ảnh. Biên nhận phát hành thực tế được bổ sung trong gói bàn giao mới nhất; READY vẫn phải đối chiếu nghiệm thu production.
+
 ## Cập nhật sau rà soát production
 
 Bản 6c85df8 có lỗi sai đối tượng Healthcare còn sót: thẻ chuyên khoa trỏ chung Tim mạch và hồ sơ bác sĩ dùng trang mẫu. Không dùng kết quả 675 assertions của lượt trước để kết luận toàn bộ đích đúng nội dung. Xem FOLLOWUP.md và healthcare-semantic-baseline.json. Bản hiệu chỉnh kế tiếp bổ sung phân giải 45 danh tính đã có trong nguồn, 107 assertions về danh tính/ngữ cảnh và kiểm tra trực tiếp nội dung đích trong trình duyệt. Trạng thái phát hành và nghiệm thu mới nhất nằm trong biên nhận production của gói bàn giao cùng nhánh tth-navigation-handover.

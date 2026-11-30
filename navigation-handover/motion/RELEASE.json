@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-30",
+  "scope": "Healthcare page transition flicker",
+  "source_commit": "fe16013198ea561562bb890b0350d93c545f7ee2",
+  "source_tree": "fdbc0f99e7b9d0e971da1e8c62cdbaeb4cce3224",
+  "parent_commit": "160d6f3b8d860481cda4e480c9b91880611efcc1",
+  "production": [
+    {
+      "project": "tth-healthcare-website",
+      "deployment_id": "dpl_Hjpry4MfeZjiRVUopL5XYCC2pz9W",
+      "state": "READY",
+      "url": "https://tth-healthcare-website.vercel.app/"
+    },
+    {
+      "project": "tth-website-danh-muc",
+      "deployment_id": "dpl_Cr2qSgeHZi7X333YkT9c6yS7gfTT",
+      "state": "READY",
+      "url": "https://tth-website-danh-muc.vercel.app/"
+    }
+  ],
+  "before": {
+    "transitions": 24,
+    "active_srcdoc_overwrites": 24,
+    "unready_animation_frames": 173
+  },
+  "after": {
+    "transitions": 72,
+    "widths": [
+      1366,
+      768,
+      390
+    ],
+    "active_srcdoc_overwrites": 0,
+    "unready_animation_frames": 0
+  },
+  "assertions": {
+    "existing_contract_and_identity": 138,
+    "new_shell_lifecycle": 20
+  },
+  "production_checks": {
+    "count": 5,
+    "failed": 0,
+    "evidence": "motion/production-results.json"
+  },
+  "design": "126 original page bodies and image payload preserved; Group output SHA256 unchanged",
+  "measurement_limit": "Readiness/frame lifecycle sampled in test browser, not a universal FPS/pixel or network guarantee. Hard browser reload is separate from client page transitions.",
+  "remaining_scope": "Existing demo/unconnected forms and incomplete Healthcare English content unchanged. This receipt certifies the scoped transition correction, not FINAL acceptance of the entire portfolio."
+}
