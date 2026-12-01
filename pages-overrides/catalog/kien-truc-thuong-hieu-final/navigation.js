@@ -194,16 +194,26 @@ html[data-tth-nguyen] body.portal-site #app .side[data-tth-utility] a.tth-rail-a
 html[data-tth-rail] body.portal-site #app .side[data-tth-utility] a.tth-rail-action::before,html[data-tth-rail] body.portal-site #app .side[data-tth-utility] a.tth-rail-action::after{content:none!important;display:none!important}
 html[data-tth-rail] body.portal-site #app .side[data-tth-utility] a.tth-rail-action>svg{display:block!important;flex:0 0 18px!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;margin:0!important;padding:0!important;position:static!important;transform:none!important}
 
-@media(min-width:1051px){html[data-tth-rail] body.portal-site #app .qc119-portal-nav[data-tth-rail-duplicate]{display:none!important}}
+html[data-tth-rail] body.portal-site #app .qc119-portal-nav[data-tth-rail-duplicate]{display:none!important}
+html[data-tth-rail] body.portal-site #app .tth-rail-toggle{display:none}
 @media(max-width:1050px){
- html[data-tth-rail] body.portal-site #app .qc119-portal-nav[data-tth-rail-duplicate] {
-  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible!important;
+ html[data-tth-rail] body.portal-site #app .pagebody:has(> .side[data-tth-utility]){
+  grid-template-columns:minmax(0,1fr)!important;
  }
- html[data-tth-rail] body.portal-site #app .qc119-portal-nav[data-tth-rail-duplicate]>a {
-  min-width:0!important;max-width:none!important;white-space:normal!important;overflow-wrap:anywhere;
+ html[data-tth-rail] body.portal-site #app .pagebody .side[data-tth-utility]{
+  order:-1;position:sticky!important;top:var(--tth-rail-top,100px)!important;z-index:2;
+  background:#fff!important;padding:0 12px!important;max-height:45dvh!important;overflow:auto!important;scroll-padding-top:44px;
  }
- html[data-tth-rail] body.portal-site #app .side[data-tth-mobile-tabs]{display:none!important}
- html[data-tth-rail] body.portal-site #app .pagebody:has(> .side[data-tth-mobile-tabs]){grid-template-columns:minmax(0,1fr)!important}
+ html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .tth-rail-heading{display:none!important}
+ html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .tth-rail-toggle{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  min-height:44px;padding:8px 0;border:0;background:#fff;
+  color:var(--tth-bronze,#263745);font:inherit;font-weight:700;text-align:start;cursor:pointer;
+  position:sticky;top:0;z-index:1;
+ }
+ html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .tth-rail-toggle[aria-expanded="false"] ~ :is(.tth-rail-links,.tth-rail-action){
+  display:none!important;
+ }
 }
 html[data-tth-nguyen] body.portal-site header .brand-name-stack .identity-name,
 html[data-tth-nguyen] body.portal-site header .brand-name-stack>span:first-child{color:#80541C!important;font-weight:750!important}
@@ -312,18 +322,28 @@ html[data-tth-nguyen] body.portal-site #app .qc119-portal-nav a[aria-current="pa
     const header=document.querySelector('header.header,header');
     if(header){const v=Math.ceil(header.offsetHeight+Math.max(0,header.offsetTop)+14)+'px';if(html.style.getPropertyValue('--tth-rail-top')!==v)html.style.setProperty('--tth-rail-top',v);}
     const k=page(),chosen=railGroupFor(k);
-    const layout=document.querySelector('#app > .pagebody:has(> main)');
-    if(layout && k!=='home' && !railForms.has(k) && chosen.links.length>=2 && !layout.querySelector(':scope > .side')){
-      const side=document.createElement('aside');
-      side.className='side';
-      layout.append(side);
+    const links=chosen.links;
+    const usable=k!=='home'&&!railForms.has(k)&&links.length>=2&&links.some(x=>x.k!==k);
+    if(usable){
+      let layout=document.querySelector('#app > .pagebody:has(> main)');
+      const elderContent=active==='elder'&&document.querySelector('#app > .el-wrap.el-page');
+      if(!layout&&elderContent){
+        layout=document.createElement('div');
+        layout.className='pagebody';
+        const main=document.createElement('main');
+        elderContent.before(layout);
+        layout.append(main);
+        main.append(elderContent);
+      }
+      if(layout&&!layout.querySelector(':scope > .side')){
+        const side=document.createElement('aside');
+        side.className='side';
+        layout.append(side);
+      }
     }
     for(const side of document.querySelectorAll('#app .pagebody .side')){
-      const links=chosen.links;
-      const usable=k!=='home'&&!railForms.has(k)&&links.length>=2&&links.some(x=>x.k!==k);
       if(!usable){side.setAttribute('data-tth-rail-empty','1');side.removeAttribute('data-tth-utility');side.querySelector('[data-tth-rail-owned]')?.remove();continue;}
       side.removeAttribute('data-tth-rail-empty');side.dataset.tthUtility='1';
-      side.toggleAttribute('data-tth-mobile-tabs',!!chosen.tabs);
       const title=chosen.title;
       let owned=side.querySelector(':scope > [data-tth-rail-owned]');
       if(!owned){owned=document.createElement('nav');owned.dataset.tthRailOwned='1';side.append(owned);}
@@ -334,7 +354,22 @@ html[data-tth-nguyen] body.portal-site #app .qc119-portal-nav a[aria-current="pa
         const heading=document.createElement('h3');heading.className='tth-rail-heading';heading.textContent=title;
         const list=document.createElement('div');list.className='tth-rail-links';
         for(const x of links){const a=document.createElement('a');a.href='#'+x.k;a.textContent=x.name;if(x.k===selected)a.setAttribute('aria-current',x.k===k?'page':'location');list.append(a);}
-        const nodes=[heading,list];
+        const toggle=document.createElement('button');
+        toggle.type='button';
+        toggle.className='tth-rail-toggle';
+        toggle.setAttribute('aria-expanded','false');
+        const label=document.createElement('span');
+        label.textContent=title;
+        const indicator=document.createElement('span');
+        indicator.textContent='+';
+        indicator.setAttribute('aria-hidden','true');
+        toggle.append(label,indicator);
+        toggle.addEventListener('click',()=>{
+          const expanded=toggle.getAttribute('aria-expanded')==='true';
+          toggle.setAttribute('aria-expanded',String(!expanded));
+          indicator.textContent=expanded?'+':'−';
+        });
+        const nodes=[heading,toggle,list];
         if(action){
           const a=document.createElement('a');a.className='tth-rail-action';a.href='#'+action.to;
           if(action.calendar){
