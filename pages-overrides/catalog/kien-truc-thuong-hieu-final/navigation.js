@@ -1,7 +1,7 @@
 /* Central navigation contract. No styling, brand content or patient data is changed. */
 (function () {
   'use strict';
-  const VERSION = '2026-12-01.3';
+  const VERSION = '2026-12-01.4-audit';
   const contextKeys = ['intent', 'from', 'object', 'facility', 'specialty', 'field', 'topic'];
   const medical = new Set(['bach','tri','chau','thao','phuc','tam','tth']);
   const state = { context: {}, errors: [], records: new Map() };
@@ -41,7 +41,9 @@
     }
     const clinical=/^clinical-(\d+)$/.exec(p);
     if(clinical&&d){const i=+clinical[1];const sp=active==='bach'?i:active==='tth'?(i<=4?2:i<=6?4:undefined):d.services[0]?.spec[0];if(Number.isInteger(sp))c.specialty=String(sp);}
-    const i=d?.facilities.findIndex(x=>x.route===p);
+    let i=d?.facilities?.findIndex(x=>x.route===p)??-1;
+    const routeIndex=/^med-facility-(\d+)$/.exec(p);
+    if(i<0&&routeIndex&&d?.facilities?.[Number(routeIndex[1])])i=Number(routeIndex[1]);
     if(i>=0)c.facility=String(i);
     return c;
   }
@@ -51,7 +53,7 @@
     const text=(el.textContent || el.getAttribute('aria-label') || '').trim().replace(/\s+/g,' ');
     const origin=page(); let site=el.dataset.site||active, dest=null, action='page', ctx={};
     const data=NORMALIZED[active];
-    if(el.id==='nav-recent')return {action:'back',status:history.length>1?'configured':'unavailable'};
+    if(el.id==='nav-recent')return {action:'back',status:canGoBack()?'configured':'unavailable'};
     if(el.id==='nav-up'||el.id==='nav-down')return {action:el.id==='nav-up'?'top':'bottom',status:'configured'};
     const language=/^clinicalLang\(['"](vi|en)['"]\)/.exec(inline);
     if(language)return {site:active,to:origin,action:'language',context:{...state.context},language:language[1],object:state.context.object||origin,status:'configured'};
@@ -59,6 +61,7 @@
     if(/^(?:openAdvancedSearch|search)\(/.test(inline))return {action:'search',scope:active,status:'configured'};
     if(el.tagName==='FORM')return {action:'submit',status:medical.has(active)&&origin==='guide'?'configured':'illustrative'};
     if (el.matches('[data-tth-contact]')) {dest=medical.has(active)?'guide':'contact';action='contact';}
+    else if(active==='elder'&&el.closest('footer')&&raw==='#home'&&(/Bệnh viện Răng hàm mặt và Phẫu thuật tạo hình thẩm mỹ Thái Thượng Hoàng/i.test(text)||(/Thai Thuong Hoang/i.test(text)&&/Hospital/i.test(text)))){site='tth';dest='home';}
     else if(/(?:tthContact|medContact|elContact)\(['"]call/.test(inline) || (el.closest('#elder-cta-dock')&&/Hotline/i.test(text))){
       const hotline=DATA[active].contact?.hotline;
       return {action:'hotline',external:hotline?'tel:'+hotline.replace(/[^+\d]/g,''):null,status:hotline?'configured':'unavailable'};
@@ -134,7 +137,12 @@
           const desired=pref.type==='package'?NORMALIZED[active].services.length+pref.index:pref.type==='service'?pref.index:null;
           if(svc&&desired!==null&&[...svc.options].some(x=>x.value===String(desired))&&svc.value!==String(desired)){svc.value=String(desired);svc.dispatchEvent(new Event('change',{bubbles:true}));}
         };
-        form.elements.facility?.addEventListener('change',apply);apply();
+        form.elements.facility?.addEventListener('change',apply);
+        const facility=form.elements.facility;
+        if(facility&&pref.facility!==undefined&&[...facility.options].some(x=>x.value===String(pref.facility))&&facility.value!==String(pref.facility)){
+          facility.value=String(pref.facility);facility.dispatchEvent(new Event('change',{bubbles:true}));
+        }
+        apply();
       }
     }
     if(active==='group'&&page()==='contact'){
@@ -395,7 +403,7 @@ html[data-tth-nguyen] body.portal-site #app .qc119-portal-nav a[aria-current="pa
       const r=resolve(el);if(!r)continue;
       if(el.tagName==='A'&&!el.hasAttribute('data-nav-raw'))el.dataset.navRaw=el.getAttribute('href')||'';
       let href=r.external;
-      if(r.to){el.dataset.navUrl=url(r.site,r.to,r.context);if(formPage(r.to))href=el.dataset.navUrl;}
+      if(r.to){el.dataset.navUrl=url(r.site,r.to,r.context);if(formPage(r.to)||r.site!==active)href=el.dataset.navUrl;}
       if(href&&el.tagName==='A'&&el.getAttribute('href')!==href)el.setAttribute('href',href);
       const key=JSON.stringify([active,page(),r.action,r.object,r.to,locale()]);
       el.dataset.navAction=r.action;el.dataset.navStatus=r.status;el.dataset.navUnit=active;
@@ -432,6 +440,14 @@ html[data-tth-nguyen] body.portal-site #app .qc119-portal-nav a[aria-current="pa
     if(!DATA[targetSite]||targetSite==='healthcare')return;
     e.preventDefault();e.stopImmediatePropagation();navigate(r);
   },true);
+  function groupParent(){
+    const k=page();if(k==='home')return null;
+    const groups=getRailRegistry().group||[];
+    const {group}=selectRegistryGroup(k,groups);
+    const root=group?.route?.slice(1);
+    return root&&root!==k&&railHas(root)?root:'home';
+  }
+  function canGoBack(){return active==='group'?(tthHistoryDepth()>0||groupParent()!==null):history.length>1;}
   function start(){
     state.context=parseContext();
     // Resolve native fragment links opened in a new tab against their source-page URL.
@@ -452,8 +468,8 @@ html[data-tth-nguyen] body.portal-site #app .qc119-portal-nav a[aria-current="pa
       if(/^\d+$/.test(c.specialty||''))pref.specialty=+c.specialty;return pref;
     }
     const controls=updateNavControls;
-    updateNavControls=function(){controls();const b=document.getElementById('nav-recent');if(b){b.disabled=history.length<=1;b.title=tr('Quay lại trang trước','Back to the previous page');}};
-    navBack=function(){if(history.length>1)history.back();};
+    updateNavControls=function(){controls();const b=document.getElementById('nav-recent');if(b){b.disabled=!canGoBack();b.title=tr('Quay lại trang trước','Back to the previous page');}};
+    navBack=function(){if(active!=='group'){if(history.length>1)history.back();return;}if(tthHistoryDepth()>0){history.back();return;}const dest=groupParent();if(dest)navigate({site:'group',to:dest,context:{}});};
     const write=tthWriteURL;
     tthWriteURL=function(replace=false){
       if(!formPage(page())){state.context={};const u=new URL(location.href);let changed=false;for(const k of contextKeys){if(u.searchParams.has('nav_'+k)){u.searchParams.delete('nav_'+k);changed=true;}}if(changed)history.replaceState(history.state,'',u.href);}
