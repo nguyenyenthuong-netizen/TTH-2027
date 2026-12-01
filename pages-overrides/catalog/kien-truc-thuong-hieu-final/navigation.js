@@ -1,7 +1,7 @@
 /* Central navigation contract. No styling, brand content or patient data is changed. */
 (function () {
   'use strict';
-  const VERSION = '2026-11-28.1';
+  const VERSION = '2026-12-01.1';
   const contextKeys = ['intent', 'from', 'object', 'facility', 'specialty', 'field', 'topic'];
   const medical = new Set(['bach','tri','chau','thao','phuc','tam','tth']);
   const state = { context: {}, errors: [], records: new Map() };
@@ -147,6 +147,166 @@
       }
     }
   }
+
+  // Right-hand contextual utility rail: all portal brands except TTH Healthcare.
+  // Use the existing header routes and normalized objects, never fabricate page targets.
+  const nguyenBrands=new Set(['bach','tri','chau','thao','phuc','tam']);
+  const railCSS = `
+html[data-tth-rail] body.portal-site #app .pagebody .side[data-tth-utility] {
+ box-sizing:border-box!important;min-width:0!important;align-self:start!important;
+ border-radius:8px!important;padding:16px!important;overflow-wrap:anywhere;
+}
+html[data-tth-rail] body.portal-site #app .side[data-tth-utility] > h3 {font-size:18px!important;line-height:1.35!important;margin:0 0 10px!important}
+html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .v19-side-links {display:flex!important;flex-direction:column!important;gap:2px!important}
+html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .v19-side-links > a {
+ display:block!important;min-width:0!important;padding:10px 12px!important;border-radius:4px!important;
+ font-size:15px!important;line-height:1.45!important;white-space:normal!important;
+ text-decoration:none!important;border-inline-start:3px solid transparent!important;
+}
+html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .v19-side-links > a[aria-current] {
+ font-weight:700!important;background:rgba(110,110,110,.09)!important;border-inline-start-color:currentColor!important;
+}
+html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .v19-side-links > a:hover {background:rgba(110,110,110,.06)!important}
+html[data-tth-rail] body.portal-site #app .side[data-tth-utility] :is(a,button):focus-visible {outline:2px solid currentColor!important;outline-offset:3px}
+html[data-tth-rail] body.portal-site #app .side[data-tth-utility] [data-tth-context-cta] {
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+ width:100%!important;min-height:44px!important;max-width:100%!important;white-space:normal!important;
+ padding:10px 12px!important;line-height:1.4!important;font-weight:650!important;text-align:center!important;
+ box-sizing:border-box!important;margin-top:12px!important;border-radius:6px!important;
+}
+html[data-tth-rail] body.portal-site #app .side[data-tth-utility] [data-tth-context-cta] svg {flex:0 0 18px;width:18px;height:18px}
+@media(min-width:1051px){
+ html[data-tth-rail] body.portal-site #app .pagebody .side[data-tth-utility] {
+  position:sticky!important;top:var(--tth-rail-top,100px)!important;
+  max-height:calc(100dvh - var(--tth-rail-top,100px) - 18px)!important;
+  overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;
+ }
+}
+@media(max-width:1050px){
+ html[data-tth-rail] body.portal-site #app .pagebody .side[data-tth-utility] {
+  position:relative!important;top:auto!important;max-height:none!important;overflow:visible!important;
+ }
+}
+/* Bronze is a secondary accent, not a replacement for each logo's base colour. */
+html[data-tth-nguyen] body.portal-site {--tth-bronze:#86602A;--tth-bronze-soft:#F7F1E6;--tth-bronze-line:#D8C6A3}
+html[data-tth-nguyen] body.portal-site #app .side[data-tth-utility] {border:1px solid var(--tth-bronze-line)!important;border-top:3px solid var(--tth-bronze)!important}
+html[data-tth-nguyen] body.portal-site #app .side[data-tth-utility] > h3 {color:var(--tth-bronze)!important}
+html[data-tth-nguyen] body.portal-site #app .side[data-tth-utility] .v19-side-links > a[aria-current] {
+ color:var(--tth-bronze)!important;background:var(--tth-bronze-soft)!important;border-inline-start-color:var(--tth-bronze)!important;
+}
+html[data-tth-nguyen] body.portal-site #app .side[data-tth-utility] .v19-side-links > a:hover {color:var(--tth-bronze)!important;background:var(--tth-bronze-soft)!important}
+html[data-tth-nguyen] body.portal-site :is(header,#app) :is(a,button)[data-nav-action="booking"],
+html[data-tth-nguyen] body.portal-site #app .side[data-tth-utility] [data-tth-context-cta] {
+ background:var(--tth-bronze)!important;color:white!important;border-color:var(--tth-bronze)!important;
+}
+html[data-tth-nguyen] body.portal-site header :is(a,button)[aria-current="page"] {color:var(--tth-bronze)!important}
+html[data-tth-nguyen] body.portal-site #app :is(.loc-chip,.med-kicker) {color:var(--tth-bronze)!important}
+html[data-tth-nguyen] body.portal-site #app .loc-chip {background:var(--tth-bronze-soft)!important;border-color:var(--tth-bronze-line)!important}
+`;
+  function railRoute(el){
+    const raw=el.getAttribute('data-nav-raw')||el.getAttribute('href')||'';
+    if(raw.startsWith('#'))return raw.slice(1);
+    try{const u=new URL(raw,location.href);if(u.origin===location.origin&&u.searchParams.get('site')===active)return u.searchParams.get('page')||'';}catch{}
+    return '';
+  }
+  function railHas(k){return validKey(k)&&document.getElementById('tpl-'+k)?.tagName==='TEMPLATE';}
+  function railName(a){return (a?.textContent||'').trim().replace(/[›↗→⌄▾▼]+\s*$/,'').trim();}
+  function railParent(k){
+    if(/^med-facility(?:-\d+)?$/.test(k))return ['facilities'];
+    if(/^med-doctor-\d+$/.test(k))return ['doctors','doctor'];
+    if(/^med-service-\d+$/.test(k))return ['treatment','services'];
+    if(/^med-package-\d+$/.test(k))return ['packages','treatment'];
+    if(/^med-program-\d+$/.test(k))return ['programs'];
+    if(/^clinical-\d+$/.test(k))return ['clinical','specialties','specialty'];
+    if(/^(article-|group-news-|news-)/.test(k))return ['news','media'];
+    if(/^job-/.test(k))return ['career-search','careers'];
+    if(/^(field-|member-)/.test(k))return ['ecosystem'];
+    return [];
+  }
+  function railGroups(){
+    return [...document.querySelectorAll('header details')].map(d=>{
+      const primary=d.querySelector('summary a[href],summary [data-nav-raw]');
+      const root=railRoute(primary||d.querySelector('a[href]')||d);
+      const title=railName(d.querySelector('summary .v19-menulabel')||primary||d.querySelector('summary'));
+      const links=[],seen=new Set();
+      for(const a of d.querySelectorAll('a[href]')){
+        const k=railRoute(a),name=railName(a);
+        if(!railHas(k)||!name||seen.has(k)||['med-book','med-program-register'].includes(k))continue;
+        seen.add(k);links.push({k,name});
+      }
+      return {root,title,links};
+    }).filter(g=>g.links.length);
+  }
+  function railGroup(k,groups){
+    const direct=groups.find(g=>g.root===k||g.links.some(x=>x.k===k));
+    if(direct)return {group:direct,selected:k};
+    for(const parent of railParent(k)){
+      const g=groups.find(g=>g.root===parent||g.links.some(x=>x.k===parent));
+      if(g)return {group:g,selected:parent};
+    }
+    return {group:null,selected:k};
+  }
+  function syncUtilityRail(){
+    const html=document.documentElement,enabled=active!=='healthcare'&&active!=='catalog'&&document.body.classList.contains('portal-site');
+    if(!enabled){html.removeAttribute('data-tth-rail');html.removeAttribute('data-tth-nguyen');return;}
+    html.setAttribute('data-tth-rail','1');
+    if(nguyenBrands.has(active))html.setAttribute('data-tth-nguyen','1');else html.removeAttribute('data-tth-nguyen');
+    if(!document.getElementById('tth-utility-rail-20261201')){
+      const style=document.createElement('style');style.id='tth-utility-rail-20261201';style.textContent=railCSS;document.head.append(style);
+    }
+    const header=document.querySelector('header.header,header');
+    if(header){
+      const pos=getComputedStyle(header).position;
+      const h=pos==='fixed'||pos==='sticky'?Math.max(0,header.getBoundingClientRect().bottom):header.offsetHeight;
+      const v=Math.ceil(h+14)+'px';
+      if(html.style.getPropertyValue('--tth-rail-top')!==v)html.style.setProperty('--tth-rail-top',v);
+    }
+    const k=page(),groups=railGroups(),chosen=railGroup(k,groups);
+    for(const side of document.querySelectorAll('#app .pagebody .side')){
+      side.dataset.tthUtility='1';
+      side.setAttribute('role','navigation');side.setAttribute('aria-label',tr('Điều hướng nội dung liên quan','Related content navigation'));
+      const h=side.querySelector(':scope > h3');
+      let list=side.querySelector(':scope > .v19-side-links');
+      const currentLinks=list?[...list.querySelectorAll('a[href]')]:[...side.querySelectorAll(':scope > a[href]')].filter(a=>!a.matches('.button,[data-tth-context-cta]'));
+      let links=currentLinks.map(a=>({k:railRoute(a),name:railName(a)})).filter(x=>railHas(x.k)&&x.name);
+      if(chosen.group){
+        links=chosen.group.links;
+        if(h&&chosen.group.title&&h.textContent!==chosen.group.title)h.textContent=chosen.group.title;
+      }
+      const seen=new Set();links=links.filter(x=>!seen.has(x.k)&&seen.add(x.k)&&!['med-book','med-program-register'].includes(x.k));
+      if(links.length){
+        if(!list){
+          list=document.createElement('div');list.className='v19-side-links';
+          if(h)h.after(list);else side.prepend(list);
+          for(const a of currentLinks)if(railHas(railRoute(a)))a.remove();
+        }
+        const key=JSON.stringify([active,k,locale(),links]);
+        if(list.dataset.tthUtilityKey!==key||list.querySelectorAll('a').length!==links.length||[...list.querySelectorAll('a')].some((a,i)=>railRoute(a)!==links[i].k)){
+          const nodes=links.map(x=>{const a=document.createElement('a');a.href='#'+x.k;a.textContent=x.name;return a;});
+          list.replaceChildren(...nodes);list.dataset.tthUtilityKey=key;
+        }
+        const selected=links.some(x=>x.k===k)?k:chosen.selected;
+        for(const a of list.querySelectorAll('a')){
+          const current=railRoute(a)===selected;
+          if(current){const v=selected===k?'page':'location';if(a.getAttribute('aria-current')!==v)a.setAttribute('aria-current',v);}
+          else if(a.hasAttribute('aria-current'))a.removeAttribute('aria-current');
+        }
+      }
+      // Existing contextual CTA and central contract keep the selected doctor,
+      // service, package, programme or facility. No second competing click handler.
+      const cta=side.querySelector('[data-tth-context-cta],a.button[data-nav-action="booking"],button[data-nav-action="booking"]');
+      if(cta&&cta.dataset.navAction==='booking'&&!cta.querySelector('svg')){
+        const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+        svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');
+        svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');
+        for(const d of ['M7 3v4m10-4v4M4 9h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1z','m9 15 2 2 4-4']){
+          const p=document.createElementNS(ns,'path');p.setAttribute('d',d);svg.append(p);
+        }
+        cta.prepend(svg);
+      }
+    }
+  }
+
   function scan() {
     pending=false;
     if(typeof DATA==='undefined'||!DATA[active])return;
@@ -162,6 +322,7 @@
       if(r.action==='hotline'&&r.status==='unavailable'&&el.closest('#elder-cta-dock')){const label=el.querySelector('span');const text='Hotline – '+tr('Chưa công bố','Not published');if(label&&label.textContent!==text)label.textContent=text;}
       state.records.set(key,r);
     }
+    syncUtilityRail();
     hydrate();
   }
   let pending=false;
@@ -222,6 +383,7 @@
     clinicalLang=function(l){const ctx=state.context;const result=lang(l);state.context=ctx;hydrate();schedule();return result;};
     new MutationObserver(schedule).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['href','onclick']});
     if(formPage(page())&&Object.keys(state.context).length)tthRestoreState(tthURLState());
+    window.addEventListener('resize',schedule,{passive:true});
     updateNavControls();schedule();
   }
   window.TTHNavigation={version:VERSION,url,resolve,records:()=>[...state.records.values()],errors:()=>state.errors.slice(),context:()=>({...state.context})};
