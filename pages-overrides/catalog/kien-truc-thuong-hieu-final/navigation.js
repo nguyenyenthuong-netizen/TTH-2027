@@ -1,7 +1,7 @@
 /* Central navigation contract. No styling, brand content or patient data is changed. */
 (function () {
   'use strict';
-  const VERSION = '2026-12-01.2';
+  const VERSION = '2026-12-01.3';
   const contextKeys = ['intent', 'from', 'object', 'facility', 'specialty', 'field', 'topic'];
   const medical = new Set(['bach','tri','chau','thao','phuc','tam','tth']);
   const state = { context: {}, errors: [], records: new Map() };
@@ -80,7 +80,7 @@
         catch{} }
     }
     if(!dest)return null;
-    if(dest==='med-facility')dest='facilities';
+    if(dest==='med-facility'&&document.getElementById('tpl-facilities'))dest='facilities';
     // Intent is determined by the action on the card, independently of its editorial field.
     if(/^(Kết nối hợp tác|Connect for partnerships|Partnership enquiries|Liên hệ hợp tác)/i.test(text)){
       dest=medical.has(active)?'guide':'contact';action='partnership';ctx={...objectContext(origin),...ctx,intent:'partner'};
@@ -220,8 +220,28 @@ html[data-tth-rail] body.portal-site #app .side[data-tth-utility] a.tth-rail-act
 html[data-tth-nguyen] body.portal-site #app .side[data-tth-utility] a.tth-rail-action{background:var(--tth-bronze)!important;color:white!important}
 html[data-tth-rail] body.portal-site #app .side[data-tth-utility] a.tth-rail-action::before,html[data-tth-rail] body.portal-site #app .side[data-tth-utility] a.tth-rail-action::after{content:none!important;display:none!important}
 html[data-tth-rail] body.portal-site #app .side[data-tth-utility] a.tth-rail-action>svg{display:block!important;flex:0 0 18px!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;margin:0!important;padding:0!important;position:static!important;transform:none!important}
+
+@media(min-width:1051px){html[data-tth-rail] body.portal-site #app .qc119-portal-nav[data-tth-rail-duplicate]{display:none!important}}
+@media(max-width:1050px){
+ html[data-tth-rail] body.portal-site #app .qc119-portal-nav[data-tth-rail-duplicate]{display:none!important}
+}
+html[data-tth-nguyen] body.portal-site header .brand-name-stack .identity-name,
+html[data-tth-nguyen] body.portal-site header .brand-name-stack>span:first-child{color:#80541C!important;font-weight:750!important}
+html[data-tth-nguyen] body.portal-site header .brand-name-stack .identity-description{color:#414B54!important}
+html[data-tth-nguyen] body.portal-site #app .qc119-portal-nav a[aria-current="page"]{background:#80541C!important;color:#fff!important;border-color:#80541C!important}
 `;
 
+
+  // Canonical group definitions from the existing qc119 portal navigation, not page-side remnants.
+  const railRegistryFallback={"group":[{"title":"Về TTH Group","route":"#about","children":[{"route":"#history","title":"Lịch sử phát triển"},{"route":"#vision","title":"Tầm nhìn – Sứ mệnh"},{"route":"#values","title":"Giá trị cốt lõi"},{"route":"#leadership","title":"Ban lãnh đạo"},{"route":"#chair-message","title":"Thông điệp lãnh đạo"},{"route":"#strategy","title":"Chiến lược phát triển"},{"route":"#achievements","title":"Thành tựu và ghi nhận"}]},{"title":"Hệ sinh thái","route":"#ecosystem","children":[{"route":"#field-hospital","title":"Hệ thống bệnh viện và phòng khám đa khoa"},{"route":"#field-specialty","title":"Bệnh viện chuyên khoa"},{"route":"#brands","title":"Hệ thống thương hiệu"},{"route":"#members","title":"Đơn vị thành viên"},{"route":"#network","title":"Mạng lưới hoạt động"}]},{"title":"Năng lực & hạ tầng","route":"#capacity","children":[{"route":"#topic-2","title":"Công nghệ & chuyển đổi số"},{"route":"#infrastructure","title":"Hạ tầng & dự án"},{"route":"#clinical-capacity","title":"Năng lực chuyên môn"},{"route":"#topic-1","title":"Quản trị và vận hành"},{"route":"#research","title":"Khoa học, nghiên cứu và đào tạo"}]},{"title":"Đối tác & đầu tư","route":"#partners","children":[{"route":"#partner-network","title":"Hệ sinh thái đối tác"},{"route":"#contact","title":"Liên hệ hợp tác"},{"route":"#investment","title":"Cơ hội đầu tư"},{"route":"#partner-projects","title":"Dự án hợp tác"},{"route":"#documents","title":"Hồ sơ năng lực"}]},{"title":"Phát triển bền vững","route":"#sustainability","children":[{"route":"#esg-environment","title":"Môi trường (E)"},{"route":"#esg-social","title":"Xã hội (S)"},{"route":"#esg-governance","title":"Quản trị (G)"}]},{"title":"Truyền thông","route":"#media","children":[{"route":"#news","title":"Tin tức tập đoàn"},{"route":"#press","title":"TTH trên báo chí"},{"route":"#press-release","title":"Thông cáo báo chí"},{"route":"#gallery","title":"Thư viện hình ảnh"},{"route":"#video-library","title":"Thư viện video"},{"route":"#documents","title":"Hồ sơ và tài liệu"}]},{"title":"Con người & nghề nghiệp","route":"#careers","children":[{"route":"#career-life","title":"Văn hóa & con người TTH"},{"route":"#topic-3","title":"Đào tạo & phát triển"},{"route":"#career-search","title":"Cơ hội nghề nghiệp"},{"route":"#benefits","title":"Chính sách và phúc lợi"},{"route":"#career-stories","title":"Câu chuyện nghề nghiệp"},{"route":"#recruit-process","title":"Quy trình tuyển dụng"},{"route":"#apply","title":"Ứng tuyển trực tuyến"}]}],"bach":[{"title":"Giới thiệu","route":"#about","children":[{"route":"#about","title":"Giới thiệu"},{"route":"#facilities","title":"Hệ thống bệnh viện"},{"route":"#med-proof","title":"Năng lực y khoa"},{"route":"#med-quality","title":"Chất lượng và an toàn"},{"route":"#med-equipment","title":"Công nghệ và thiết bị"}]},{"title":"Chuyên khoa","route":"#services","children":[{"route":"#services","title":"Chuyên khoa"},{"route":"#clinical-0","title":"Tai Mũi Họng"},{"route":"#clinical-1","title":"Mắt"},{"route":"#clinical-2","title":"Răng Hàm Mặt"},{"route":"#clinical-3","title":"Y học cổ truyền"},{"route":"#clinical-4","title":"Thẩm mỹ"}]},{"title":"Khám & điều trị","route":"#treatment","children":[{"route":"#treatment","title":"Dịch vụ và kỹ thuật"},{"route":"#med-packages","title":"Gói khám"},{"route":"#med-prices","title":"Chi phí và bảo hiểm"}]},{"title":"Bác sĩ","route":"#doctors","children":[{"route":"#doctors","title":"Đội ngũ bác sĩ"},{"route":"#med-book","title":"Đăng ký khám"}]},{"title":"Sống khỏe","route":"#news","children":[{"route":"#news","title":"Kiến thức sức khỏe"},{"route":"#programs","title":"Chương trình"},{"route":"#community","title":"Cộng đồng và trải nghiệm"}]},{"title":"Hướng dẫn","route":"#guide","children":[{"route":"#guide","title":"Hướng dẫn khám"},{"route":"#care","title":"Chăm sóc trước và sau khám"},{"route":"#med-rights","title":"Quyền người bệnh"},{"route":"#tth-contact-info","title":"Liên hệ"}]}],"tri":[{"title":"Giới thiệu","route":"#about","children":[{"route":"#about","title":"Giới thiệu hệ thống bệnh viện"},{"route":"#facilities","title":"Bệnh viện theo địa phương"},{"route":"#med-facility","title":"Hồ sơ cơ sở"},{"route":"#med-proof","title":"Năng lực y khoa"},{"route":"#med-quality","title":"Chất lượng và an toàn"},{"route":"#med-research","title":"Nghiên cứu và đào tạo"},{"route":"#med-cooperation","title":"Hợp tác chuyên môn"},{"route":"#med-equipment","title":"Công nghệ và thiết bị"}]},{"title":"Chuyên khoa","route":"#services","children":[{"route":"#services","title":"Tất cả nhóm chuyên môn"},{"route":"#clinical-0","title":"Tai và thính lực"},{"route":"#clinical-1","title":"Mũi và xoang"},{"route":"#clinical-2","title":"Họng và thanh quản"},{"route":"#clinical-3","title":"Tai Mũi Họng trẻ em"},{"route":"#clinical-4","title":"Rối loạn giọng nói"},{"route":"#clinical-5","title":"Rối loạn thăng bằng"},{"route":"#clinical-6","title":"Ngáy và giấc ngủ"},{"route":"#clinical-7","title":"Sàng lọc và dự phòng"}]},{"title":"Khám & điều trị","route":"#treatment","children":[{"route":"#treatment","title":"Dịch vụ và kỹ thuật"},{"route":"#med-packages","title":"Gói khám"},{"route":"#med-prices","title":"Chi phí và bảo hiểm"}]},{"title":"Bác sĩ","route":"#doctors","children":[{"route":"#doctors","title":"Đội ngũ bác sĩ"},{"route":"#med-book","title":"Đặt lịch khám"}]},{"title":"Sống khỏe","route":"#news","children":[{"route":"#news","title":"Kiến thức sức khỏe"},{"route":"#programs","title":"Chương trình"},{"route":"#community","title":"Cộng đồng và trải nghiệm"},{"route":"#med-reviews","title":"Câu chuyện khách hàng"}]},{"title":"Hướng dẫn","route":"#guide","children":[{"route":"#guide","title":"Hướng dẫn người bệnh"},{"route":"#care","title":"Chăm sóc trước và sau khám"},{"route":"#med-rights","title":"Quyền người bệnh"},{"route":"#tth-contact-info","title":"Liên hệ"}]}],"chau":[{"title":"Giới thiệu","route":"#about","children":[{"route":"#about","title":"Giới thiệu hệ thống bệnh viện"},{"route":"#facilities","title":"Bệnh viện theo địa phương"},{"route":"#med-facility","title":"Hồ sơ cơ sở"},{"route":"#med-proof","title":"Năng lực y khoa"},{"route":"#med-quality","title":"Chất lượng và an toàn"},{"route":"#med-research","title":"Nghiên cứu và đào tạo"},{"route":"#med-cooperation","title":"Hợp tác chuyên môn"},{"route":"#med-equipment","title":"Công nghệ và thiết bị"}]},{"title":"Chuyên khoa","route":"#services","children":[{"route":"#services","title":"Tất cả nhóm chuyên môn"},{"route":"#clinical-0","title":"Tật khúc xạ"},{"route":"#clinical-1","title":"Mắt trẻ em"},{"route":"#clinical-2","title":"Giác mạc và bề mặt nhãn cầu"},{"route":"#clinical-3","title":"Đục thủy tinh thể"},{"route":"#clinical-4","title":"Glôcôm"},{"route":"#clinical-5","title":"Võng mạc và dịch kính"},{"route":"#clinical-6","title":"Mắt do bệnh toàn thân"},{"route":"#clinical-7","title":"Khám mắt định kỳ"}]},{"title":"Khám & điều trị","route":"#treatment","children":[{"route":"#treatment","title":"Dịch vụ và kỹ thuật"},{"route":"#med-packages","title":"Gói khám"},{"route":"#med-prices","title":"Chi phí và bảo hiểm"}]},{"title":"Bác sĩ","route":"#doctors","children":[{"route":"#doctors","title":"Đội ngũ bác sĩ"},{"route":"#med-book","title":"Đặt lịch khám"}]},{"title":"Sống khỏe","route":"#news","children":[{"route":"#news","title":"Kiến thức sức khỏe"},{"route":"#programs","title":"Chương trình"},{"route":"#community","title":"Cộng đồng và trải nghiệm"},{"route":"#med-reviews","title":"Câu chuyện khách hàng"}]},{"title":"Hướng dẫn","route":"#guide","children":[{"route":"#guide","title":"Hướng dẫn người bệnh"},{"route":"#care","title":"Chăm sóc trước và sau khám"},{"route":"#med-rights","title":"Quyền người bệnh"},{"route":"#tth-contact-info","title":"Liên hệ"}]}],"thao":[{"title":"Giới thiệu","route":"#about","children":[{"route":"#about","title":"Giới thiệu hệ thống bệnh viện"},{"route":"#facilities","title":"Bệnh viện theo địa phương"},{"route":"#med-facility","title":"Hồ sơ cơ sở"},{"route":"#med-proof","title":"Năng lực y khoa"},{"route":"#med-quality","title":"Chất lượng và an toàn"},{"route":"#med-research","title":"Nghiên cứu và đào tạo"},{"route":"#med-cooperation","title":"Hợp tác chuyên môn"},{"route":"#med-equipment","title":"Công nghệ và thiết bị"}]},{"title":"Chuyên khoa","route":"#services","children":[{"route":"#services","title":"Tất cả nhóm chuyên môn"},{"route":"#clinical-0","title":"Nha khoa tổng quát"},{"route":"#clinical-1","title":"Nội nha"},{"route":"#clinical-2","title":"Nha chu"},{"route":"#clinical-3","title":"Chỉnh nha"},{"route":"#clinical-4","title":"Phục hình răng"},{"route":"#clinical-5","title":"Cấy ghép implant"},{"route":"#clinical-6","title":"Nha khoa trẻ em"},{"route":"#clinical-7","title":"Tiểu phẫu răng miệng"}]},{"title":"Khám & điều trị","route":"#treatment","children":[{"route":"#treatment","title":"Dịch vụ và kỹ thuật"},{"route":"#med-packages","title":"Gói khám"},{"route":"#med-prices","title":"Chi phí và bảo hiểm"}]},{"title":"Bác sĩ","route":"#doctors","children":[{"route":"#doctors","title":"Đội ngũ bác sĩ"},{"route":"#med-book","title":"Đặt lịch khám"}]},{"title":"Sống khỏe","route":"#news","children":[{"route":"#news","title":"Kiến thức sức khỏe"},{"route":"#programs","title":"Chương trình"},{"route":"#community","title":"Cộng đồng và trải nghiệm"},{"route":"#med-reviews","title":"Câu chuyện khách hàng"}]},{"title":"Hướng dẫn","route":"#guide","children":[{"route":"#guide","title":"Hướng dẫn người bệnh"},{"route":"#care","title":"Chăm sóc trước và sau khám"},{"route":"#med-rights","title":"Quyền người bệnh"},{"route":"#tth-contact-info","title":"Liên hệ"}]}],"phuc":[{"title":"Giới thiệu","route":"#about","children":[{"route":"#about","title":"Giới thiệu hệ thống bệnh viện"},{"route":"#facilities","title":"Bệnh viện theo địa phương"},{"route":"#med-facility","title":"Hồ sơ cơ sở"},{"route":"#med-proof","title":"Năng lực y khoa"},{"route":"#med-quality","title":"Chất lượng và an toàn"},{"route":"#med-research","title":"Nghiên cứu và đào tạo"},{"route":"#med-cooperation","title":"Hợp tác chuyên môn"},{"route":"#med-equipment","title":"Công nghệ và thiết bị"}]},{"title":"Chuyên khoa","route":"#services","children":[{"route":"#services","title":"Tất cả nhóm chuyên môn"},{"route":"#clinical-0","title":"Cơ xương khớp"},{"route":"#clinical-1","title":"Phục hồi chức năng thần kinh"},{"route":"#clinical-2","title":"Phục hồi sau chấn thương"},{"route":"#clinical-3","title":"Y học cổ truyền"},{"route":"#clinical-4","title":"Châm cứu và trị liệu"},{"route":"#clinical-5","title":"Vật lý trị liệu"},{"route":"#clinical-6","title":"Dưỡng sinh và phòng bệnh"},{"route":"#clinical-7","title":"Chăm sóc người cao tuổi"}]},{"title":"Khám & điều trị","route":"#treatment","children":[{"route":"#treatment","title":"Dịch vụ và kỹ thuật"},{"route":"#med-packages","title":"Gói khám"},{"route":"#med-prices","title":"Chi phí và bảo hiểm"}]},{"title":"Bác sĩ","route":"#doctors","children":[{"route":"#doctors","title":"Đội ngũ bác sĩ"},{"route":"#med-book","title":"Đặt lịch khám"}]},{"title":"Sống khỏe","route":"#news","children":[{"route":"#news","title":"Kiến thức sức khỏe"},{"route":"#programs","title":"Chương trình"},{"route":"#community","title":"Cộng đồng và trải nghiệm"},{"route":"#med-reviews","title":"Câu chuyện khách hàng"}]},{"title":"Hướng dẫn","route":"#guide","children":[{"route":"#guide","title":"Hướng dẫn người bệnh"},{"route":"#care","title":"Chăm sóc trước và sau khám"},{"route":"#med-rights","title":"Quyền người bệnh"},{"route":"#tth-contact-info","title":"Liên hệ"}]}],"tam":[{"title":"Giới thiệu","route":"#about","children":[{"route":"#about","title":"Giới thiệu hệ thống bệnh viện"},{"route":"#facilities","title":"Bệnh viện theo địa phương"},{"route":"#med-facility","title":"Hồ sơ cơ sở"},{"route":"#med-proof","title":"Năng lực y khoa"},{"route":"#med-quality","title":"Chất lượng và an toàn"},{"route":"#med-research","title":"Nghiên cứu và đào tạo"},{"route":"#med-cooperation","title":"Hợp tác chuyên môn"},{"route":"#med-equipment","title":"Công nghệ và thiết bị"}]},{"title":"Chuyên khoa","route":"#services","children":[{"route":"#services","title":"Tất cả nhóm chuyên môn"},{"route":"#clinical-0","title":"Thăm khám và tư vấn thẩm mỹ"},{"route":"#clinical-1","title":"Chăm sóc da"},{"route":"#clinical-2","title":"Thẩm mỹ không phẫu thuật"},{"route":"#clinical-3","title":"Tạo hình vùng mặt"},{"route":"#clinical-4","title":"Tạo hình vùng mắt"},{"route":"#clinical-5","title":"Tạo hình vùng mũi"},{"route":"#clinical-6","title":"Tạo hình cơ thể"},{"route":"#clinical-7","title":"Theo dõi sau can thiệp"}]},{"title":"Khám & điều trị","route":"#treatment","children":[{"route":"#treatment","title":"Dịch vụ và kỹ thuật"},{"route":"#med-packages","title":"Gói khám"},{"route":"#med-prices","title":"Chi phí và bảo hiểm"}]},{"title":"Bác sĩ","route":"#doctors","children":[{"route":"#doctors","title":"Đội ngũ bác sĩ"},{"route":"#med-book","title":"Đặt lịch khám"}]},{"title":"Sống khỏe","route":"#news","children":[{"route":"#news","title":"Kiến thức sức khỏe"},{"route":"#programs","title":"Chương trình"},{"route":"#community","title":"Cộng đồng và trải nghiệm"},{"route":"#med-reviews","title":"Câu chuyện khách hàng"}]},{"title":"Hướng dẫn","route":"#guide","children":[{"route":"#guide","title":"Hướng dẫn người bệnh"},{"route":"#care","title":"Chăm sóc trước và sau khám"},{"route":"#med-rights","title":"Quyền người bệnh"},{"route":"#tth-contact-info","title":"Liên hệ"}]}],"tth":[{"title":"Giới thiệu","route":"#about","children":[{"route":"#about","title":"Tổng quan bệnh viện"},{"route":"#med-facility","title":"Thông tin bệnh viện"},{"route":"#med-proof","title":"Năng lực y khoa"},{"route":"#med-quality","title":"Chất lượng và an toàn"},{"route":"#med-research","title":"Nghiên cứu và đào tạo"},{"route":"#med-cooperation","title":"Hợp tác chuyên môn"},{"route":"#med-equipment","title":"Công nghệ và thiết bị"}]},{"title":"Chuyên khoa","route":"#services","children":[{"route":"#services","title":"Tất cả nhóm chuyên môn"},{"route":"#clinical-0","title":"Nha khoa tổng quát"},{"route":"#clinical-1","title":"Nội nha và nha chu"},{"route":"#clinical-2","title":"Chỉnh nha"},{"route":"#clinical-3","title":"Phục hình và implant"},{"route":"#clinical-4","title":"Phẫu thuật hàm mặt"},{"route":"#clinical-5","title":"Tạo hình vùng mặt"},{"route":"#clinical-6","title":"Thẩm mỹ không phẫu thuật"},{"route":"#clinical-7","title":"Chăm sóc sau điều trị"}]},{"title":"Khám & điều trị","route":"#treatment","children":[{"route":"#treatment","title":"Dịch vụ và kỹ thuật"},{"route":"#med-packages","title":"Gói khám"},{"route":"#med-prices","title":"Chi phí và bảo hiểm"}]},{"title":"Bác sĩ","route":"#doctors","children":[{"route":"#doctors","title":"Đội ngũ bác sĩ"},{"route":"#med-book","title":"Đặt lịch khám"}]},{"title":"Sống khỏe","route":"#news","children":[{"route":"#news","title":"Kiến thức sức khỏe"},{"route":"#programs","title":"Chương trình"},{"route":"#community","title":"Cộng đồng và trải nghiệm"},{"route":"#med-reviews","title":"Câu chuyện khách hàng"}]},{"title":"Hướng dẫn","route":"#guide","children":[{"route":"#guide","title":"Hướng dẫn người bệnh"},{"route":"#care","title":"Chăm sóc trước và sau khám"},{"route":"#med-rights","title":"Quyền người bệnh"},{"route":"#tth-contact-info","title":"Liên hệ"}]}],"elder":[{"title":"Giới thiệu","route":"#about","children":[{"route":"#about","title":"Tổng quan"},{"route":"#team","title":"Đội ngũ"},{"route":"#safety","title":"An toàn và chất lượng"}]},{"title":"Dịch vụ chăm sóc","route":"#care","children":[{"route":"#care","title":"Dịch vụ chăm sóc"},{"route":"#daily","title":"Sinh hoạt hằng ngày"},{"route":"#nutrition","title":"Dinh dưỡng"},{"route":"#mobility","title":"Vận động"},{"route":"#memory","title":"Tinh thần và nhận thức"},{"route":"#shortstay","title":"Hình thức lưu trú"}]},{"title":"Không gian sống","route":"#facilities","children":[{"route":"#facilities","title":"Không gian sống"},{"route":"#rooms","title":"Phòng ở và tiện ích"}]},{"title":"Sống khỏe","route":"#news","children":[{"route":"#news","title":"Kiến thức chăm sóc"},{"route":"#programs","title":"Hoạt động"},{"route":"#family","title":"Kết nối gia đình"}]},{"title":"Hướng dẫn","route":"#guide","children":[{"route":"#guide","title":"Quy trình tiếp nhận"},{"route":"#fees","title":"Chi phí"},{"route":"#rights","title":"Quyền người cao tuổi"},{"route":"#contact","title":"Liên hệ tư vấn"}]}]};
+  let railRegistry;
+  function getRailRegistry(){
+    if(railRegistry)return railRegistry;
+    const src=document.getElementById('qc119-portal-nav-js')?.textContent||'';
+    const marker='const groups=',start=src.indexOf(marker),end=src.indexOf(';const ',start+marker.length);
+    try{if(start>=0&&end>start)railRegistry=JSON.parse(src.slice(start+marker.length,end));}catch{}
+    return railRegistry||railRegistryFallback;
+  }
   function railRoute(el){
     if(!el)return '';
     const raw=el.getAttribute('data-nav-raw')||el.getAttribute('href')||'';
@@ -229,49 +249,62 @@ html[data-tth-rail] body.portal-site #app .side[data-tth-utility] a.tth-rail-act
     try{const u=new URL(raw,location.href);if(u.origin===location.origin&&(!u.searchParams.has('site')||u.searchParams.get('site')===active))return u.searchParams.get('page')||u.hash.slice(1);}catch{}
     return '';
   }
-  const railHas=k=>validKey(k)&&document.getElementById('tpl-'+k)?.tagName==='TEMPLATE';
-  const railName=a=>(a?.textContent||'').trim().replace(/[›↗→⌄▾▼]+\s*$/,'').trim();
-  const railForms=new Set(['med-book','med-program-register','apply','privacy','terms']);
-  function railLinks(scope){
-    const seen=new Set(),list=[];
-    for(const a of scope?.querySelectorAll('a[href],a[data-nav-raw]')||[]){
-      if(a.closest('[data-tth-rail-owned]')||a.matches('[data-tth-context-cta]'))continue;
-      const k=railRoute(a),name=railName(a);
-      if(!railHas(k)||!name||seen.has(k)||railForms.has(k)||/^(đặt lịch|book an appointment|đăng ký|register|liên hệ tư vấn|contact for advice)/i.test(name))continue;
-      seen.add(k);list.push({k,name});
-    }
-    return list;
-  }
+  function railCanonical(k){return k==='med-facility'&&document.getElementById('tpl-facilities')?'facilities':k;}
+  const railHas=k=>validKey(k)&&(document.getElementById('tpl-'+k)?.tagName==='TEMPLATE'||(k==='tth-contact-info'&&!!document.getElementById(k)));
+  const railName=a=>(a?.querySelector('span:not(.un-chevron)')?.textContent||a?.textContent||'').trim().replace(/[›↗→⌄▾▼]+\s*$/,'').trim();
+  const railForms=new Set(['med-book','med-program-register','el-form','apply','privacy','terms']);
+  const railEnglish={'Giới thiệu':'About','Chuyên khoa':'Specialties','Khám & điều trị':'Examination & treatment','Bác sĩ':'Doctors','Sống khỏe':'Healthy living','Hướng dẫn':'Patient guide','Bệnh viện theo địa phương':'Hospitals by location','Hồ sơ cơ sở':'Facility profile','Năng lực y khoa':'Clinical capabilities','Chất lượng và an toàn':'Quality and safety','Nghiên cứu và đào tạo':'Research and training','Hợp tác chuyên môn':'Clinical partnerships','Công nghệ và thiết bị':'Technology and equipment','Dịch vụ và kỹ thuật':'Services and procedures','Gói khám':'Health packages','Chi phí và bảo hiểm':'Costs and insurance','Kiến thức sức khỏe':'Health knowledge','Chương trình':'Programmes','Cộng đồng và trải nghiệm':'Community and experiences','Câu chuyện khách hàng':'Patient stories','Hướng dẫn người bệnh':'Patient guide','Chăm sóc trước và sau khám':'Before and after your visit','Quyền người bệnh':'Patient rights','Liên hệ':'Contact','Đội ngũ bác sĩ':'Medical team'};
+  const railTranslate=t=>locale()==='en'?(railEnglish[t]||(typeof clinicalDictionary!=='undefined'?clinicalDictionary[t]:null)||t):t;
   function railParent(k){
-    if(/^med-facility(?:-\d+)?$/.test(k))return ['facilities'];
-    if(/^med-doctor-\d+$/.test(k))return ['doctors','doctor'];
-    if(/^med-service-\d+$/.test(k))return ['treatment','services'];
-    if(/^med-package-\d+$/.test(k))return ['packages','treatment'];
+    if(/^med-facility(?:-\d+)?$/.test(k))return ['facilities','med-facility'];
+    if(/^med-doctor-\d+$/.test(k))return ['doctors'];
+    if(/^med-service-\d+$/.test(k))return ['treatment'];
+    if(/^med-package-\d+$/.test(k))return ['med-packages','treatment'];
     if(/^med-program-\d+$/.test(k))return ['programs'];
-    if(/^clinical-\d+$/.test(k))return ['clinical','specialties','specialty'];
+    if(/^med-equipment-/.test(k))return ['med-equipment'];
+    if(/^health-article-/.test(k))return ['news'];
     if(/^(article-|group-news-|news-)/.test(k))return ['news','media'];
     if(/^job-/.test(k))return ['career-search','careers'];
     if(/^(field-|member-)/.test(k))return ['ecosystem'];
     return [];
   }
-  function railGroups(){
-    return [...document.querySelectorAll('header details')].map(d=>{
-      const primary=d.querySelector('summary a[href],summary [data-nav-raw]');
-      const root=d.dataset.v19Root||railRoute(primary||d.querySelector('a[href]'));
-      const title=railName(d.querySelector('summary .v19-menulabel')||primary||d.querySelector('summary'));
-      const links=railLinks(d);
-      if(railHas(root)&&title&&!links.some(x=>x.k===root))links.unshift({k:root,name:title});
-      return {root,title,links};
-    }).filter(g=>g.links.length);
+  function registryEntries(g){
+    const seen=new Set();
+    return [{route:g.route,title:g.title},...g.children].map(x=>({k:railCanonical(x.route.slice(1)),name:x.title})).filter(x=>!seen.has(x.k)&&seen.add(x.k));
   }
-  function railGroup(k,groups){
-    const direct=groups.find(g=>g.root===k||g.links.some(x=>x.k===k));
-    if(direct)return {group:direct,selected:k};
+  function selectRegistryGroup(k,groups,preferredRoot){
+    const direct=groups.filter(g=>registryEntries(g).some(x=>x.k===k));
+    if(direct.length)return {group:direct.find(g=>g.route.slice(1)===preferredRoot)||direct[0],selected:k};
     for(const parent of railParent(k)){
-      const g=groups.find(g=>g.root===parent||g.links.some(x=>x.k===parent));
+      const g=groups.find(x=>registryEntries(x).some(y=>y.k===parent));
       if(g)return {group:g,selected:parent};
     }
     return {group:null,selected:k};
+  }
+  function railMenuGroup(root){
+    return [...document.querySelectorAll('header details')].find(d=>d.dataset.v19Root===root||railRoute(d.querySelector('summary a[href],summary [data-nav-raw]'))===root);
+  }
+  function railGroupFor(k){
+    const groups=getRailRegistry()[active]||[];
+    const app=document.getElementById('app');
+    const tabs=app?.querySelector('.qc119-portal-nav');
+    const live=[...(tabs?.querySelectorAll('a[href]')||[])].map(el=>({k:railCanonical(railRoute(el)),name:railName(el)})).filter(x=>x.k&&x.name);
+    const currentMenu=[...document.querySelectorAll('header details')].find(d=>d.matches('.accepted-current,.v19-active,[aria-current="page"]'));
+    const preferredRoot=railRoute(currentMenu?.querySelector('summary a[href]'))||currentMenu?.dataset.v19Root||live[0]?.k;
+    const {group,selected}=selectRegistryGroup(k,groups,preferredRoot);
+    // The horizontal navigator is another rendering of the same registry. Never
+    // merge a legacy .side link into it. Header is used only for labels.
+    if(!group)return {title:'',links:[],selected,tabs:null};
+    const root=group.route.slice(1),menu=railMenuGroup(root);
+    const menuLabels=new Map([...menu?.querySelectorAll('a[href],a[data-nav-raw]')||[]].map(el=>[railCanonical(railRoute(el)),railName(el)]));
+    const liveIsCurrent=live.some(x=>x.k===k)&&live.some(x=>x.k===root);
+    const liveLabels=new Map(liveIsCurrent?live.map(x=>[x.k,x.name]):[]);
+    const title=railName(menu?.querySelector('summary .v19-menulabel,summary .tth-menu-primary,summary a'))||liveLabels.get(root)||railTranslate(group.title);
+    const seen=new Set();
+    const links=registryEntries(group).filter(x=>railHas(x.k)&&!railForms.has(x.k)&&!seen.has(x.k)&&seen.add(x.k)).map(x=>({
+      k:x.k,name:locale()==='en'?(menuLabels.get(x.k)||railTranslate(x.name)):(liveLabels.get(x.k)||menuLabels.get(x.k)||railTranslate(x.name))
+    }));
+    return {title,links,selected,tabs:liveIsCurrent?tabs:null};
   }
   function railAction(k){
     if(medical.has(active)){
@@ -292,15 +325,13 @@ html[data-tth-rail] body.portal-site #app .side[data-tth-utility] a.tth-rail-act
     }
     const header=document.querySelector('header.header,header');
     if(header){const v=Math.ceil(header.offsetHeight+Math.max(0,header.offsetTop)+14)+'px';if(html.style.getPropertyValue('--tth-rail-top')!==v)html.style.setProperty('--tth-rail-top',v);}
-    const k=page(),chosen=railGroup(k,railGroups());
+    const k=page(),chosen=railGroupFor(k);
     for(const side of document.querySelectorAll('#app .pagebody .side')){
-      const h=side.querySelector(':scope > h3'),tpl=document.getElementById('tpl-'+k);
-      const merged=[...(chosen.group?.links||[]),...railLinks(tpl?.content?.querySelector('.side')),...railLinks(side)],seen=new Set();
-      const links=merged.filter(x=>!seen.has(x.k)&&seen.add(x.k));
+      const links=chosen.links;
       const usable=k!=='home'&&!railForms.has(k)&&links.length>=2&&links.some(x=>x.k!==k);
       if(!usable){side.setAttribute('data-tth-rail-empty','1');side.removeAttribute('data-tth-utility');side.querySelector('[data-tth-rail-owned]')?.remove();continue;}
       side.removeAttribute('data-tth-rail-empty');side.dataset.tthUtility='1';
-      const title=chosen.group?.title||railName(h)||tr('Nội dung liên quan','Related content');
+      const title=chosen.title;
       let owned=side.querySelector(':scope > [data-tth-rail-owned]');
       if(!owned){owned=document.createElement('nav');owned.dataset.tthRailOwned='1';side.append(owned);}
       owned.setAttribute('aria-label',title);
@@ -323,6 +354,9 @@ html[data-tth-rail] body.portal-site #app .side[data-tth-utility] a.tth-rail-act
         owned.replaceChildren(...nodes);owned.dataset.railKey=key;
       }
     }
+    const hasRail=!!document.querySelector('#app .pagebody .side[data-tth-utility] [data-tth-rail-owned]');
+    if(hasRail&&chosen.tabs)chosen.tabs.setAttribute('data-tth-rail-duplicate','1');
+    for(const n of document.querySelectorAll('#app .qc119-portal-nav[data-tth-rail-duplicate]'))if(!hasRail||n!==chosen.tabs)n.removeAttribute('data-tth-rail-duplicate');
   }
 
   function scan() {
