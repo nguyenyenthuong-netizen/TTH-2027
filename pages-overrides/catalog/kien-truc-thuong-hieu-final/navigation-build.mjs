@@ -1,5 +1,57 @@
 import {readFileSync} from 'node:fs';
 export function assertStableRouting(data,registry){for(const [site,types] of Object.entries(registry))for(const [type,records]of Object.entries(types))for(const [i,expected]of records.entries()){const actual=data[site]?.[type]?.[i];if(!actual||(actual.id||actual.route||actual.name)!==expected.id||actual.name!==expected.name)throw Error('Stable navigation identity changed: '+site+'/'+type+'/'+i+'; migrate the route registry and profile together');}}
+// Full directories use wrapping rows. Home previews retain their carousel.
+function prepareBachDirectories(sites) {
+  const layouts = {services: 'nb-specialties', news: 'hn-grid'};
+  sites.bach.body = sites.bach.body.replace(/(<template id="tpl-([^"]+)">)([\s\S]*?)(<\/template>)/g,
+    (template, open, route, body, close) => {
+      const grid = layouts[route];
+      if (!grid) return template;
+      const classes = new RegExp('(class="[^"]*\\b' + grid + '\\b[^"]*)(")');
+      if (!classes.test(body)) throw Error('Missing Nguyên Bách directory: ' + route);
+      return open + body.replace(classes, '$1 tth-directory-grid$2') + close;
+    });
+}
+
+export function prepareDirectoryLayout(html) {
+  const swipe = "if(n>4||(g.matches('.qc103-required-media')&&innerWidth<=650&&n>1))";
+  const balance = "g.matches('.pkg-final-grid,.hn-grid,.hc-program-grid')";
+  if (html.split(swipe).length !== 2 || html.split(balance).length !== 2) {
+    throw Error('Legacy card layout rules changed');
+  }
+  return html.replace(swipe,
+    "if(!g.matches('.tth-directory-grid')&&(n>4||(g.matches('.qc103-required-media')&&innerWidth<=650&&n>1)))")
+    .replace(balance, "g.matches('.pkg-final-grid,.hn-grid,.hc-program-grid,.tth-directory-grid')")
+    .replace('</head>', `<style id="tth-directory-layout">
+html body.portal-site #app :is(.nb-specialties,.hn-grid).tth-directory-grid {
+  display:grid!important;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%, 16rem),1fr))!important;
+  grid-auto-flow:row!important;
+  grid-auto-columns:auto!important;
+  gap:18px!important;
+  overflow:visible!important;
+}
+html body.portal-site #app :is(.nb-specialties,.hn-grid).tth-directory-grid > :is(article,a) {
+  grid-column:auto!important;
+  min-width:0!important;
+}
+html body.portal-site #app .hn-grid.tth-directory-grid > .hn-card[hidden] {
+  display:none!important;
+}
+html body.portal-site #app :is(.nb-specialties,.hn-grid).tth-directory-grid > :is(article,a) > figure {
+  aspect-ratio:auto!important;
+  width:100%!important;
+  margin:0!important;
+}
+html body.portal-site #app :is(.nb-specialties,.hn-grid).tth-directory-grid > :is(article,a) > figure > img {
+  width:100%!important;
+  aspect-ratio:16/10!important;
+  height:auto!important;
+  object-fit:cover;
+}
+</style></head>`);
+}
+
 // Register newly added service records in both content and legacy route titles.
 // Existing templates, photographs, styles and brand hierarchy remain byte-identical.
 export function prepareNavigationContent(html) {
@@ -9,14 +61,14 @@ export function prepareNavigationContent(html) {
   const end=html.indexOf(';\n',start);
   if(dataStart<dataMarker.length||dataEnd<0||start<marker.length||end<0)throw Error('Navigation source markers changed');
   const sites=JSON.parse(html.slice(dataStart,dataEnd));
+  prepareBachDirectories(sites);
   const normalized=JSON.parse(html.slice(start,end));
   const registry=JSON.parse(readFileSync(new URL('./navigation-registry.json',import.meta.url),'utf8'));
   assertStableRouting(normalized,registry);
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const specialties=['Tai Mũi Họng','Mắt','Răng Hàm Mặt','Y học cổ truyền','Thẩm mỹ'];
   const visualSource=['tri','chau','thao','phuc','tam'];
-  let taggedHeadings=0;
-  sites.group.body=sites.group.body.replace(/(<template id="tpl-([^"]+)">)([\s\S]*?)(<\/template>)/g,(all,open,page,body,close)=>open+body.replace(/<h([1-4])([^>]*)>([\s\S]*?)<\/h\1>/g,(tag,level,attrs,text)=>{if(attrs.includes('data-nav-object-id'))return tag;const slug=text.replace(/<[^>]*>/g,' ').replace(/&amp;/g,'and').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,Math.max(1,94-page.length));if(!slug)return tag;taggedHeadings++;return '<h'+level+attrs+' data-nav-object-id="'+page+'--'+slug+'">'+text+'</h'+level+'>';})+close);
+  sites.group.body=sites.group.body.replace(/(<template id="tpl-([^"]+)">)([\s\S]*?)(<\/template>)/g,(all,open,page,body,close)=>open+body.replace(/<h([1-4])([^>]*)>([\s\S]*?)<\/h\1>/g,(tag,level,attrs,text)=>{if(attrs.includes('data-nav-object-id'))return tag;const slug=text.replace(/<[^>]*>/g,' ').replace(/&amp;/g,'and').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,Math.max(1,94-page.length));if(!slug)return tag;return '<h'+level+attrs+' data-nav-object-id="'+page+'--'+slug+'">'+text+'</h'+level+'>';})+close);
   const additions=[];
   for(const [site,d]of Object.entries(normalized))for(const [index,r]of d.services.entries()){
     const route='med-service-'+index;
@@ -30,7 +82,6 @@ export function prepareNavigationContent(html) {
     sites[site].body+=`<template id="tpl-${route}">${body}</template>`;
     additions.push({site,route,title:r.name});
   }
-  if(!additions.length&&!taggedHeadings)return html;
   let output=html.slice(0,dataStart)+JSON.stringify(sites).replaceAll('</script','<\\/script')+html.slice(dataEnd);
   for(const {site,route,title}of additions){
     const prefix=`const ID="${site}",TITLE={`;
