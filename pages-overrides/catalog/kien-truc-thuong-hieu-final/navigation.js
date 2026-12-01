@@ -270,7 +270,8 @@ html[data-tth-nguyen] body.portal-site #app .qc119-portal-nav a[aria-current="pa
     const live=[...(tabs?.querySelectorAll('a[href]')||[])].map(el=>({k:railCanonical(railRoute(el)),name:railName(el)})).filter(x=>x.k&&x.name);
     const currentMenu=[...document.querySelectorAll('header details')].find(d=>d.matches('.accepted-current,.v19-active,[aria-current="page"]'));
     const preferredRoot=railRoute(currentMenu?.querySelector('summary a[href]'))||currentMenu?.dataset.v19Root||live[0]?.k;
-    const {group,selected}=selectRegistryGroup(k,groups,preferredRoot);
+    const canonical=railCanonical(k);
+    const {group,selected}=selectRegistryGroup(canonical,groups,preferredRoot);
     // The horizontal navigator is another rendering of the same registry. Never
     // merge a legacy .side link into it. Header is used only for labels.
     if(!group)return {title:'',links:[],selected,tabs:null};
@@ -283,7 +284,7 @@ html[data-tth-nguyen] body.portal-site #app .qc119-portal-nav a[aria-current="pa
     const links=registryEntries(group).filter(x=>railHas(x.k)&&!railForms.has(x.k)&&!seen.has(x.k)&&seen.add(x.k)).map(x=>({
       k:x.k,name:locale()==='en'?(menuLabels.get(x.k)||railTranslate(x.name)):(liveLabels.get(x.k)||menuLabels.get(x.k)||railTranslate(x.name))
     }));
-    if (selected !== k && railHas(k)) {
+    if (selected !== canonical && railHas(k)) {
       const detailTitle = app.querySelector('h1')?.textContent.trim();
       if (detailTitle) links.push({k, name: detailTitle});
     }
