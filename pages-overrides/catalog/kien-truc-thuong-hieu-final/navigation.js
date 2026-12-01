@@ -1,7 +1,7 @@
 /* Central navigation contract. No styling, brand content or patient data is changed. */
 (function () {
   'use strict';
-  const VERSION = '2026-12-01.1';
+  const VERSION = '2026-12-01.2';
   const contextKeys = ['intent', 'from', 'object', 'facility', 'specialty', 'field', 'topic'];
   const medical = new Set(['bach','tri','chau','thao','phuc','tam','tth']);
   const state = { context: {}, errors: [], records: new Map() };
@@ -202,15 +202,46 @@ html[data-tth-nguyen] body.portal-site #app .side[data-tth-utility] [data-tth-co
 html[data-tth-nguyen] body.portal-site header :is(a,button)[aria-current="page"] {color:var(--tth-bronze)!important}
 html[data-tth-nguyen] body.portal-site #app :is(.loc-chip,.med-kicker) {color:var(--tth-bronze)!important}
 html[data-tth-nguyen] body.portal-site #app .loc-chip {background:var(--tth-bronze-soft)!important;border-color:var(--tth-bronze-line)!important}
+
+html[data-tth-rail] body.portal-site #app .pagebody .side[data-tth-rail-empty]{display:none!important}
+html[data-tth-rail] body.portal-site #app .pagebody:has(> .side[data-tth-rail-empty]){grid-template-columns:minmax(0,1fr)!important}
+html[data-tth-rail] body.portal-site #app .side[data-tth-utility]>:not([data-tth-rail-owned]){display:none!important}
+html[data-tth-rail] body.portal-site #app .side[data-tth-utility] [data-tth-rail-owned]{display:block!important;min-width:0!important}
+html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .tth-rail-heading{font-size:18px!important;font-weight:750!important;line-height:1.35!important;margin:0 0 12px!important;color:#263745!important;padding:0 0 10px!important;border-bottom:2px solid currentColor!important}
+html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .tth-rail-links{display:flex!important;flex-direction:column!important;gap:0!important}
+html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .tth-rail-links>a{display:block!important;visibility:visible!important;opacity:1!important;position:static!important;width:auto!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:10px 12px!important;border-bottom:1px solid #dfe3e5!important;border-inline-start:3px solid transparent!important;font-size:15px!important;line-height:1.45!important;white-space:normal!important;text-decoration:none!important;color:#263745!important}
+html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .tth-rail-links>a[aria-current]{font-weight:750!important;background:#edf2f5!important;border-inline-start-color:currentColor!important}
+html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .tth-rail-links>a:hover{background:#edf2f5!important}
+html[data-tth-nguyen] body.portal-site{--tth-bronze:#80541C;--tth-bronze-soft:#F1E3C9;--tth-bronze-line:#BD985C}
+html[data-tth-nguyen] body.portal-site #app .side[data-tth-utility]{border:1px solid var(--tth-bronze-line)!important;border-top:4px solid var(--tth-bronze)!important;background:#fff!important}
+html[data-tth-nguyen] body.portal-site #app .side[data-tth-utility] .tth-rail-heading{color:var(--tth-bronze)!important}
+html[data-tth-nguyen] body.portal-site #app .side[data-tth-utility] .tth-rail-links>a[aria-current]{color:#62400F!important;background:var(--tth-bronze-soft)!important;border-inline-start-color:var(--tth-bronze)!important}
+html[data-tth-rail] body.portal-site #app .side[data-tth-utility] a.tth-rail-action{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:44px!important;height:auto!important;max-height:64px!important;box-sizing:border-box!important;width:100%!important;padding:10px 12px!important;margin:12px 0 0!important;border-radius:6px!important;font-size:15px!important;line-height:1.35!important;font-weight:650!important;text-decoration:none!important;white-space:normal!important;background:#45515d!important;color:#fff!important}
+html[data-tth-nguyen] body.portal-site #app .side[data-tth-utility] a.tth-rail-action{background:var(--tth-bronze)!important;color:white!important}
+html[data-tth-rail] body.portal-site #app .side[data-tth-utility] a.tth-rail-action::before,html[data-tth-rail] body.portal-site #app .side[data-tth-utility] a.tth-rail-action::after{content:none!important;display:none!important}
+html[data-tth-rail] body.portal-site #app .side[data-tth-utility] a.tth-rail-action>svg{display:block!important;flex:0 0 18px!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;margin:0!important;padding:0!important;position:static!important;transform:none!important}
 `;
+
   function railRoute(el){
+    if(!el)return '';
     const raw=el.getAttribute('data-nav-raw')||el.getAttribute('href')||'';
     if(raw.startsWith('#'))return raw.slice(1);
-    try{const u=new URL(raw,location.href);if(u.origin===location.origin&&u.searchParams.get('site')===active)return u.searchParams.get('page')||'';}catch{}
+    try{const u=new URL(raw,location.href);if(u.origin===location.origin&&(!u.searchParams.has('site')||u.searchParams.get('site')===active))return u.searchParams.get('page')||u.hash.slice(1);}catch{}
     return '';
   }
-  function railHas(k){return validKey(k)&&document.getElementById('tpl-'+k)?.tagName==='TEMPLATE';}
-  function railName(a){return (a?.textContent||'').trim().replace(/[›↗→⌄▾▼]+\s*$/,'').trim();}
+  const railHas=k=>validKey(k)&&document.getElementById('tpl-'+k)?.tagName==='TEMPLATE';
+  const railName=a=>(a?.textContent||'').trim().replace(/[›↗→⌄▾▼]+\s*$/,'').trim();
+  const railForms=new Set(['med-book','med-program-register','apply','privacy','terms']);
+  function railLinks(scope){
+    const seen=new Set(),list=[];
+    for(const a of scope?.querySelectorAll('a[href],a[data-nav-raw]')||[]){
+      if(a.closest('[data-tth-rail-owned]')||a.matches('[data-tth-context-cta]'))continue;
+      const k=railRoute(a),name=railName(a);
+      if(!railHas(k)||!name||seen.has(k)||railForms.has(k)||/^(đặt lịch|book an appointment|đăng ký|register|liên hệ tư vấn|contact for advice)/i.test(name))continue;
+      seen.add(k);list.push({k,name});
+    }
+    return list;
+  }
   function railParent(k){
     if(/^med-facility(?:-\d+)?$/.test(k))return ['facilities'];
     if(/^med-doctor-\d+$/.test(k))return ['doctors','doctor'];
@@ -226,14 +257,10 @@ html[data-tth-nguyen] body.portal-site #app .loc-chip {background:var(--tth-bron
   function railGroups(){
     return [...document.querySelectorAll('header details')].map(d=>{
       const primary=d.querySelector('summary a[href],summary [data-nav-raw]');
-      const root=railRoute(primary||d.querySelector('a[href]')||d);
+      const root=d.dataset.v19Root||railRoute(primary||d.querySelector('a[href]'));
       const title=railName(d.querySelector('summary .v19-menulabel')||primary||d.querySelector('summary'));
-      const links=[],seen=new Set();
-      for(const a of d.querySelectorAll('a[href]')){
-        const k=railRoute(a),name=railName(a);
-        if(!railHas(k)||!name||seen.has(k)||['med-book','med-program-register'].includes(k))continue;
-        seen.add(k);links.push({k,name});
-      }
+      const links=railLinks(d);
+      if(railHas(root)&&title&&!links.some(x=>x.k===root))links.unshift({k:root,name:title});
       return {root,title,links};
     }).filter(g=>g.links.length);
   }
@@ -246,6 +273,15 @@ html[data-tth-nguyen] body.portal-site #app .loc-chip {background:var(--tth-bron
     }
     return {group:null,selected:k};
   }
+  function railAction(k){
+    if(medical.has(active)){
+      if(/^med-program-\d+$/.test(k)&&railHas('med-program-register'))return {to:'med-program-register',label:tr('Đăng ký tham gia','Register to participate')};
+      if((/^(med-(doctor|service|package|facility)-\d+|clinical-\d+)$/.test(k)||['treatment','services','packages','doctors','clinical','specialties'].includes(k))&&railHas('med-book'))return {to:'med-book',label:tr('Đặt lịch khám','Book an appointment'),calendar:true};
+    }
+    if(active==='elder'&&/care|service|admission/.test(k)&&railHas('contact'))return {to:'contact',label:tr('Liên hệ tư vấn','Contact for advice')};
+    if(active==='group'&&(/^job-/.test(k)||k==='career-search')&&railHas('apply'))return {to:'apply',label:tr('Ứng tuyển','Apply')};
+    return null;
+  }
   function syncUtilityRail(){
     const html=document.documentElement,enabled=active!=='healthcare'&&active!=='catalog'&&document.body.classList.contains('portal-site');
     if(!enabled){html.removeAttribute('data-tth-rail');html.removeAttribute('data-tth-nguyen');return;}
@@ -255,54 +291,36 @@ html[data-tth-nguyen] body.portal-site #app .loc-chip {background:var(--tth-bron
       const style=document.createElement('style');style.id='tth-utility-rail-20261201';style.textContent=railCSS;document.head.append(style);
     }
     const header=document.querySelector('header.header,header');
-    if(header){
-      const pos=getComputedStyle(header).position;
-      const h=pos==='fixed'||pos==='sticky'?Math.max(0,header.getBoundingClientRect().bottom):header.offsetHeight;
-      const v=Math.ceil(h+14)+'px';
-      if(html.style.getPropertyValue('--tth-rail-top')!==v)html.style.setProperty('--tth-rail-top',v);
-    }
-    const k=page(),groups=railGroups(),chosen=railGroup(k,groups);
+    if(header){const v=Math.ceil(header.offsetHeight+Math.max(0,header.offsetTop)+14)+'px';if(html.style.getPropertyValue('--tth-rail-top')!==v)html.style.setProperty('--tth-rail-top',v);}
+    const k=page(),chosen=railGroup(k,railGroups());
     for(const side of document.querySelectorAll('#app .pagebody .side')){
-      side.dataset.tthUtility='1';
-      side.setAttribute('role','navigation');side.setAttribute('aria-label',tr('Điều hướng nội dung liên quan','Related content navigation'));
-      const h=side.querySelector(':scope > h3');
-      let list=side.querySelector(':scope > .v19-side-links');
-      const currentLinks=list?[...list.querySelectorAll('a[href]')]:[...side.querySelectorAll(':scope > a[href]')].filter(a=>!a.matches('.button,[data-tth-context-cta]'));
-      let links=currentLinks.map(a=>({k:railRoute(a),name:railName(a)})).filter(x=>railHas(x.k)&&x.name);
-      if(chosen.group){
-        links=chosen.group.links;
-        if(h&&chosen.group.title&&h.textContent!==chosen.group.title)h.textContent=chosen.group.title;
-      }
-      const seen=new Set();links=links.filter(x=>!seen.has(x.k)&&seen.add(x.k)&&!['med-book','med-program-register'].includes(x.k));
-      if(links.length){
-        if(!list){
-          list=document.createElement('div');list.className='v19-side-links';
-          if(h)h.after(list);else side.prepend(list);
-          for(const a of currentLinks)if(railHas(railRoute(a)))a.remove();
+      const h=side.querySelector(':scope > h3'),tpl=document.getElementById('tpl-'+k);
+      const merged=[...(chosen.group?.links||[]),...railLinks(tpl?.content?.querySelector('.side')),...railLinks(side)],seen=new Set();
+      const links=merged.filter(x=>!seen.has(x.k)&&seen.add(x.k));
+      const usable=k!=='home'&&!railForms.has(k)&&links.length>=2&&links.some(x=>x.k!==k);
+      if(!usable){side.setAttribute('data-tth-rail-empty','1');side.removeAttribute('data-tth-utility');side.querySelector('[data-tth-rail-owned]')?.remove();continue;}
+      side.removeAttribute('data-tth-rail-empty');side.dataset.tthUtility='1';
+      const title=chosen.group?.title||railName(h)||tr('Nội dung liên quan','Related content');
+      let owned=side.querySelector(':scope > [data-tth-rail-owned]');
+      if(!owned){owned=document.createElement('nav');owned.dataset.tthRailOwned='1';side.append(owned);}
+      owned.setAttribute('aria-label',title);
+      const action=railAction(k),selected=links.some(x=>x.k===k)?k:chosen.selected;
+      const key=JSON.stringify([active,k,locale(),title,links,selected,action]);
+      if(owned.dataset.railKey!==key){
+        const heading=document.createElement('h3');heading.className='tth-rail-heading';heading.textContent=title;
+        const list=document.createElement('div');list.className='tth-rail-links';
+        for(const x of links){const a=document.createElement('a');a.href='#'+x.k;a.textContent=x.name;if(x.k===selected)a.setAttribute('aria-current',x.k===k?'page':'location');list.append(a);}
+        const nodes=[heading,list];
+        if(action){
+          const a=document.createElement('a');a.className='tth-rail-action';a.href='#'+action.to;
+          if(action.calendar){
+            const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+            for(const [attr,val] of Object.entries({viewBox:'0 0 24 24',width:'18',height:'18',fill:'none',stroke:'currentColor','stroke-width':'1.7','aria-hidden':'true'}))svg.setAttribute(attr,val);
+            const p=document.createElementNS(ns,'path');p.setAttribute('d','M7 3v4m10-4v4M4 9h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1z M9 15l2 2 4-4');svg.append(p);a.append(svg);
+          }
+          const label=document.createElement('span');label.textContent=action.label;a.append(label);nodes.push(a);
         }
-        const key=JSON.stringify([active,k,locale(),links]);
-        if(list.dataset.tthUtilityKey!==key||list.querySelectorAll('a').length!==links.length||[...list.querySelectorAll('a')].some((a,i)=>railRoute(a)!==links[i].k)){
-          const nodes=links.map(x=>{const a=document.createElement('a');a.href='#'+x.k;a.textContent=x.name;return a;});
-          list.replaceChildren(...nodes);list.dataset.tthUtilityKey=key;
-        }
-        const selected=links.some(x=>x.k===k)?k:chosen.selected;
-        for(const a of list.querySelectorAll('a')){
-          const current=railRoute(a)===selected;
-          if(current){const v=selected===k?'page':'location';if(a.getAttribute('aria-current')!==v)a.setAttribute('aria-current',v);}
-          else if(a.hasAttribute('aria-current'))a.removeAttribute('aria-current');
-        }
-      }
-      // Existing contextual CTA and central contract keep the selected doctor,
-      // service, package, programme or facility. No second competing click handler.
-      const cta=side.querySelector('[data-tth-context-cta],a.button[data-nav-action="booking"],button[data-nav-action="booking"]');
-      if(cta&&cta.dataset.navAction==='booking'&&!cta.querySelector('svg')){
-        const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
-        svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');
-        svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');
-        for(const d of ['M7 3v4m10-4v4M4 9h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1z','m9 15 2 2 4-4']){
-          const p=document.createElementNS(ns,'path');p.setAttribute('d',d);svg.append(p);
-        }
-        cta.prepend(svg);
+        owned.replaceChildren(...nodes);owned.dataset.railKey=key;
       }
     }
   }
