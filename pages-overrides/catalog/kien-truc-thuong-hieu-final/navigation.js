@@ -1,7 +1,7 @@
 /* Central navigation contract. No styling, brand content or patient data is changed. */
 (function () {
   'use strict';
-  const VERSION = '2026-12-01.4-audit';
+  const VERSION = '2026-12-02.5-audit';
   const contextKeys = ['intent', 'from', 'object', 'facility', 'specialty', 'field', 'topic'];
   const medical = new Set(['bach','tri','chau','thao','phuc','tam','tth']);
   const state = { context: {}, errors: [], records: new Map() };
@@ -184,9 +184,8 @@ html[data-tth-nguyen] body.portal-site header :is(a,button)[aria-current="page"]
 html[data-tth-nguyen] body.portal-site #app :is(.loc-chip,.med-kicker) {color:var(--tth-bronze)!important}
 html[data-tth-nguyen] body.portal-site #app .loc-chip {background:var(--tth-bronze-soft)!important;border-color:var(--tth-bronze-line)!important}
 
-html[data-tth-rail] body.portal-site #app .pagebody .side[data-tth-rail-empty]{display:none!important}
-html[data-tth-rail] body.portal-site #app .pagebody:has(> .side[data-tth-rail-empty]){grid-template-columns:minmax(0,1fr)!important}
-html[data-tth-rail] body.portal-site #app .side[data-tth-utility]>:not([data-tth-rail-owned]){display:none!important}
+/* Preserve existing sidebar content. Only hide a verified duplicate navigation block. */
+html[data-tth-rail] body.portal-site #app .side[data-tth-utility] > [data-tth-rail-verified-duplicate]{display:none!important}
 html[data-tth-rail] body.portal-site #app .side[data-tth-utility] [data-tth-rail-owned]{display:block!important;min-width:0!important}
 html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .tth-rail-heading{font-size:18px!important;font-weight:750!important;line-height:1.35!important;margin:0 0 12px!important;color:#263745!important;padding:0 0 10px!important;border-bottom:2px solid currentColor!important}
 html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .tth-rail-links{display:flex!important;flex-direction:column!important;gap:0!important}
@@ -292,7 +291,12 @@ html[data-tth-nguyen] body.portal-site #app .qc119-portal-nav a[aria-current="pa
     const {group,selected}=selectRegistryGroup(canonical,groups,preferredRoot);
     // The horizontal navigator is another rendering of the same registry. Never
     // merge a legacy .side link into it. Header is used only for labels.
-    if(!group)return {title:'',links:[],selected,tabs:null};
+    if(!group){
+      // Retain the existing navigation when no canonical group can be resolved.
+      // Use only live, same-brand, existing destinations; never invent a target.
+      const safe=live.filter((x,i,a)=>railHas(x.k)&&a.findIndex(y=>y.k===x.k)===i);
+      return {title:tr('Điều hướng','Navigation'),links:safe,selected:canonical,tabs:null};
+    }
     const root=group.route.slice(1),menu=railMenuGroup(root);
     const menuLabels=new Map([...menu?.querySelectorAll('a[href],a[data-nav-raw]')||[]].map(el=>[railCanonical(railRoute(el)),railName(el)]));
     const liveIsCurrent=live.some(x=>x.k===k)&&live.some(x=>x.k===root);
@@ -331,7 +335,7 @@ html[data-tth-nguyen] body.portal-site #app .qc119-portal-nav a[aria-current="pa
     if(header){const v=Math.ceil(header.offsetHeight+Math.max(0,header.offsetTop)+14)+'px';if(html.style.getPropertyValue('--tth-rail-top')!==v)html.style.setProperty('--tth-rail-top',v);}
     const k=page(),chosen=railGroupFor(k);
     const links=chosen.links;
-    const usable=k!=='home'&&!railForms.has(k)&&links.length>=2&&links.some(x=>x.k!==k);
+    const usable=k!=='home'&&!railForms.has(k)&&links.some(x=>x.k!==k);
     if(usable){
       let layout=document.querySelector('#app > .pagebody:has(> main)');
       const elderContent=active==='elder'&&document.querySelector('#app > .el-wrap.el-page');
@@ -350,14 +354,27 @@ html[data-tth-nguyen] body.portal-site #app .qc119-portal-nav a[aria-current="pa
       }
     }
     for(const side of document.querySelectorAll('#app .pagebody .side')){
-      if(!usable){side.setAttribute('data-tth-rail-empty','1');side.removeAttribute('data-tth-utility');side.querySelector('[data-tth-rail-owned]')?.remove();continue;}
-      side.removeAttribute('data-tth-rail-empty');side.dataset.tthUtility='1';
+      side.removeAttribute('data-tth-rail-empty');
+      for(const child of side.querySelectorAll(':scope > [data-tth-rail-verified-duplicate]'))child.removeAttribute('data-tth-rail-verified-duplicate');
+      if(!usable){
+        // A missing registry group must not erase the existing sidebar or clinical information.
+        side.removeAttribute('data-tth-utility');side.querySelector(':scope > [data-tth-rail-owned]')?.remove();continue;
+      }
+      side.dataset.tthUtility='1';
       const title=chosen.title;
       let owned=side.querySelector(':scope > [data-tth-rail-owned]');
       if(!owned){owned=document.createElement('nav');owned.dataset.tthRailOwned='1';side.append(owned);}
       owned.setAttribute('aria-label',title);
       const action=railAction(k),selected=links.some(x=>x.k===k)?k:chosen.selected;
       const key=JSON.stringify([active,k,locale(),title,links,selected,action]);
+      // Deduplicate only the known legacy navigation wrapper if every target is represented.
+      // Other sidebar children (clinical details, forms, editorial text) remain visible.
+      const covered=new Set(links.map(x=>x.k));
+      for(const child of side.querySelectorAll(':scope > .v19-side-links')){
+        const anchors=[...child.querySelectorAll('a[href]')];
+        const textOutsideLinks=child.cloneNode(true);textOutsideLinks.querySelectorAll('a').forEach(a=>a.remove());
+        if(anchors.length&&anchors.every(a=>covered.has(railCanonical(railRoute(a))))&&!textOutsideLinks.textContent.trim())child.setAttribute('data-tth-rail-verified-duplicate','1');
+      }
       if(owned.dataset.railKey!==key){
         const heading=document.createElement('h3');heading.className='tth-rail-heading';heading.textContent=title;
         const list=document.createElement('div');list.className='tth-rail-links';
@@ -391,7 +408,7 @@ html[data-tth-nguyen] body.portal-site #app .qc119-portal-nav a[aria-current="pa
       }
     }
     const hasRail=!!document.querySelector('#app .pagebody .side[data-tth-utility] [data-tth-rail-owned]');
-    if(hasRail&&chosen.tabs)chosen.tabs.setAttribute('data-tth-rail-duplicate','1');
+    if(usable&&hasRail&&chosen.tabs)chosen.tabs.setAttribute('data-tth-rail-duplicate','1');
     for(const n of document.querySelectorAll('#app .qc119-portal-nav[data-tth-rail-duplicate]'))if(!hasRail||n!==chosen.tabs)n.removeAttribute('data-tth-rail-duplicate');
   }
 
