@@ -2,8 +2,7 @@
 (function(){'use strict';
  const pages=JSON.parse(document.getElementById('pagesData').textContent),images=JSON.parse(document.getElementById('imagesData').textContent);
  const catalog=document.getElementById('catalog'),find=document.getElementById('find'),items=document.getElementById('items');
- const names=Object.keys(pages).filter(n=>n!=='Demo_ChiTiet.html');
- const internal=/^(?:CMS_|HeThong_|ThanhPhan_|PhapLy_CanCu|DatLich_LuongHIS)/;
+ const names=Object.keys(pages).filter(n=>!/^(?:CMS_|HeThong_|ThanhPhan_|PhapLy_CanCu|DatLich_LuongHIS)/.test(n));
  const cache=new Map(),records=[];let active=document.getElementById('frame'),pending=null,current='',sequence=0,queuedHotline=false;
  history.scrollRestoration='manual';
  function routeFromLocation(){try{return decodeURIComponent(location.hash.slice(1))||'Main.html';}catch{return 'Main.html';}}
@@ -22,10 +21,7 @@
  function go(target,historyUpdate,restore){
   const route=String(target||'Main.html'),name=route.split(/[?#]/)[0].split('/').pop();
   if(name==='TienIch_Hotline.html'){if(!current){queuedHotline=true;go('Main.html',false);return;}cancel();active.contentWindow.postMessage({type:'TTH_WEBSITE_OPEN_HOTLINE'},'*');return;}
-  if(!Object.prototype.hasOwnProperty.call(pages,name)){
-   if(internal.test(name)){history.replaceState({route:'Main.html'},'','#Main.html');go('Main.html',false);return;}
-   unavailable();return;
-  }
+  if(!Object.prototype.hasOwnProperty.call(pages,name)){unavailable();return;}
   hideCatalog();
   if(pending?.route===route)return;
   if(current===route){cancel();return;}
@@ -71,4 +67,3 @@
  window.TTHHealthcareShell={version:'2026-11-30.1',records:()=>records.slice(),state:()=>({route:current,pending:pending?.route||null})};
  go(routeFromLocation(),false,history.state?.scroll);
 })();
-
