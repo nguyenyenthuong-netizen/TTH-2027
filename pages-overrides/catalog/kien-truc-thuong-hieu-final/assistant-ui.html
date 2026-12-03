@@ -1,0 +1,59 @@
+<style id="tth-assistant-layout-v4">.tth-assist-panel{box-sizing:border-box;max-width:min(620px,calc(100vw - 32px))!important;max-height:calc(100dvh - 32px);overflow:auto;padding:24px!important}
+.tth-assist-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;margin-top:12px!important;align-items:stretch}
+.tth-assist-panel .tth-assist-choice{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;min-width:0!important;min-height:54px!important;width:100%!important;margin:0!important;padding:12px 14px!important;border:1px solid #d7d1df!important;border-radius:10px!important;background:#faf9fc!important;color:inherit!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:left!important;line-height:1.4!important;text-decoration:none!important;font-weight:600!important;cursor:pointer}
+.tth-assist-panel .tth-assist-choice:hover,.tth-assist-panel .tth-assist-choice:focus-visible{background:#f0ecf7!important;border-color:currentColor!important;outline:2px solid currentColor;outline-offset:2px}
+.tth-assist-panel .tth-assist-choice[hidden],.tth-assist-empty[hidden]{display:none!important}
+.tth-assist-panel .tth-assist-fallback{margin-bottom:12px!important}
+.tth-assist-search{margin-top:16px;min-width:0}.tth-assist-search input{box-sizing:border-box!important;width:100%!important;min-width:0;min-height:46px;border:1px solid #d7d1df;border-radius:10px;padding:10px 12px;font:inherit;color:inherit;background:white}
+.tth-assist-empty{margin:10px 0 0!important;font-size:.9em}
+@media(max-width:520px){.tth-assist-panel{padding:18px!important}.tth-assist-grid{grid-template-columns:minmax(0,1fr)!important}}</style><script id="tth-assistant-runtime-v4">(function(){
+'use strict';
+const portals=new Set(['group','bach','tri','chau','thao','phuc','tam','tth','elder']);
+const headRx=/^(Trợ lý tra cứu|Trợ lý thông tin|Trợ lý tìm kiếm|Lookup assistant|Information assistant|Search assistant|Information lookup assistant)$/i;
+const closeRx=/^(Đóng|Close)\s*[×x]?$|^[×x]$/i;
+const clean=s=>String(s||'').trim().replace(/\s+/g,' ');
+const fold=s=>clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase();
+function site(){try{return typeof active==='undefined'?'':active}catch{return ''}}
+function en(){try{return typeof tthLocale!=='undefined'&&tthLocale==='en'}catch{return false}}
+const labels=[
+ ['Dịch vụ chăm sóc','Care services'],
+ ['Phòng ở và tiện ích','Rooms and amenities'],
+ ['Chi phí','Costs','Fees'],
+ ['Tư vấn và tham quan','Enquiries and visits','Consultation and visits','Enquire and visit']
+];
+const controls=p=>[...p.querySelectorAll('a[href],button,[role="button"]')];
+const isClose=e=>closeRx.test(clean(e.textContent)||clean(e.getAttribute('aria-label')));
+const choices=p=>controls(p).filter(e=>!isClose(e)&&!e.closest('template')&&clean(e.textContent)&&!e.querySelector('a[href],button,[role="button"]'));
+function panelFor(h){for(let p=h.parentElement;p&&p!==document.body;p=p.parentElement){if(p.matches('#app,main,header,footer'))break;let c=choices(p);if(c.length>=2&&c.length<=16&&controls(p).some(isClose))return p}return null}
+function filter(p){const q=fold(p.querySelector('[data-tth-assist-search]')?.value);let n=0;for(const e of choices(p)){const ok=!q||fold(e.textContent).includes(q);e.hidden=!ok;if(ok)n++}const no=p.querySelector('[data-tth-assist-empty]');if(no)no.hidden=n!==0}
+function update(p,h){
+ const c=choices(p);if(c.length<2)return;
+ const english=en(),l=english?'en':'vi';p.classList.add('tth-assist-panel');
+ let g=p.querySelector('[data-tth-assist-grid]');
+ if(!g){
+  const parent=c[0].parentElement;
+  if(c.every(e=>e.parentElement===parent)){
+   if([...parent.children].every(e=>c.includes(e)))g=parent;
+   else{g=document.createElement('div');parent.insertBefore(g,c[0]);c.forEach(e=>g.append(e))}
+   g.dataset.tthAssistGrid='1';g.classList.add('tth-assist-grid');
+  }else c.forEach(e=>e.classList.add('tth-assist-fallback'));
+ }
+ c.forEach(e=>{e.classList.add('tth-assist-choice');if(site()==='elder'){const pair=labels.find(x=>x.some(s=>fold(s)===fold(e.textContent)));if(pair&&clean(e.textContent)!==pair[english?1:0])e.textContent=pair[english?1:0]}});
+ if(site()==='elder'){
+  const title=english?'Information assistant':'Trợ lý tra cứu';if(clean(h.textContent)!==title)h.textContent=title;
+  const para=p.querySelector('p');if(para&&/Chọn thông tin bạn muốn tìm hiểu|Choose the information|Choose what you|Select the information/i.test(clean(para.textContent))){const t=english?'Choose the information you would like to explore about Thai Thuong Hoang Nursing Home.':'Chọn thông tin bạn muốn tìm hiểu về Viện dưỡng lão Thái Thượng Hoàng.';if(clean(para.textContent)!==t)para.textContent=t}
+ }
+ const close=controls(p).find(isClose);if(close&&/^(Đóng|Close)/i.test(clean(close.textContent))){const t=english?'Close ×':'Đóng ×';if(clean(close.textContent)!==t)close.textContent=t}
+ if(!g)return;
+ let i=p.querySelector('[data-tth-assist-search]');
+ if(!i){const w=document.createElement('div');w.className='tth-assist-search';i=document.createElement('input');i.type='search';i.autocomplete='off';i.dataset.tthAssistSearch='1';w.append(i);const no=document.createElement('p');no.className='tth-assist-empty';no.dataset.tthAssistEmpty='1';no.hidden=true;w.append(no);g.before(w);i.addEventListener('input',()=>filter(p));i.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()})}
+ const placeholder=english?'Search available topics…':'Nhập từ khóa tra cứu…';if(i.placeholder!==placeholder)i.placeholder=placeholder;i.setAttribute('aria-label',placeholder);
+ const no=p.querySelector('[data-tth-assist-empty]'),msg=english?'No matching topics. Try another keyword.':'Không tìm thấy chủ đề phù hợp. Hãy thử từ khóa khác.';if(no&&no.textContent!==msg)no.textContent=msg;
+ if(p.dataset.tthAssistLocale!==l){p.dataset.tthAssistLocale=l;i.value='';filter(p)}
+}
+let pending=false;
+function scan(){pending=false;if(!portals.has(site()))return;for(const h of document.querySelectorAll('h1,h2,h3,h4,[role="heading"]')){if(!headRx.test(clean(h.textContent))||h.closest('template'))continue;const p=panelFor(h);if(p)update(p,h)}}
+function schedule(){if(!pending){pending=true;requestAnimationFrame(scan)}}
+function start(){new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});schedule()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();</script>

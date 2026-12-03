@@ -1,7 +1,7 @@
 /* Navigation contracts and contextual navigation for the catalogue portals. */
 (function () {
   'use strict';
-  const VERSION = '2026-12-03.1';
+  const VERSION = '2026-12-03.2';
   const contextKeys = ['intent', 'from', 'object', 'facility', 'specialty', 'field', 'topic'];
   const medical = new Set(['bach','tri','chau','thao','phuc','tam','tth']);
   const state = { context: {}, errors: [], records: new Map() };
@@ -668,7 +668,10 @@ body.portal-site #app .tth-rail-toggle {display: none}
       displayUnavailable(tr('Nội dung chưa có','Content unavailable'),tr('Nội dung này chưa được cung cấp. Vui lòng chọn một mục khác.','This content is not yet available. Please choose another section.'));return;
     }
     if(!DATA[targetSite]||targetSite==='healthcare')return;
-    e.preventDefault();e.stopImmediatePropagation();navigate(r);
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    el.closest('#elder-support-dialog[open]')?.close();
+    navigate(r);
   },true);
   function contextParent(){
     const k=page();if(k==='home')return null;

@@ -154,3 +154,29 @@ Object.assign(clinicalDictionary, {'Mở danh mục con': 'Open submenu'});`],
   }
   return html;
 }
+
+export function prepareElderSupportDialog(html) {
+  const intro = 'Chọn thông tin bạn muốn tìm hiểu về Viện dưỡng lão Thái Thượng Hoàng.';
+  const choices = '<a href="#care">Dịch vụ chăm sóc</a><a href="#rooms">Phòng ở và tiện ích</a><a href="#fees">Chi phí</a><a href="#contact">Tư vấn và tham quan</a>';
+  const replacements = [
+    ["Object.assign(clinicalDictionary, {'Mở danh mục con': 'Open submenu'});",
+      `Object.assign(clinicalDictionary, {
+  'Mở danh mục con': 'Open submenu',
+  '${intro}': 'Choose the information you would like to explore about Thai Thuong Hoang Nursing Home.',
+});`],
+    ['<h2>${zalo?', '<h2 id="elder-support-title">${zalo?'],
+    ["dialog.id='elder-support-dialog';document.body.append(dialog)",
+      "dialog.id='elder-support-dialog';dialog.setAttribute('aria-labelledby','elder-support-title');document.body.append(dialog)"],
+    ['aria-label="Đóng">Đóng ×</button></form><h2 id="elder-support-title">',
+      'aria-label="Đóng">Đóng <span aria-hidden="true">×</span></button></form><h2 id="elder-support-title">'],
+    [`<div class="med-links">${choices}</div>`,
+      `<div class="med-links tth-assist-grid" data-tth-assist-grid="1">${choices.replaceAll('<a ', '<a class="tth-assist-choice" ')}</div>`],
+    ["dialog.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>dialog.close()));dialog.showModal()",
+      "dialog.classList.toggle('tth-assist-panel',!zalo);dialog.showModal();clinicalApply()"],
+  ];
+  for (const [before, after] of replacements) {
+    if (html.split(before).length !== 2) throw Error('Unexpected elder support dialog markup: ' + before);
+    html = html.replace(before, after);
+  }
+  return html;
+}
