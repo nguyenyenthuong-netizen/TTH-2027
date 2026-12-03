@@ -111,3 +111,46 @@ export function prepareUtilityLayout(html) {
   }
   return html;
 }
+
+export function prepareMenuAndFilters(html) {
+  const replacements = [
+    // Rebuilt menu items must use the original label even if a render has already translated it.
+    ['const tthTextState=new WeakMap(),tthAttrState=new WeakMap();',
+      `const tthTextState=new WeakMap(),tthAttrState=new WeakMap();
+function tthOriginalText(element) {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  let text = '';
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const state = tthTextState.get(node);
+    text += state?.last === node.nodeValue ? state.source : node.nodeValue;
+  }
+  return text;
+}
+Object.assign(clinicalDictionary, {'Mở danh mục con': 'Open submenu'});`],
+    ['const label=s.textContent.trim(),root=', 'const label=tthOriginalText(s).trim(),root='],
+    ['const label=(prior?.textContent||s.textContent).trim()',
+      'const label=tthOriginalText(prior||s).trim()'],
+    ["b.setAttribute('aria-label',en?'Open submenu':'Mở danh mục con');",
+      "b.setAttribute('aria-label',!multilingualKeys.has(id)&&en?'Open submenu':'Mở danh mục con');"],
+    ['if((m=t.match(/^Trang chủ',
+      "if(t.startsWith('Mở danh mục '))return 'Open menu: '+tthTranslate(t.slice('Mở danh mục '.length));\nif((m=t.match(/^Trang chủ"],
+  ];
+  for (const [before, after] of replacements) {
+    if (html.split(before).length !== 2) throw Error('Unexpected menu or filter markup: ' + before);
+    html = html.replace(before, after);
+  }
+  // Leave cards marked hidden by the category filter out of each legacy layout.
+  const healthCardLayouts = [
+    '.tth-balanced-card',
+    '#app .qc-photo-grid>.qc-photo-card',
+    'html body.portal-site #app .hn-grid>[data-qc92-curated="1"]',
+    'html body.portal-site:not(:has(.g-footer)) #app .qc103-required-media>*',
+    '#app .hn-card.editorial-text-only:has(.tth-topic-art)',
+  ];
+  for (const selector of healthCardLayouts) {
+    const original = selector + '{';
+    if (html.split(original).length !== 2) throw Error('Unexpected health-card layout: ' + selector);
+    html = html.replace(original, selector + ':where(:not(.hn-card[hidden])){');
+  }
+  return html;
+}

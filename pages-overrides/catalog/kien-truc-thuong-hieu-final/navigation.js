@@ -1,7 +1,7 @@
 /* Navigation contracts and contextual navigation for the catalogue portals. */
 (function () {
   'use strict';
-  const VERSION = '2026-12-02.13';
+  const VERSION = '2026-12-03.1';
   const contextKeys = ['intent', 'from', 'object', 'facility', 'specialty', 'field', 'topic'];
   const medical = new Set(['bach','tri','chau','thao','phuc','tam','tth']);
   const state = { context: {}, errors: [], records: new Map() };
