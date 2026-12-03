@@ -9,6 +9,11 @@
 @media(max-width:520px){.tth-assist-panel{padding:18px!important}.tth-assist-grid{grid-template-columns:minmax(0,1fr)!important}}</style><script id="tth-assistant-runtime-v4">(function(){
 'use strict';
 const portals=new Set(['group','bach','tri','chau','thao','phuc','tam','tth','elder']);
+const medicalHeadings=['Trợ lý sức khỏe – minh họa','Health information assistant – demo'];
+const medicalCopy=[
+ ['Chọn chủ đề để tra cứu thông tin mẫu; không chẩn đoán hoặc tiếp nhận thông tin sức khỏe.','Choose a topic to browse sample information. This assistant does not diagnose conditions or collect health information.'],
+ ['Bác sĩ','Doctors'],['Gói khám','Packages'],['Chi phí','Costs'],['Đặt lịch mẫu','Demo booking']
+];
 const headRx=/^(Trợ lý tra cứu|Trợ lý thông tin|Trợ lý tìm kiếm|Lookup assistant|Information assistant|Search assistant|Information lookup assistant)$/i;
 const closeRx=/^(Đóng|Close)\s*[×x]?$|^[×x]$/i;
 const clean=s=>String(s||'').trim().replace(/\s+/g,' ');
@@ -39,6 +44,15 @@ function update(p,h){
   }else c.forEach(e=>e.classList.add('tth-assist-fallback'));
  }
  c.forEach(e=>{e.classList.add('tth-assist-choice');if(site()==='elder'){const pair=labels.find(x=>x.some(s=>fold(s)===fold(e.textContent)));if(pair&&clean(e.textContent)!==pair[english?1:0])e.textContent=pair[english?1:0]}});
+ if(medicalHeadings.includes(clean(h.textContent))){
+  const index=english?1:0;
+  if(clean(h.textContent)!==medicalHeadings[index])h.textContent=medicalHeadings[index];
+  for(const el of [p.querySelector('p'),...c].filter(Boolean)){
+   const text=clean(el.textContent);
+   const pair=medicalCopy.find(values=>values.includes(text));
+   if(pair&&text!==pair[index])el.textContent=pair[index];
+  }
+ }
  if(site()==='elder'){
   const title=english?'Information assistant':'Trợ lý tra cứu';if(clean(h.textContent)!==title)h.textContent=title;
   const para=p.querySelector('p');if(para&&/Chọn thông tin bạn muốn tìm hiểu|Choose the information|Choose what you|Select the information/i.test(clean(para.textContent))){const t=english?'Choose the information you would like to explore about Thai Thuong Hoang Nursing Home.':'Chọn thông tin bạn muốn tìm hiểu về Viện dưỡng lão Thái Thượng Hoàng.';if(clean(para.textContent)!==t)para.textContent=t}
@@ -52,7 +66,7 @@ function update(p,h){
  if(p.dataset.tthAssistLocale!==l){p.dataset.tthAssistLocale=l;i.value='';filter(p)}
 }
 let pending=false;
-function scan(){pending=false;if(!portals.has(site()))return;for(const h of document.querySelectorAll('h1,h2,h3,h4,[role="heading"]')){if(!headRx.test(clean(h.textContent))||h.closest('template'))continue;const p=panelFor(h);if(p)update(p,h)}}
+function scan(){pending=false;if(!portals.has(site()))return;for(const h of document.querySelectorAll('h1,h2,h3,h4,[role="heading"]')){const title=clean(h.textContent);if((!headRx.test(title)&&!medicalHeadings.includes(title))||h.closest('template'))continue;const p=panelFor(h);if(p)update(p,h)}}
 function schedule(){if(!pending){pending=true;requestAnimationFrame(scan)}}
 function start(){new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});schedule()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();

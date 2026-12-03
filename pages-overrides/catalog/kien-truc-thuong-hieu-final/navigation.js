@@ -299,7 +299,10 @@ body.portal-site #app .tth-rail-toggle {display: none}
     top: var(--tth-rail-top);
   }
   body.portal-site #app [data-tth-utility][data-sticky] > [data-tth-rail-owned] {
-    max-height: calc(100dvh - var(--tth-rail-top) - 20px);
+    max-height: min(calc(100dvh - var(--tth-rail-top) - 20px), var(--tth-rail-room, 100dvh));
+  }
+  body.portal-site #app [data-tth-utility][data-sticky][data-rail-past-content] > [data-tth-rail-owned] {
+    visibility: hidden;
   }
 }
 @media (max-width: 1050px) {
@@ -460,6 +463,19 @@ body.portal-site #app .tth-rail-toggle {display: none}
 
   let observedHeader = [];
   let headerObserver;
+  let railScrollFrame;
+  function fitStickyRail() {
+    const rail = document.querySelector('#app > [data-tth-rail-layout] > [data-tth-utility][data-sticky]');
+    if (!rail || innerWidth <= 1050) return;
+    const main = rail.parentElement.querySelector(':scope > main');
+    if (!main) return;
+    const top = parseFloat(rail.style.getPropertyValue('--tth-rail-top'));
+    // Leave the header clear even when the sticky column runs out of room at the end of main.
+    const room = Math.floor(main.getBoundingClientRect().bottom - top);
+    rail.style.setProperty('--tth-rail-room', Math.max(200, room) + 'px');
+    rail.toggleAttribute('data-rail-past-content', room < 200 && scrollY > 0);
+  }
+
   function measureRail() {
     const rail = document.querySelector('#app > [data-tth-rail-layout] > [data-tth-utility]');
     if (!rail) return;
@@ -491,6 +507,7 @@ body.portal-site #app .tth-rail-toggle {display: none}
     const offset = Math.ceil(bottom + 14);
     rail.style.setProperty('--tth-rail-top', offset + 'px');
     rail.toggleAttribute('data-sticky', innerHeight - offset >= 320);
+    fitStickyRail();
   }
   function generatedSidebar(sidebar) {
     if (!sidebar) return false;
@@ -717,6 +734,13 @@ body.portal-site #app .tth-rail-toggle {display: none}
     new MutationObserver(schedule).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['href','onclick']});
     if(formPage(page())&&Object.keys(state.context).length)tthRestoreState(tthURLState());
     window.addEventListener('resize',measureRail,{passive:true});
+    window.addEventListener('scroll', () => {
+      if (railScrollFrame) return;
+      railScrollFrame = requestAnimationFrame(() => {
+        railScrollFrame = undefined;
+        fitStickyRail();
+      });
+    }, {passive:true});
     updateNavControls();renderUtilityRail();schedule();
   }
   window.TTHNavigation={version:VERSION,url,resolve,ownsUtility,records:()=>[...state.records.values()],errors:()=>state.errors.slice(),context:()=>({...state.context})};
