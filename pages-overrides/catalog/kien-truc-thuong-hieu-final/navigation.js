@@ -1,7 +1,7 @@
-/* Central navigation contract. No styling, brand content or patient data is changed. */
+/* Navigation contracts and contextual navigation for the catalogue portals. */
 (function () {
   'use strict';
-  const VERSION = '2026-12-01.3';
+  const VERSION = '2026-12-02.13';
   const contextKeys = ['intent', 'from', 'object', 'facility', 'specialty', 'field', 'topic'];
   const medical = new Set(['bach','tri','chau','thao','phuc','tam','tth']);
   const state = { context: {}, errors: [], records: new Map() };
@@ -41,7 +41,9 @@
     }
     const clinical=/^clinical-(\d+)$/.exec(p);
     if(clinical&&d){const i=+clinical[1];const sp=active==='bach'?i:active==='tth'?(i<=4?2:i<=6?4:undefined):d.services[0]?.spec[0];if(Number.isInteger(sp))c.specialty=String(sp);}
-    const i=d?.facilities.findIndex(x=>x.route===p);
+    let i=d?.facilities?.findIndex(x=>x.route===p)??-1;
+    const routeIndex=/^med-facility-(\d+)$/.exec(p);
+    if(i<0&&routeIndex&&d?.facilities?.[Number(routeIndex[1])])i=Number(routeIndex[1]);
     if(i>=0)c.facility=String(i);
     return c;
   }
@@ -51,7 +53,7 @@
     const text=(el.textContent || el.getAttribute('aria-label') || '').trim().replace(/\s+/g,' ');
     const origin=page(); let site=el.dataset.site||active, dest=null, action='page', ctx={};
     const data=NORMALIZED[active];
-    if(el.id==='nav-recent')return {action:'back',status:history.length>1?'configured':'unavailable'};
+    if(el.id==='nav-recent')return {action:'back',status:canGoBack()?'configured':'unavailable'};
     if(el.id==='nav-up'||el.id==='nav-down')return {action:el.id==='nav-up'?'top':'bottom',status:'configured'};
     const language=/^clinicalLang\(['"](vi|en)['"]\)/.exec(inline);
     if(language)return {site:active,to:origin,action:'language',context:{...state.context},language:language[1],object:state.context.object||origin,status:'configured'};
@@ -59,6 +61,7 @@
     if(/^(?:openAdvancedSearch|search)\(/.test(inline))return {action:'search',scope:active,status:'configured'};
     if(el.tagName==='FORM')return {action:'submit',status:medical.has(active)&&origin==='guide'?'configured':'illustrative'};
     if (el.matches('[data-tth-contact]')) {dest=medical.has(active)?'guide':'contact';action='contact';}
+    else if(active==='elder'&&el.closest('footer')&&raw==='#home'&&(/Bệnh viện Răng hàm mặt và Phẫu thuật tạo hình thẩm mỹ Thái Thượng Hoàng/i.test(text)||(/Thai Thuong Hoang/i.test(text)&&/Hospital/i.test(text)))){site='tth';dest='home';}
     else if(/(?:tthContact|medContact|elContact)\(['"]call/.test(inline) || (el.closest('#elder-cta-dock')&&/Hotline/i.test(text))){
       const hotline=DATA[active].contact?.hotline;
       return {action:'hotline',external:hotline?'tel:'+hotline.replace(/[^+\d]/g,''):null,status:hotline?'configured':'unavailable'};
@@ -81,6 +84,23 @@
     }
     if(!dest)return null;
     if(dest==='med-facility'&&document.getElementById('tpl-facilities'))dest='facilities';
+    const guideShortcut = (medical.has(active) && dest === 'care') || (active === 'elder' && dest === 'fees');
+    if (site === active && guideShortcut && el.matches('header summary a.tth-menu-primary') && railHas('guide')) {
+      dest = 'guide';
+    }
+    if (site === active && medical.has(active)) {
+      const doctor = /^med-doctor-(\d+)$/.exec(origin);
+      if (dest === 'facilities' && doctor && /^(Cơ sở khám|Consulting hospital)\b/i.test(text)) {
+        const index = data?.doctors?.[Number(doctor[1])]?.facility;
+        const facility = Number.isInteger(index) && data?.facilities?.[index];
+        const route = facility && (facility.route || 'med-facility-' + index);
+        if (route && railHas(route)) dest = route;
+      }
+      if (dest === 'home' && /^med-facility-\d+$/.test(origin) &&
+          el.closest('header') && el.querySelector('.identity-stack[data-facility]')) {
+        dest = origin;
+      }
+    }
     // Intent is determined by the action on the card, independently of its editorial field.
     if(/^(Kết nối hợp tác|Connect for partnerships|Partnership enquiries|Liên hệ hợp tác)/i.test(text)){
       dest=medical.has(active)?'guide':'contact';action='partnership';ctx={...objectContext(origin),...ctx,intent:'partner'};
@@ -90,6 +110,8 @@
       action='booking';ctx={...objectContext(origin),...ctx};
     }else if(dest==='med-program-register'){
       action='programme';ctx={...objectContext(origin),...ctx};
+    }else if(dest==='apply'&&active==='group'){
+      action='application';ctx={...objectContext(origin),...ctx,intent:'recruitment'};
     }
     if(active==='group'&&['contact','partnership'].includes(action)){
       const card=el.closest('article,.card,.tile,.premium-tile');const heading=card?.querySelector('h2,h3,h4');
@@ -111,7 +133,11 @@
     const c=r.context||{}, lang=r.language||locale();
     // Use the existing URL lifecycle atomically; no intermediate brand-home entry.
     const destURL=url(r.site,r.to,c,lang);
-    history.pushState({tth:TTH_HISTORY_MARKER,depth:tthHistoryDepth()+1,site:r.site,route:'#'+r.to,lang},'',destURL);
+    if (destURL !== location.href) {
+      history.pushState({tth:TTH_HISTORY_MARKER,depth:tthHistoryDepth()+1,site:r.site,route:'#'+r.to,lang},'',destURL);
+    } else if (r.action === 'language') {
+      return;
+    }
     state.context=c;
     tthRestoreState({site:r.site,route:'#'+r.to,lang});
     hydrate();schedule();
@@ -134,7 +160,12 @@
           const desired=pref.type==='package'?NORMALIZED[active].services.length+pref.index:pref.type==='service'?pref.index:null;
           if(svc&&desired!==null&&[...svc.options].some(x=>x.value===String(desired))&&svc.value!==String(desired)){svc.value=String(desired);svc.dispatchEvent(new Event('change',{bubbles:true}));}
         };
-        form.elements.facility?.addEventListener('change',apply);apply();
+        form.elements.facility?.addEventListener('change',apply);
+        const facility=form.elements.facility;
+        if(facility&&pref.facility!==undefined&&[...facility.options].some(x=>x.value===String(pref.facility))&&facility.value!==String(pref.facility)){
+          facility.value=String(pref.facility);facility.dispatchEvent(new Event('change',{bubbles:true}));
+        }
+        apply();
       }
     }
     if(active==='group'&&page()==='contact'){
@@ -152,75 +183,150 @@
   // Use the existing header routes and normalized objects, never fabricate page targets.
   const nguyenBrands=new Set(['bach','tri','chau','thao','phuc','tam']);
   const railCSS = `
-html[data-tth-rail] body.portal-site #app .pagebody .side[data-tth-utility] {
- box-sizing:border-box!important;min-width:0!important;align-self:start!important;
- border-radius:8px!important;padding:16px!important;overflow-wrap:anywhere;
+body.portal-site #app:has([data-tth-rail-layout]) {
+  overflow-x: clip;
+  overflow-y: visible;
 }
-html[data-tth-rail] body.portal-site #app .side[data-tth-utility] :is(a,button):focus-visible {outline:2px solid currentColor!important;outline-offset:3px}
-@media(min-width:1051px){
- html[data-tth-rail] body.portal-site #app .pagebody .side[data-tth-utility] {
-  position:sticky!important;top:var(--tth-rail-top,100px)!important;
-  max-height:calc(100dvh - var(--tth-rail-top,100px) - 18px)!important;
-  overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;
- }
+body.portal-site #app > [data-tth-rail-layout] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(235px, 19vw, 280px);
+  gap: 24px;
+  align-items: start;
+  width: min(100%, 1320px);
+  max-width: none;
+  margin-inline: auto;
+  padding: 26px clamp(16px, 3vw, 32px) 40px;
+  box-sizing: border-box;
 }
-@media(max-width:1050px){
- html[data-tth-rail] body.portal-site #app .pagebody .side[data-tth-utility] {
-  position:relative!important;top:auto!important;max-height:none!important;overflow:visible!important;
- }
+body.portal-site #app > [data-tth-rail-layout] > main {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
 }
-html[data-tth-nguyen] body.portal-site :is(header,#app) :is(a,button)[data-nav-action="booking"] {
- background:var(--tth-bronze)!important;color:white!important;border-color:var(--tth-bronze)!important;
+body.portal-site #app [data-tth-utility] {
+  --rail-accent: #334b60;
+  --rail-highlight: #eef3f7;
+  grid-area: 1 / 2;
+  min-width: 0;
+  display: grid;
+  gap: 20px;
+  align-content: start;
 }
-html[data-tth-nguyen] body.portal-site header :is(a,button)[aria-current="page"] {color:var(--tth-bronze)!important}
-html[data-tth-nguyen] body.portal-site #app :is(.loc-chip,.med-kicker) {color:var(--tth-bronze)!important}
-html[data-tth-nguyen] body.portal-site #app .loc-chip {background:var(--tth-bronze-soft)!important;border-color:var(--tth-bronze-line)!important}
-
-html[data-tth-rail] body.portal-site #app .pagebody .side[data-tth-rail-empty]{display:none!important}
-html[data-tth-rail] body.portal-site #app .pagebody:has(> .side[data-tth-rail-empty]){grid-template-columns:minmax(0,1fr)!important}
-html[data-tth-rail] body.portal-site #app .side[data-tth-utility]>:not([data-tth-rail-owned]){display:none!important}
-html[data-tth-rail] body.portal-site #app .side[data-tth-utility] [data-tth-rail-owned]{display:block!important;min-width:0!important}
-html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .tth-rail-heading{font-size:18px!important;font-weight:750!important;line-height:1.35!important;margin:0 0 12px!important;color:#263745!important;padding:0 0 10px!important;border-bottom:2px solid currentColor!important}
-html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .tth-rail-links{display:flex!important;flex-direction:column!important;gap:0!important}
-html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .tth-rail-links>a{display:block!important;visibility:visible!important;opacity:1!important;position:static!important;width:auto!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:10px 12px!important;border-bottom:1px solid #dfe3e5!important;border-inline-start:3px solid transparent!important;font-size:15px!important;line-height:1.45!important;white-space:normal!important;text-decoration:none!important;color:#263745!important}
-html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .tth-rail-links>a[aria-current]{font-weight:750!important;background:#edf2f5!important;border-inline-start-color:currentColor!important}
-html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .tth-rail-links>a:hover{background:#edf2f5!important}
-html[data-tth-nguyen] body.portal-site{--tth-bronze:#80541C;--tth-bronze-soft:#F1E3C9;--tth-bronze-line:#BD985C}
-html[data-tth-nguyen] body.portal-site #app .side[data-tth-utility]{border:1px solid var(--tth-bronze-line)!important;border-top:4px solid var(--tth-bronze)!important;background:#fff!important}
-html[data-tth-nguyen] body.portal-site #app .side[data-tth-utility] .tth-rail-heading{color:var(--tth-bronze)!important}
-html[data-tth-nguyen] body.portal-site #app .side[data-tth-utility] .tth-rail-links>a[aria-current]{color:#62400F!important;background:var(--tth-bronze-soft)!important;border-inline-start-color:var(--tth-bronze)!important}
-html[data-tth-rail] body.portal-site #app .side[data-tth-utility] a.tth-rail-action{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:44px!important;height:auto!important;max-height:64px!important;box-sizing:border-box!important;width:100%!important;padding:10px 12px!important;margin:12px 0 0!important;border-radius:6px!important;font-size:15px!important;line-height:1.35!important;font-weight:650!important;text-decoration:none!important;white-space:normal!important;background:#45515d!important;color:#fff!important}
-html[data-tth-nguyen] body.portal-site #app .side[data-tth-utility] a.tth-rail-action{background:var(--tth-bronze)!important;color:white!important}
-html[data-tth-rail] body.portal-site #app .side[data-tth-utility] a.tth-rail-action::before,html[data-tth-rail] body.portal-site #app .side[data-tth-utility] a.tth-rail-action::after{content:none!important;display:none!important}
-html[data-tth-rail] body.portal-site #app .side[data-tth-utility] a.tth-rail-action>svg{display:block!important;flex:0 0 18px!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;margin:0!important;padding:0!important;position:static!important;transform:none!important}
-
-html[data-tth-rail] body.portal-site #app .qc119-portal-nav[data-tth-rail-duplicate]{display:none!important}
-html[data-tth-rail] body.portal-site #app .tth-rail-toggle{display:none}
-@media(max-width:1050px){
- html[data-tth-rail] body.portal-site #app .pagebody:has(> .side[data-tth-utility]){
-  grid-template-columns:minmax(0,1fr)!important;
- }
- html[data-tth-rail] body.portal-site #app .pagebody .side[data-tth-utility]{
-  order:-1;position:sticky!important;top:var(--tth-rail-top,100px)!important;z-index:2;
-  background:#fff!important;padding:0 12px!important;max-height:45dvh!important;overflow:auto!important;scroll-padding-top:44px;
- }
- html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .tth-rail-heading{display:none!important}
- html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .tth-rail-toggle{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
-  min-height:44px;padding:8px 0;border:0;background:#fff;
-  color:var(--tth-bronze,#263745);font:inherit;font-weight:700;text-align:start;cursor:pointer;
-  position:sticky;top:0;z-index:1;
- }
- html[data-tth-rail] body.portal-site #app .side[data-tth-utility] .tth-rail-toggle[aria-expanded="false"] ~ :is(.tth-rail-links,.tth-rail-action){
-  display:none!important;
- }
+body.portal-site #app [data-tth-utility][data-brand-tone="bronze"] {
+  --rail-accent: #765319;
+  --rail-highlight: #fbf3e4;
 }
-html[data-tth-nguyen] body.portal-site header .brand-name-stack .identity-name,
-html[data-tth-nguyen] body.portal-site header .brand-name-stack>span:first-child{color:#80541C!important;font-weight:750!important}
-html[data-tth-nguyen] body.portal-site header .brand-name-stack .identity-description{color:#414B54!important}
-html[data-tth-nguyen] body.portal-site #app .qc119-portal-nav a[aria-current="page"]{background:#80541C!important;color:#fff!important;border-color:#80541C!important}
+body.portal-site #app [data-tth-rail-owned] {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #dce2e7;
+  border-top: 3px solid var(--rail-accent);
+  border-radius: 12px;
+  background: #fff;
+  color: #263745;
+  box-sizing: border-box;
+}
+body.portal-site #app .tth-rail-heading {
+  flex: none;
+  margin: 0 0 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #dce2e7;
+  font-size: 18px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  color: var(--rail-accent);
+}
+body.portal-site #app .tth-rail-content {display: flex; flex-direction: column; min-height: 0}
+body.portal-site #app .tth-rail-links {min-height: 0; overflow-y: auto; scrollbar-gutter: stable}
+body.portal-site #app .tth-rail-links > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 11px 12px;
+  border-bottom: 1px solid #e2e7eb;
+  border-inline-start: 3px solid transparent;
+  box-sizing: border-box;
+  color: inherit;
+  font-size: 15px;
+  line-height: 1.45;
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body.portal-site #app .tth-rail-links > a:is([aria-current], :hover) {
+  background: var(--rail-highlight);
+}
+body.portal-site #app .tth-rail-links > a[aria-current] {
+  color: var(--rail-accent);
+  font-weight: 700;
+  border-inline-start-color: currentColor;
+}
+body.portal-site #app [data-tth-rail-owned] :is(a, button):focus-visible {
+  outline: 2px solid var(--rail-accent);
+  outline-offset: -2px;
+}
+body.portal-site #app a.tth-rail-action {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 18px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  box-sizing: border-box;
+  background: var(--rail-accent);
+  color: white;
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+body.portal-site #app .tth-rail-action svg {flex: 0 0 18px; width: 18px; height: 18px}
+body.portal-site #app .tth-rail-toggle {display: none}
+@media (min-width: 1051px) {
+  body.portal-site #app > [data-tth-rail-layout] {
+    border-inline-end: var(--tth-rail-clearance, 0px) solid transparent;
+  }
+  body.portal-site #app [data-tth-utility][data-sticky] {
+    position: sticky;
+    top: var(--tth-rail-top);
+  }
+  body.portal-site #app [data-tth-utility][data-sticky] > [data-tth-rail-owned] {
+    max-height: calc(100dvh - var(--tth-rail-top) - 20px);
+  }
+}
+@media (max-width: 1050px) {
+  body.portal-site #app > [data-tth-rail-layout] {grid-template-columns: minmax(0, 1fr); gap: 16px}
+  body.portal-site #app > [data-tth-rail-layout] > main {grid-area: 2 / 1}
+  body.portal-site #app [data-tth-utility] {grid-area: 1 / 1}
+  body.portal-site #app [data-tth-rail-owned] {padding: 12px 16px}
+  body.portal-site #app .tth-rail-heading {display: none}
+  body.portal-site #app .tth-rail-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--rail-accent);
+    font: inherit;
+    font-weight: 700;
+    text-align: start;
+    white-space: normal;
+    cursor: pointer;
+  }
+  body.portal-site #app .tth-rail-toggle[aria-expanded="false"] + .tth-rail-content {display: none}
+}
 `;
-
 
   // Canonical group definitions from the existing qc119 portal navigation, not page-side remnants.
   let railRegistry;
@@ -245,6 +351,21 @@ html[data-tth-nguyen] body.portal-site #app .qc119-portal-nav a[aria-current="pa
   const railEnglish={'Giới thiệu':'About','Chuyên khoa':'Specialties','Khám & điều trị':'Examination & treatment','Bác sĩ':'Doctors','Sống khỏe':'Healthy living','Hướng dẫn':'Patient guide','Bệnh viện theo địa phương':'Hospitals by location','Hồ sơ cơ sở':'Facility profile','Năng lực y khoa':'Clinical capabilities','Chất lượng và an toàn':'Quality and safety','Nghiên cứu và đào tạo':'Research and training','Hợp tác chuyên môn':'Clinical partnerships','Công nghệ và thiết bị':'Technology and equipment','Dịch vụ và kỹ thuật':'Services and procedures','Gói khám':'Health packages','Chi phí và bảo hiểm':'Costs and insurance','Kiến thức sức khỏe':'Health knowledge','Chương trình':'Programmes','Cộng đồng và trải nghiệm':'Community and experiences','Câu chuyện khách hàng':'Patient stories','Hướng dẫn người bệnh':'Patient guide','Chăm sóc trước và sau khám':'Before and after your visit','Quyền người bệnh':'Patient rights','Liên hệ':'Contact','Đội ngũ bác sĩ':'Medical team'};
   const railTranslate=t=>locale()==='en'?(railEnglish[t]||(typeof clinicalDictionary!=='undefined'?clinicalDictionary[t]:null)||t):t;
   function railParent(k){
+    // Map secondary templates to the approved primary navigation taxonomy.
+    // Do not add or remove routes or replace the original menu labels.
+    if(active==='group'){
+      if(k==='topic-0')return ['ecosystem'];
+      if(k==='community')return ['sustainability'];
+    }
+    if(medical.has(active)){
+      if(/^(?:topic|specialty)-\d+$/.test(k))return ['services'];
+      if(k==='network')return ['facilities'];
+      if(['safety','med-outcomes'].includes(k))return ['med-quality','about'];
+      if(k==='experience')return ['med-reviews','community','news'];
+      if(k==='med-case')return ['treatment'];
+      if(k==='med-followup')return ['treatment','care'];
+      if(k==='med-program-register')return ['programs'];
+    }
     if(/^med-facility(?:-\d+)?$/.test(k))return ['facilities','med-facility'];
     if(/^med-doctor-\d+$/.test(k))return ['doctors'];
     if(/^med-service-\d+$/.test(k))return ['treatment'];
@@ -261,130 +382,234 @@ html[data-tth-nguyen] body.portal-site #app .qc119-portal-nav a[aria-current="pa
     const seen=new Set();
     return [{route:g.route,title:g.title},...g.children].map(x=>({k:railCanonical(x.route.slice(1)),name:x.title})).filter(x=>!seen.has(x.k)&&seen.add(x.k));
   }
-  function selectRegistryGroup(k,groups,preferredRoot){
-    const direct=groups.filter(g=>registryEntries(g).some(x=>x.k===k));
-    if(direct.length)return {group:direct.find(g=>g.route.slice(1)===preferredRoot)||direct[0],selected:k};
-    for(const parent of railParent(k)){
-      const g=groups.find(x=>registryEntries(x).some(y=>y.k===parent));
-      if(g)return {group:g,selected:parent};
+  function selectRegistryGroup(k, groups) {
+    const byRoot = group => railCanonical(group.route.slice(1));
+    const containing = route => groups.find(g => byRoot(g) === route) ||
+      groups.find(g => registryEntries(g).some(x => x.k === route));
+    const direct = containing(k);
+    if (direct) return {group:direct, selected:k};
+    for (const parent of railParent(k)) {
+      const group = containing(parent);
+      if (group) return {group, selected:parent};
     }
-    return {group:null,selected:k};
+    return {group:null, selected:k};
   }
   function railMenuGroup(root){
     return [...document.querySelectorAll('header details')].find(d=>d.dataset.v19Root===root||railRoute(d.querySelector('summary a[href],summary [data-nav-raw]'))===root);
   }
-  function railGroupFor(k){
-    const groups=getRailRegistry()[active]||[];
-    const app=document.getElementById('app');
-    const tabs=app?.querySelector('.qc119-portal-nav');
-    const live=[...(tabs?.querySelectorAll('a[href]')||[])].map(el=>({k:railCanonical(railRoute(el)),name:railName(el)})).filter(x=>x.k&&x.name);
-    const currentMenu=[...document.querySelectorAll('header details')].find(d=>d.matches('.accepted-current,.v19-active,[aria-current="page"]'));
-    const preferredRoot=railRoute(currentMenu?.querySelector('summary a[href]'))||currentMenu?.dataset.v19Root||live[0]?.k;
-    const canonical=railCanonical(k);
-    const {group,selected}=selectRegistryGroup(canonical,groups,preferredRoot);
-    // The horizontal navigator is another rendering of the same registry. Never
-    // merge a legacy .side link into it. Header is used only for labels.
-    if(!group)return {title:'',links:[],selected,tabs:null};
-    const root=group.route.slice(1),menu=railMenuGroup(root);
-    const menuLabels=new Map([...menu?.querySelectorAll('a[href],a[data-nav-raw]')||[]].map(el=>[railCanonical(railRoute(el)),railName(el)]));
-    const liveIsCurrent=live.some(x=>x.k===k)&&live.some(x=>x.k===root);
-    const liveLabels=new Map(liveIsCurrent?live.map(x=>[x.k,x.name]):[]);
-    const title=railName(menu?.querySelector('summary .v19-menulabel,summary .tth-menu-primary,summary a'))||liveLabels.get(root)||railTranslate(group.title);
-    const seen=new Set();
-    const links=registryEntries(group).filter(x=>railHas(x.k)&&!railForms.has(x.k)&&!seen.has(x.k)&&seen.add(x.k)).map(x=>({
-      k:x.k,name:locale()==='en'?(menuLabels.get(x.k)||railTranslate(x.name)):(liveLabels.get(x.k)||menuLabels.get(x.k)||railTranslate(x.name))
+  function ownsUtility(site, route) {
+    const groups = getRailRegistry()[site];
+    return !!groups && route !== 'home' && !railForms.has(route) &&
+      !!selectRegistryGroup(railCanonical(route), groups).group;
+  }
+  function railGroupFor(k) {
+    const groups = getRailRegistry()[active] || [];
+    const canonical = railCanonical(k);
+    const {group,selected} = selectRegistryGroup(canonical, groups);
+    if (!group) return null;
+    const root = group.route.slice(1);
+    const menu = railMenuGroup(root);
+    const menuLabels = new Map([...menu?.querySelectorAll('a[href]') || []].map(el =>
+      [railCanonical(railRoute(el)), railName(el)]));
+    const title = railName(menu?.querySelector('summary .v19-menulabel, summary .tth-menu-primary, summary a')) ||
+      railTranslate(group.title);
+    const links = registryEntries(group).filter(x => railHas(x.k) && !railForms.has(x.k)).map(x => ({
+      k:x.k, name:menuLabels.get(x.k) || railTranslate(x.name)
     }));
-    if (selected !== canonical && railHas(k)) {
-      const detailTitle = app.querySelector('h1')?.textContent.trim();
-      if (detailTitle) links.push({k, name: detailTitle});
+    if (!links.some(x => x.k === canonical) && railHas(k)) {
+      const detailTitle = document.querySelector('#app h1')?.textContent.trim();
+      if (detailTitle) links.push({k, name:detailTitle});
     }
-    const railRoutes = new Set(links.map(x=>x.k));
-    const duplicates = live.length > 0 && live.every(x=>railRoutes.has(x.k)||railForms.has(x.k));
-    return {title,links,selected,tabs:duplicates?tabs:null};
-  }
-  function railAction(k){
-    if(medical.has(active)){
-      if(/^med-program-\d+$/.test(k)&&railHas('med-program-register'))return {to:'med-program-register',label:tr('Đăng ký tham gia','Register to participate')};
-      if((/^(med-(doctor|service|package|facility)-\d+|clinical-\d+)$/.test(k)||['treatment','services','packages','doctors','clinical','specialties'].includes(k))&&railHas('med-book'))return {to:'med-book',label:tr('Đặt lịch khám','Book an appointment'),calendar:true};
-    }
-    if(active==='elder'&&/care|service|admission/.test(k)&&railHas('contact'))return {to:'contact',label:tr('Liên hệ tư vấn','Contact for advice')};
-    if(active==='group'&&(/^job-/.test(k)||k==='career-search')&&railHas('apply'))return {to:'apply',label:tr('Ứng tuyển','Apply')};
-    return null;
-  }
-  function syncUtilityRail(){
-    const html=document.documentElement,enabled=(medical.has(active)||active==='group'||active==='elder')&&document.body.classList.contains('portal-site');
-    if(!enabled){html.removeAttribute('data-tth-rail');html.removeAttribute('data-tth-nguyen');return;}
-    html.setAttribute('data-tth-rail','1');
-    if(nguyenBrands.has(active))html.setAttribute('data-tth-nguyen','1');else html.removeAttribute('data-tth-nguyen');
-    if(!document.getElementById('tth-utility-rail-20261201')){
-      const style=document.createElement('style');style.id='tth-utility-rail-20261201';style.textContent=railCSS;document.head.append(style);
-    }
-    const header=document.querySelector('header.header,header');
-    if(header){const v=Math.ceil(header.offsetHeight+Math.max(0,header.offsetTop)+14)+'px';if(html.style.getPropertyValue('--tth-rail-top')!==v)html.style.setProperty('--tth-rail-top',v);}
-    const k=page(),chosen=railGroupFor(k);
-    const links=chosen.links;
-    const usable=k!=='home'&&!railForms.has(k)&&links.length>=2&&links.some(x=>x.k!==k);
-    if(usable){
-      let layout=document.querySelector('#app > .pagebody:has(> main)');
-      const elderContent=active==='elder'&&document.querySelector('#app > .el-wrap.el-page');
-      if(!layout&&elderContent){
-        layout=document.createElement('div');
-        layout.className='pagebody';
-        const main=document.createElement('main');
-        elderContent.before(layout);
-        layout.append(main);
-        main.append(elderContent);
-      }
-      if(layout&&!layout.querySelector(':scope > .side')){
-        const side=document.createElement('aside');
-        side.className='side';
-        layout.append(side);
-      }
-    }
-    for(const side of document.querySelectorAll('#app .pagebody .side')){
-      if(!usable){side.setAttribute('data-tth-rail-empty','1');side.removeAttribute('data-tth-utility');side.querySelector('[data-tth-rail-owned]')?.remove();continue;}
-      side.removeAttribute('data-tth-rail-empty');side.dataset.tthUtility='1';
-      const title=chosen.title;
-      let owned=side.querySelector(':scope > [data-tth-rail-owned]');
-      if(!owned){owned=document.createElement('nav');owned.dataset.tthRailOwned='1';side.append(owned);}
-      owned.setAttribute('aria-label',title);
-      const action=railAction(k),selected=links.some(x=>x.k===k)?k:chosen.selected;
-      const key=JSON.stringify([active,k,locale(),title,links,selected,action]);
-      if(owned.dataset.railKey!==key){
-        const heading=document.createElement('h3');heading.className='tth-rail-heading';heading.textContent=title;
-        const list=document.createElement('div');list.className='tth-rail-links';
-        for(const x of links){const a=document.createElement('a');a.href='#'+x.k;a.textContent=x.name;if(x.k===selected)a.setAttribute('aria-current',x.k===k?'page':'location');list.append(a);}
-        const toggle=document.createElement('button');
-        toggle.type='button';
-        toggle.className='tth-rail-toggle';
-        toggle.setAttribute('aria-expanded','false');
-        const label=document.createElement('span');
-        label.textContent=title;
-        const indicator=document.createElement('span');
-        indicator.textContent='+';
-        indicator.setAttribute('aria-hidden','true');
-        toggle.append(label,indicator);
-        toggle.addEventListener('click',()=>{
-          const expanded=toggle.getAttribute('aria-expanded')==='true';
-          toggle.setAttribute('aria-expanded',String(!expanded));
-          indicator.textContent=expanded?'+':'−';
-        });
-        const nodes=[heading,toggle,list];
-        if(action){
-          const a=document.createElement('a');a.className='tth-rail-action';a.href='#'+action.to;
-          if(action.calendar){
-            const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
-            for(const [attr,val] of Object.entries({viewBox:'0 0 24 24',width:'18',height:'18',fill:'none',stroke:'currentColor','stroke-width':'1.7','aria-hidden':'true'}))svg.setAttribute(attr,val);
-            const p=document.createElementNS(ns,'path');p.setAttribute('d','M7 3v4m10-4v4M4 9h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1z M9 15l2 2 4-4');svg.append(p);a.append(svg);
-          }
-          const label=document.createElement('span');label.textContent=action.label;a.append(label);nodes.push(a);
+    const doctor = /^med-doctor-(\d+)$/.exec(k);
+    if (doctor && medical.has(active)) {
+      const doctors = NORMALIZED[active]?.doctors || [];
+      const current = doctors[Number(doctor[1])];
+      if (current) doctors.forEach((peer, i) => {
+        const route = 'med-doctor-' + i;
+        const sharedFacility = Number.isInteger(current.facility) && current.facility === peer.facility;
+        const sharedSpecialty = current.spec?.some(s => peer.spec?.includes(s));
+        if (route !== k && peer.name && (sharedFacility || sharedSpecialty) &&
+            railHas(route) && !links.some(link => link.k === route)) {
+          links.push({k:route, name:peer.name});
         }
-        owned.replaceChildren(...nodes);owned.dataset.railKey=key;
+      });
+    }
+    return {title, links, selected:links.some(x => x.k === canonical) ? canonical : selected, root};
+  }
+  function railAction(k, root) {
+    if (medical.has(active)) {
+      if ((k === 'programs' || /^med-program-\d+$/.test(k)) && railHas('med-program-register')) {
+        return {to:'med-program-register', label:tr('Đăng ký tham gia','Register to participate')};
+      }
+      if (railHas('med-book')) return {to:'med-book', label:tr('Đặt lịch khám','Book an appointment'), calendar:true};
+    }
+    if (active === 'elder' && k !== 'contact' && railHas('contact')) {
+      return {to:'contact', label:tr('Liên hệ tư vấn','Contact for advice')};
+    }
+    if (active !== 'group' || k === 'contact') return null;
+    if (root === 'careers') {
+      return /^job-/.test(k) || ['career-search','recruit-process'].includes(k) ?
+        {to:'apply', label:tr('Ứng tuyển trực tuyến','Apply online')} :
+        {to:'career-search', label:tr('Tìm cơ hội nghề nghiệp','Explore careers')};
+    }
+    if (root === 'media') return {to:'contact', label:tr('Liên hệ truyền thông','Media enquiries')};
+    if (root === 'sustainability') return {to:'contact', label:tr('Kết nối chương trình cộng đồng','Community enquiries')};
+    if (root === 'partners') return {to:'contact', label:tr('Kết nối hợp tác','Partnership enquiries')};
+    return {to:'contact', label:tr('Liên hệ TTH Group','Contact TTH Group')};
+  }
+
+  let observedHeader = [];
+  let headerObserver;
+  function measureRail() {
+    const rail = document.querySelector('#app > [data-tth-rail-layout] > [data-tth-utility]');
+    if (!rail) return;
+    const bars = [document.getElementById('portalbar'), document.querySelector('header.header,header')].filter(Boolean);
+    if (typeof ResizeObserver === 'function' && (bars.length !== observedHeader.length || bars.some((bar,i) => bar !== observedHeader[i]))) {
+      headerObserver ||= new ResizeObserver(measureRail);
+      headerObserver.disconnect();
+      bars.forEach(bar => headerObserver.observe(bar));
+      observedHeader = bars;
+    }
+    let bottom = 0;
+    for (const bar of bars) {
+      const css = getComputedStyle(bar);
+      if (!['fixed','sticky'].includes(css.position) || css.top === 'auto') continue;
+      const top = Math.max(0, parseFloat(css.top) || 0);
+      bottom = Math.max(bottom, top + bar.getBoundingClientRect().height);
+    }
+    const layout = rail.parentElement;
+    const dockSelectors = '#tth-contact-dock, #elder-cta-dock, #un-scroll-nav, .g-connect, .med-float, .el-float';
+    let right = document.documentElement.clientWidth;
+    for (const dock of document.querySelectorAll(dockSelectors)) {
+      const box = dock.getBoundingClientRect();
+      if (getComputedStyle(dock).position === 'fixed' && box.width && box.height && box.left > right / 2) {
+        right = Math.min(right,box.left - 12);
       }
     }
-    const hasRail=!!document.querySelector('#app .pagebody .side[data-tth-utility] [data-tth-rail-owned]');
-    if(hasRail&&chosen.tabs)chosen.tabs.setAttribute('data-tth-rail-duplicate','1');
-    for(const n of document.querySelectorAll('#app .qc119-portal-nav[data-tth-rail-duplicate]'))if(!hasRail||n!==chosen.tabs)n.removeAttribute('data-tth-rail-duplicate');
+    const clearance = Math.max(0,Math.ceil(layout.getBoundingClientRect().right - right));
+    layout.style.setProperty('--tth-rail-clearance', clearance + 'px');
+    const offset = Math.ceil(bottom + 14);
+    rail.style.setProperty('--tth-rail-top', offset + 'px');
+    rail.toggleAttribute('data-sticky', innerHeight - offset >= 320);
+  }
+  function generatedSidebar(sidebar) {
+    if (!sidebar) return false;
+    const [heading, ...items] = sidebar.children;
+    return heading?.tagName === 'H3' && items.every(el =>
+      el.matches('a[href^="#"], button[onclick^="request("]') ||
+      (el.classList.contains('v19-side-links') && [...el.children].every(a => a.matches('a[href^="#"]')))
+    );
+  }
+  function renderUtilityRail() {
+    const k = page(), app = document.getElementById('app');
+    if (!app || !document.body.classList.contains('portal-site')) return;
+    if (!ownsUtility(active, k)) {
+      // Form and policy templates use their original in-page navigation.
+      if (getRailRegistry()[active] && railForms.has(k)) {
+        const aside = app.querySelector(':scope > .pagebody > aside.side');
+        if (generatedSidebar(aside)) {
+          aside.parentElement.classList.add('qc122-no-side');
+          aside.remove();
+        }
+      }
+      return;
+    }
+    const group = railGroupFor(k);
+    if (!group?.links.length) return;
+    let layout = app.querySelector(':scope > .pagebody:has(> main)');
+    const elderContent = active === 'elder' && app.querySelector(':scope > .el-wrap.el-page');
+    if (!layout && elderContent) {
+      layout = document.createElement('div');
+      layout.className = 'pagebody';
+      const main = document.createElement('main');
+      elderContent.before(layout);
+      layout.append(main);
+      main.append(elderContent);
+    }
+    if (!layout) return;
+    layout.setAttribute('data-tth-rail-layout','');
+    layout.classList.remove('qc122-no-side');
+    let column = layout.querySelector(':scope > [data-tth-utility]');
+    if (!column) {
+      column = document.createElement('div');
+      column.dataset.tthUtility = '1';
+      if (nguyenBrands.has(active)) column.dataset.brandTone = 'bronze';
+      const legacy = layout.querySelector(':scope > aside.side');
+      if (legacy) {
+        if (generatedSidebar(legacy)) legacy.remove();
+        else {
+          legacy.classList.remove('side');
+          column.append(legacy);
+        }
+      }
+      layout.append(column);
+    }
+    let nav = column.querySelector('[data-tth-rail-owned]');
+    if (!nav) {
+      nav = document.createElement('nav');
+      nav.dataset.tthRailOwned = '1';
+      column.prepend(nav);
+    }
+    const action = railAction(k, group.root);
+    const key = JSON.stringify([active,k,locale(),group,action]);
+    if (nav.dataset.railKey !== key) {
+      const title = document.createElement('h3');
+      title.id = 'tth-rail-title';
+      title.className = 'tth-rail-heading';
+      title.textContent = group.title;
+      nav.setAttribute('aria-labelledby', title.id);
+      const list = document.createElement('div');
+      list.className = 'tth-rail-links';
+      for (const link of group.links) {
+        if (link.k === action?.to && link.k !== group.selected) continue;
+        const a = document.createElement('a');
+        a.href = document.getElementById('tpl-'+link.k) ? url(active, link.k) : '#'+link.k;
+        a.textContent = link.name;
+        if (link.k === group.selected) a.setAttribute('aria-current', link.k === railCanonical(k) ? 'page' : 'location');
+        list.append(a);
+      }
+      const content = document.createElement('div');
+      content.id = 'tth-rail-content';
+      content.className = 'tth-rail-content';
+      content.append(list);
+      if (action && railHas(action.to)) {
+        const a = document.createElement('a');
+        a.className = 'tth-rail-action';
+        a.href = '#' + action.to;
+        if (action.calendar) {
+          const ns = 'http://www.w3.org/2000/svg';
+          const svg = document.createElementNS(ns,'svg');
+          for (const [attr,val] of Object.entries({viewBox:'0 0 24 24',width:'18',height:'18',fill:'none',stroke:'currentColor','stroke-width':'1.7','aria-hidden':'true'})) svg.setAttribute(attr,val);
+          const path = document.createElementNS(ns,'path');
+          path.setAttribute('d','M7 3v4m10-4v4M4 9h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1z M9 15l2 2 4-4');
+          svg.append(path);
+          a.append(svg);
+        }
+        const label = document.createElement('span');
+        label.textContent = action.label;
+        a.append(label);
+        content.append(a);
+      }
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'tth-rail-toggle';
+      toggle.setAttribute('aria-controls', content.id);
+      const expanded = nav.querySelector('.tth-rail-toggle')?.getAttribute('aria-expanded') === 'true';
+      const label = document.createElement('span');
+      label.textContent = group.title;
+      const indicator = document.createElement('span');
+      indicator.setAttribute('aria-hidden','true');
+      function expand(value) {
+        toggle.setAttribute('aria-expanded',String(value));
+        indicator.textContent = value ? '−' : '+';
+      }
+      expand(expanded);
+      toggle.append(label,indicator);
+      toggle.addEventListener('click',() => expand(toggle.getAttribute('aria-expanded') !== 'true'));
+      nav.replaceChildren(title,toggle,content);
+      nav.dataset.railKey = key;
+    }
+    measureRail();
   }
 
   function scan() {
@@ -395,14 +620,21 @@ html[data-tth-nguyen] body.portal-site #app .qc119-portal-nav a[aria-current="pa
       const r=resolve(el);if(!r)continue;
       if(el.tagName==='A'&&!el.hasAttribute('data-nav-raw'))el.dataset.navRaw=el.getAttribute('href')||'';
       let href=r.external;
-      if(r.to){el.dataset.navUrl=url(r.site,r.to,r.context);if(formPage(r.to))href=el.dataset.navUrl;}
+      if (r.to) {
+        el.dataset.navUrl = url(r.site,r.to,r.context);
+        const raw = el.dataset.navRaw;
+        const isFacilityIdentity = raw === '#home' && el.closest('header') && el.querySelector('.identity-stack');
+        const isDoctorFacility = raw === '#facilities' && /^med-facility-\d+$/.test(r.to);
+        if (formPage(r.to) || r.site !== active || isDoctorFacility || (isFacilityIdentity && r.to !== 'home')) href = el.dataset.navUrl;
+        else if (isFacilityIdentity) href = raw;
+      }
       if(href&&el.tagName==='A'&&el.getAttribute('href')!==href)el.setAttribute('href',href);
       const key=JSON.stringify([active,page(),r.action,r.object,r.to,locale()]);
       el.dataset.navAction=r.action;el.dataset.navStatus=r.status;el.dataset.navUnit=active;
       if(r.action==='hotline'&&r.status==='unavailable'&&el.closest('#elder-cta-dock')){const label=el.querySelector('span');const text='Hotline – '+tr('Chưa công bố','Not published');if(label&&label.textContent!==text)label.textContent=text;}
       state.records.set(key,r);
     }
-    syncUtilityRail();
+    measureRail();
     hydrate();
   }
   let pending=false;
@@ -412,6 +644,12 @@ html[data-tth-nguyen] body.portal-site #app .qc119-portal-nav a[aria-current="pa
     const el=e.target.closest?.('a,button');if(!el||typeof DATA==='undefined'||!DATA[active])return;
     const r=resolve(el);if(!r)return;
     if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    if(r.action==='back'&&getRailRegistry()[active]){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if(r.status==='configured')navBack();
+      return;
+    }
     if(r.status==='unavailable'){e.preventDefault();e.stopImmediatePropagation();displayUnavailable(r.action==='zalo'?'Zalo OA':'Hotline',tr('Đơn vị chưa công bố kênh liên hệ này. Vui lòng sử dụng thông tin email tại mục Liên hệ.','This contact channel has not been published by this organisation. Please use the email listed under Contact.'));return;}
     if(r.action==='hotline'&&r.external){
       if(el.tagName==='A')el.setAttribute('href',r.external);else{e.preventDefault();location.href=r.external;}
@@ -432,6 +670,15 @@ html[data-tth-nguyen] body.portal-site #app .qc119-portal-nav a[aria-current="pa
     if(!DATA[targetSite]||targetSite==='healthcare')return;
     e.preventDefault();e.stopImmediatePropagation();navigate(r);
   },true);
+  function contextParent(){
+    const k=page();if(k==='home')return null;
+    if (state.context.from && state.context.from !== k && railHas(state.context.from)) return state.context.from;
+    const {group,selected}=selectRegistryGroup(k,getRailRegistry()[active]||[]);
+    if (selected !== k && railHas(selected)) return selected;
+    const root=group?.route?.slice(1);
+    return root&&root!==k&&railHas(root)?root:'home';
+  }
+  function canGoBack(){return getRailRegistry()[active] ? tthHistoryDepth()>0||contextParent()!==null : history.length>1;}
   function start(){
     state.context=parseContext();
     // Resolve native fragment links opened in a new tab against their source-page URL.
@@ -452,20 +699,23 @@ html[data-tth-nguyen] body.portal-site #app .qc119-portal-nav a[aria-current="pa
       if(/^\d+$/.test(c.specialty||''))pref.specialty=+c.specialty;return pref;
     }
     const controls=updateNavControls;
-    updateNavControls=function(){controls();const b=document.getElementById('nav-recent');if(b){b.disabled=history.length<=1;b.title=tr('Quay lại trang trước','Back to the previous page');}};
-    navBack=function(){if(history.length>1)history.back();};
+    updateNavControls=function(){controls();const b=document.getElementById('nav-recent');if(b){b.disabled=!canGoBack();b.title=tr('Quay lại trang trước','Back to the previous page');}};
+    navBack=function(){if(!getRailRegistry()[active]){if(history.length>1)history.back();return;}if(tthHistoryDepth()>0){history.back();return;}const dest=contextParent();if(dest)navigate({site:active,to:dest,context:{}});};
+    const style=document.createElement('style');
+    style.textContent=railCSS;
+    document.head.append(style);
     const write=tthWriteURL;
     tthWriteURL=function(replace=false){
       if(!formPage(page())){state.context={};const u=new URL(location.href);let changed=false;for(const k of contextKeys){if(u.searchParams.has('nav_'+k)){u.searchParams.delete('nav_'+k);changed=true;}}if(changed)history.replaceState(history.state,'',u.href);}
-      const result=write(replace);schedule();return result;
+      const result=write(replace);if(!tthRestoringURL)renderUtilityRail();schedule();return result;
     };
     const lang=clinicalLang;
     clinicalLang=function(l){const ctx=state.context;const result=lang(l);state.context=ctx;hydrate();schedule();return result;};
     new MutationObserver(schedule).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['href','onclick']});
     if(formPage(page())&&Object.keys(state.context).length)tthRestoreState(tthURLState());
-    window.addEventListener('resize',schedule,{passive:true});
-    updateNavControls();schedule();
+    window.addEventListener('resize',measureRail,{passive:true});
+    updateNavControls();renderUtilityRail();schedule();
   }
-  window.TTHNavigation={version:VERSION,url,resolve,records:()=>[...state.records.values()],errors:()=>state.errors.slice(),context:()=>({...state.context})};
+  window.TTHNavigation={version:VERSION,url,resolve,ownsUtility,records:()=>[...state.records.values()],errors:()=>state.errors.slice(),context:()=>({...state.context})};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

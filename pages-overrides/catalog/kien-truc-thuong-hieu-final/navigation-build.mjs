@@ -91,3 +91,23 @@ export function prepareNavigationContent(html) {
   console.log('Registered normalized service routes: '+additions.map(x=>x.site+'/'+x.route).join(', '));
   return output;
 }
+
+export function prepareUtilityLayout(html) {
+  const replacements = [
+    // Preserve the existing functions for the home, forms and out-of-scope routes.
+    ["const side=document.querySelector('.pagebody .side');if(!side)return;const route=currentHash.slice(1)||'home';",
+      "const route=currentHash.slice(1)||'home';if(window.TTHNavigation?.ownsUtility(active,route))return;const side=document.querySelector('.pagebody .side');if(!side)return;"],
+    ["function v19Side(k){const side=", "function v19Side(k){if(window.TTHNavigation?.ownsUtility(active,k)){v19Active(k);return}const side="],
+    ["if(side){side.classList.add('v19-esg-sidebar');", "if(side&&!window.TTHNavigation?.ownsUtility(active,'sustainability')){side.classList.add('v19-esg-sidebar');"],
+    ["if(!group){old?.remove();return}const key=active+route", "if(!group||window.TTHNavigation?.ownsUtility(active,route.slice(1))){old?.remove();return}const key=active+route"],
+    ["if(/^#health-article-/.test(currentHash)&&!n){", "if(/^#health-article-/.test(currentHash)&&!n&&!window.TTHNavigation?.ownsUtility(active,currentHash.slice(1))){"],
+    // The contextual rail owns its grid. Shared design rules for the content still apply.
+    ['#app .qc121-pagebody{display:grid', '#app .qc121-pagebody:not([data-tth-rail-layout]){display:grid'],
+    ['#app .qc121-pagebody{grid-template-columns:', '#app .qc121-pagebody:not([data-tth-rail-layout]){grid-template-columns:']
+  ];
+  for (const [before, after] of replacements) {
+    if (html.split(before).length !== 2) throw Error('Unexpected legacy utility markup: ' + before);
+    html = html.replace(before, after);
+  }
+  return html;
+}
