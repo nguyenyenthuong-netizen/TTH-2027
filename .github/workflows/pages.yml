@@ -345,6 +345,21 @@ jobs:
           mkdir -p _site/ho-so-crm
           cp pages-overrides/catalog/ho-so-crm/index.html _site/ho-so-crm/index.html
           test -s _site/ho-so-crm/index.html
+          mkdir -p _site/crm
+          cp pages-overrides/catalog/crm/index.html _site/crm/index.html
+          test -s _site/crm/index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, json, base64, zipfile, io
+          s=Path('_site/crm/index.html').read_text('utf-8')
+          docs=json.loads(re.search(r'<script id="docs" type="application/json">(.*?)</script>',s,re.S).group(1))
+          z=zipfile.ZipFile(io.BytesIO(base64.b64decode(re.search(r'<script id="pack" type="application/octet-stream">(.*?)</script>',s,re.S).group(1))))
+          assert len(docs)==10 and len(z.namelist())==10 and z.testzip() is None
+          for d in docs:
+              inner=zipfile.ZipFile(io.BytesIO(z.read(d[0]+'_TTH.docx')))
+              assert 'word/document.xml' in inner.namelist() and inner.testzip() is None
+          print('CRM catalog: 10 valid Word documents')
+          PY
           mkdir -p _site/kien-truc-thuong-hieu
           cat pages-overrides/catalog/kien-truc-thuong-hieu/part-* > _site/kien-truc-thuong-hieu/index.html
           size="$(wc -c < _site/kien-truc-thuong-hieu/index.html | tr -d '[:space:]')"
@@ -505,6 +520,7 @@ jobs:
           checks=[
               (base,"_site/index.html"),
               (base+"ho-so-crm/","_site/ho-so-crm/index.html"),
+              (base+"crm/","_site/crm/index.html"),
               (base+"kien-truc-thuong-hieu/","_site/kien-truc-thuong-hieu/index.html"),
               (base+"healthcare-website/","_site/healthcare-website/index.html"),
               ("https://tth-healthcare-website.vercel.app/","_site/healthcare-website/index.html")]
