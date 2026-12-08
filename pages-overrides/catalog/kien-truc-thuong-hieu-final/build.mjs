@@ -1,3 +1,4 @@
+import { applyGroupUXV5 } from './group-ux-v5.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -71,3 +72,5 @@ const assistant = readFileSync(join(base, 'assistant-ui.html'), 'utf8').trim();
 const output=Buffer.from(html.slice(0,headEnd)+imagePolicy+navigation+legacyPolicy+assistant+html.slice(headEnd),'utf8');
 mkdirSync(destination,{recursive:true});writeFileSync(join(destination,'index.html'),output);
 console.log(`Published ${output.length} bytes; sha256 ${sha(output)}; base verified ${digest}`);
+
+applyGroupUXV5(destination,base);
