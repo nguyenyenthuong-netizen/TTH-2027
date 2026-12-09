@@ -532,7 +532,7 @@ jobs:
               if re.fullmatch(r"[0-9a-f]{40}",before) and before!="0"*40 and after==os.getenv("GITHUB_SHA"):
                   try:
                       subprocess.run(["git","fetch","--no-tags","--depth=1","origin",before],check=True,timeout=45,capture_output=True)
-                      paths=subprocess.check_output(["git","diff","--no-renames","--name-only","-z",before,after,"--"],timeout=20).decode().split("\\0")
+                      paths=subprocess.check_output(["git","diff","--no-renames","--name-only","-z",before,after,"--"],timeout=20).decode().split(chr(0))
                       changed={p for p in paths if p}
                       group_root="pages-overrides/catalog/kien-truc-thuong-hieu-final/"
                       group_only=any(p.startswith(group_root) for p in changed) and all(
