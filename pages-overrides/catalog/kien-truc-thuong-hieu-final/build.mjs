@@ -71,3 +71,6 @@ const assistant = readFileSync(join(base, 'assistant-ui.html'), 'utf8').trim();
 const output=Buffer.from(html.slice(0,headEnd)+imagePolicy+navigation+legacyPolicy+assistant+html.slice(headEnd),'utf8');
 mkdirSync(destination,{recursive:true});writeFileSync(join(destination,'index.html'),output);
 console.log(`Published ${output.length} bytes; sha256 ${sha(output)}; base verified ${digest}`);
+
+// Reconstruct the approved public introduction release, with a pinned source checksum.
+await import('./intro-20261209/build-intro.mjs');
