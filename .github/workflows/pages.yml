@@ -512,7 +512,7 @@ jobs:
           from pathlib import Path
           from urllib.request import urlopen,Request
           from hashlib import sha256
-          import time,json
+          import time,json,os,subprocess,re
           if not Path("artifacts/tth-final-release/report.json").exists():
               print("No approved FINAL package; legacy release only")
               raise SystemExit(0)
@@ -522,8 +522,27 @@ jobs:
               (base+"ho-so-crm/","_site/ho-so-crm/index.html"),
               (base+"crm/","_site/crm/index.html"),
               (base+"kien-truc-thuong-hieu/","_site/kien-truc-thuong-hieu/index.html"),
-              (base+"healthcare-website/","_site/healthcare-website/index.html"),
-              ("https://tth-healthcare-website.vercel.app/","_site/healthcare-website/index.html")]
+              (base+"healthcare-website/","_site/healthcare-website/index.html")]
+          # Vercel Healthcare is independently released; retain its checksum gate on mixed,
+          # non-Group and manual builds. Skip it only for a verified Group-only push.
+          group_only=False
+          if os.getenv("GITHUB_EVENT_NAME")=="push":
+              event=json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+              before,after=event.get("before",""),event.get("after","")
+              if re.fullmatch(r"[0-9a-f]{40}",before) and before!="0"*40 and after==os.getenv("GITHUB_SHA"):
+                  try:
+                      subprocess.run(["git","fetch","--no-tags","--depth=1","origin",before],check=True,timeout=45,capture_output=True)
+                      paths=subprocess.check_output(["git","diff","--no-renames","--name-only","-z",before,after,"--"],timeout=20).decode().split("\\0")
+                      changed={p for p in paths if p}
+                      group_root="pages-overrides/catalog/kien-truc-thuong-hieu-final/"
+                      group_only=any(p.startswith(group_root) for p in changed) and all(
+                          p.startswith(group_root) or p==".github/workflows/pages.yml" for p in changed)
+                  except (subprocess.SubprocessError, UnicodeError) as exc:
+                      print("Cannot verify Group-only scope; retaining Healthcare check:", exc)
+          if not group_only:
+              checks.append(("https://tth-healthcare-website.vercel.app/","_site/healthcare-website/index.html"))
+          else:
+              print("Group-only change: GitHub Pages routes remain checked; independent Healthcare Vercel not part of this release.")
           rows=[]
           for url,filename in checks:
               expect=sha256(Path(filename).read_bytes()).hexdigest()

@@ -1,5 +1,4 @@
 import {createHash} from 'node:crypto';
-import {createReadStream} from 'node:fs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
 import {resolve} from 'node:path';
@@ -16,6 +15,10 @@ if(hash(packed)!==j.compressedSha256)throw new Error('Release delta checksum mis
 const added=gunzipSync(packed);
 const html=Buffer.concat(j.steps.map(([type,start,len])=>(type==='copy'?base:added).subarray(start,start+len)));
 if(hash(html)!==j.sha256)throw new Error('Release HTML checksum mismatch');
+const slot=Buffer.from('</body>');
+const i=html.lastIndexOf(slot);
+if(i<0||!html.includes(Buffer.from('.g-connect.home-final-scope>.g-width')))throw new Error('Connect block not found');
+const output=Buffer.concat([html.subarray(0,i),Buffer.from("<style id=\"tth-connect-inner-padding\">html body section.g-connect.v5-connect.home-final-scope > div.g-width{padding-inline:clamp(18px,3vw,40px)!important}</style>"),html.subarray(i)]);
 await mkdir(out,{recursive:true});
-await writeFile(resolve(out,'index.html'),html);
-console.log('TTH Group introduction',j.sha256);
+await writeFile(resolve(out,'index.html'),output);
+console.log('TTH Group introduction',hash(output));
