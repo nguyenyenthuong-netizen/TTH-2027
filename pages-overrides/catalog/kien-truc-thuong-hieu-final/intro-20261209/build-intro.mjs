@@ -1,3 +1,4 @@
+import {outputPackagePreview} from './package-preview.mjs';
 import {addEditorialMarkup,prepareEditorialCode,outputEditorial} from './editorial-inject.mjs';
 let articlesToPublish;
 import {createHash} from 'node:crypto';
@@ -95,5 +96,6 @@ const mediaDir=new URL('media/',import.meta.url);
 await mkdir(resolve(out,'hospital-media'),{recursive:true});
 for (const file of await readdir(mediaDir)) await copyFile(new URL(file,mediaDir),resolve(out,'hospital-media',file));
 await outputEditorial(out,articlesToPublish);
+await outputPackagePreview(out);
 console.log('TTH Group introduction',hash(finalHtml));
 
