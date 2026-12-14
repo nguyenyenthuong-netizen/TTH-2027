@@ -1,6 +1,7 @@
 import {mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {articleExtras} from './editorial-extra.mjs';
+import {careMap} from './care-map.mjs';
 export {articleExtras};
 export const readingCSS=`
 .tth-reading-layout{--read-ink:#182b3e;--read-accent:var(--accent,#28466b);--read-line:#dae2ea;display:grid;grid-template-columns:minmax(0,760px) minmax(212px,270px);gap:clamp(22px,3vw,44px);align-items:start;min-width:0;justify-content:center}
@@ -16,7 +17,16 @@ export const readingCSS=`
 .read-side :is(button,a){display:block;width:100%;padding:8px 4px;font:inherit;font-size:.93rem;line-height:1.4;border:0;border-bottom:1px solid var(--read-line);background:none;text-align:left;color:var(--read-ink);cursor:pointer;white-space:normal;overflow-wrap:anywhere}
 .read-side :is(a,button):hover,.read-related a:hover{color:var(--read-accent);text-decoration:underline}
 .read-side :is(a,button):focus-visible,.read-related a:focus-visible{outline:2px solid var(--read-accent);outline-offset:2px}
-.read-related{display:grid;gap:8px}.read-related a{display:block;padding:10px 12px;border:1px solid var(--read-line);border-radius:8px;color:var(--read-accent);font-weight:700;overflow-wrap:anywhere}
+.read-related{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.read-care-card{padding:12px;border:1px solid var(--read-line);border-radius:9px;background:#f8fafc;min-width:0}
+.read-care-card p{font-size:.92rem;margin:6px 0 0!important;line-height:1.45}
+.read-care-card a{color:var(--read-accent);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.read-care-label{font-size:.78rem;font-weight:750;color:#475b72}
+.read-book-action{display:flex;align-items:center;flex-wrap:wrap;gap:6px 13px;margin:12px 0 17px}
+.read-book-action>a{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;border-radius:7px;background:var(--read-accent,#28466b);color:#fff;text-decoration:none;font-weight:700;overflow-wrap:anywhere}
+.read-book-action small{color:#405368;font-size:.84rem}
+.read-book-summary dt{font-weight:700;margin-top:10px}.read-book-summary dd{margin:0}
+@media(max-width:600px){.read-related{grid-template-columns:minmax(0,1fr)}}
 .read-refs{line-height:1.55;display:grid;gap:7px}.read-refs a{text-decoration:underline;text-underline-offset:3px;color:var(--read-accent)}
 .read-safety{font-size:.875rem;background:#f0f4f7;color:#405368;padding:11px 13px;border-radius:8px}
 #app .pagebody:has(.tth-reading-layout){max-width:1120px!important;width:calc(100% - 32px)!important;margin-inline:auto!important;grid-template-columns:minmax(0,1fr)!important;column-gap:0!important}
@@ -33,11 +43,16 @@ export function renderEditorial(id,i,articles,labels,href,bilingual=false) {
  const a=articles[id][i],x=articleExtras[id][i],h=(vi,en)=>labels(vi,en);
  const sections=[...a[7],...x.extra],qa=x.faq;
  const link=(url,v,e,extra='')=>'<a href="'+escape(url)+'"'+extra+'>'+h(v,e)+'</a>';
- const related=x.related.map(([k,v,e])=>link(href(k),v,e)).join('');
+ const c=careMap[id][i];
+ const item=(row,vi,en)=>row?'<div class="read-care-card"><span class="read-care-label">'+h(vi,en)+'</span><h3>'+link(href(row[0]),row[1],row[2])+'</h3>'+(row[3]?'<p>'+h(row[3],row[4])+'</p>':'')+'</div>':'';
+ const bookName=c.doctor?h('Liên hệ đặt lịch với '+c.doctor[1],'Contact to book with '+c.doctor[2]):h('Liên hệ đặt lịch khám chuyên khoa','Contact the hospital for an appointment');
+ const booking='<div class="read-book-action"><a href="'+escape(href(c.booking))+'">'+bookName+'</a><small>'+h('Gọi bệnh viện để xác nhận lịch; website không giữ chỗ.','Call the hospital to confirm. This website does not reserve appointments.')+'</small></div>';
+ const related=item(c.service,'Dịch vụ','Service')+item(c.package,'Gói trị liệu','Rehabilitation package')+item(c.activity,'Lớp / Chương trình','Class / Programme')+item(c.reading,'Bài đọc tiếp','Further reading')+item(c.doctor,'Bác sĩ','Clinician');
+ const aside=[c.service,c.reading,c.doctor].filter(Boolean).map(([k,v,e])=>link(href(k),v,e)).join('');
  const side=sections.map(([v,e],j)=>bilingual?'<button type="button" data-reading-section="read-part-'+j+'">'+h(v,e)+'</button>':link('#read-part-'+j,v,e)).join('');
  const image=href('@'+a[0]+'-editorial.webp');
- const main='<article class="tth-local-story" itemscope itemtype="https://schema.org/Article"><p class="read-lead">'+h(a[5],a[6])+'</p><figure class="read-editorial-figure"><img src="'+escape(image)+'" alt="'+escape(bilingual?x.alt[0]:h(...x.alt))+'" '+(bilingual?'data-editorial-alt="'+escape(x.alt[1])+'" ':'')+'decoding="async"><figcaption>'+h('Ảnh minh họa từ tư liệu bệnh viện','Illustration from the hospital archive')+'</figcaption></figure>'+sections.map(([v,e,p,en],j)=>'<section class="read-section" id="read-part-'+j+'"><h2>'+h(v,e)+'</h2><p>'+h(p,en)+'</p></section>').join('')+'<section class="read-section" id="read-faq"><h2>'+h('Câu hỏi thường gặp','Frequently asked question')+'</h2><h3>'+h(qa[0],qa[1])+'</h3><p>'+h(qa[2],qa[3])+'</p></section><section class="read-section"><h2>'+h('Khám và đọc thêm','Care and further reading')+'</h2><div class="read-related">'+related+'</div></section><section class="read-section"><h2>'+h('Tài liệu tham khảo','References')+'</h2><div class="read-refs">'+x.sources.map(([v,e,u])=>link(u,v,e,' target="_blank" rel="noopener noreferrer"')).join('')+'</div></section><p class="read-safety">'+h('Thông tin để tham khảo, không dùng thay chẩn đoán hay chỉ định điều trị.','For information only. This does not replace diagnosis or treatment advice.')+'</p><p>'+link(href('news'),'Về Kiến thức sức khỏe','Back to Health knowledge')+'</p></article>';
- return '<div class="tth-reading-layout">'+main+'<aside class="read-side" aria-label="Table of contents"><h2>'+h('Trong bài này','In this article')+'</h2>'+side+'<h2 style="margin-top:14px">'+h('Liên kết liên quan','Related links')+'</h2>'+related+'</aside></div>';
+ const main='<article class="tth-local-story" itemscope itemtype="https://schema.org/Article"><p class="read-lead">'+h(a[5],a[6])+'</p>'+booking+'<figure class="read-editorial-figure"><img src="'+escape(image)+'" alt="'+escape(bilingual?x.alt[0]:h(...x.alt))+'" '+(bilingual?'data-editorial-alt="'+escape(x.alt[1])+'" ':'')+'decoding="async"><figcaption>'+h('Ảnh minh họa từ tư liệu bệnh viện','Illustration from the hospital archive')+'</figcaption></figure>'+sections.map(([v,e,p,en],j)=>'<section class="read-section" id="read-part-'+j+'"><h2>'+h(v,e)+'</h2><p>'+h(p,en)+'</p></section>').join('')+'<section class="read-section" id="read-faq"><h2>'+h('Câu hỏi thường gặp','Frequently asked question')+'</h2><h3>'+h(qa[0],qa[1])+'</h3><p>'+h(qa[2],qa[3])+'</p></section><section class="read-section"><h2>'+h('Khám và đọc thêm','Care and further reading')+'</h2><div class="read-related">'+related+'</div>'+booking+'</section><section class="read-section"><h2>'+h('Tài liệu tham khảo','References')+'</h2><div class="read-refs">'+x.sources.map(([v,e,u])=>link(u,v,e,' target="_blank" rel="noopener noreferrer"')).join('')+'</div></section><p class="read-safety">'+h('Thông tin để tham khảo, không dùng thay chẩn đoán hay chỉ định điều trị.','For information only. This does not replace diagnosis or treatment advice.')+'</p><p>'+link(href('news'),'Về Kiến thức sức khỏe','Back to Health knowledge')+'</p></article>';
+ return '<div class="tth-reading-layout">'+main+'<aside class="read-side" aria-label="Table of contents"><h2>'+h('Trong bài này','In this article')+'</h2>'+side+'<h2 style="margin-top:14px">'+h('Khám và đọc thêm','Care and further reading')+'</h2>'+aside+'</aside></div>';
 }
 
 export async function outputEditorial(out,articles){
