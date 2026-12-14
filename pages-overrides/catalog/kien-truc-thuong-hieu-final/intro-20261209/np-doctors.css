@@ -1,0 +1,18 @@
+.np-roster-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 24px}
+.np-roster-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #d9e3df;border-radius:14px;background:#fff;box-shadow:0 8px 22px rgba(25,58,48,.07)}
+.np-roster-photo{min-width:0;aspect-ratio:3/2;background:#eff5f2;display:grid;place-items:center;overflow:hidden}
+.np-roster-photo img{display:block;width:100%;height:100%;object-fit:contain}
+.np-roster-info{padding:16px 18px;flex:1}
+.np-roster-info h3{font-size:clamp(17px,2vw,22px);margin:7px 0 5px;line-height:1.25;overflow-wrap:anywhere}
+.np-roster-info p{margin:0;color:#465f55}
+.np-roster-label{font-size:13px;font-weight:650;color:inherit}
+.np-roster-action{padding:0 18px 18px}
+.np-roster-action a{display:inline-flex;align-items:center;justify-content:center;width:min(100%,154px);min-height:42px;text-align:center}
+.np-roster-archive{margin:24px 0 18px;border-top:1px solid #d9e3df;padding-top:15px}
+.np-roster-archive summary{cursor:pointer;font-weight:650}
+.np-profile-lead{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:14px 0 25px}
+.np-profile-lead:has(.np-roster-photo){grid-template-columns:minmax(0,370px) minmax(0,1fr);align-items:center}
+.np-profile-lead .np-roster-photo{border-radius:13px}
+@media(max-width:610px){.np-roster-grid,.np-profile-lead:has(.np-roster-photo){grid-template-columns:minmax(0,1fr)}}
+html body #app#app .np-roster-grid{grid-auto-rows:auto!important}
+html body #app#app .np-roster-grid>.np-roster-card{min-height:0!important}
