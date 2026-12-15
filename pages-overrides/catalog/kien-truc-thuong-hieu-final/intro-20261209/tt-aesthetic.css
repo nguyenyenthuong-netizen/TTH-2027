@@ -669,3 +669,35 @@ html body.portal-site #app#app .ttreview-published{border:1px solid #e7dce6!impo
 .ttfinish .ttfinish-card h3{min-height:0}
 .ttfinish .ttvisit-insurance{background:none!important;border:0!important;padding:0!important;margin:0!important}
 .ttfinish .ttvisit-insurance>article{height:100%}
+
+/* Equal-density, bilingual home specialty quick links. */
+html body.portal-site #app#app .ttvisual-home .ttclarity-services{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
+  padding:0 16px 14px;align-items:stretch;
+}
+html body.portal-site #app#app .ttvisual-home .ttclarity-services a.ttclarity-service{
+  display:grid;grid-template-columns:25px minmax(0,1fr) 6px;align-items:center;gap:6px;
+  min-width:0;min-height:49px;padding:6px 7px;border:1px solid #e7dee9;
+  background:#fcfafc;border-radius:5px;font-size:12.5px!important;line-height:1.18!important;
+  overflow-wrap:normal;color:#4d3557!important;
+}
+html body.portal-site #app#app .ttvisual-home .ttclarity-services a.ttclarity-service:hover,
+html body.portal-site #app#app .ttvisual-home .ttclarity-services a.ttclarity-service:focus-visible{
+  background:#f5edf6;border-color:#aa8cab;text-decoration:none!important;
+}
+html body.portal-site #app#app .ttvisual-home .ttclarity-services a.ttclarity-service:focus-visible{outline:2px solid #694274;outline-offset:1px}
+html body.portal-site #app#app .ttvisual-home .ttclarity-services a.ttclarity-service::after{
+  font-size:15px;padding:0;justify-self:end;color:#795481
+}
+#app .ttclarity-service-icon{display:grid;place-items:center;width:25px;height:25px;background:#f3ebf3;border-radius:50%;color:#694274}
+#app .ttclarity-service-icon svg{width:17px;height:17px}
+html body.portal-site #app#app .ttvisual-home .ttclarity-services a.ttclarity-service-all{background:#f6eff5;border-color:#dbcadd}
+@media(max-width:820px){
+  html body.portal-site #app#app .ttvisual-home .ttclarity-services{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 10px 10px;gap:5px}
+  html body.portal-site #app#app .ttvisual-home .ttclarity-services a.ttclarity-service{min-height:47px;font-size:12px!important}
+}
+
+html body.portal-site #app#app .ttvisual-home .ttvisual-photo{aspect-ratio:16/9}
+html body.portal-site #app#app .ttvisual-home .ttvisual-photo img{width:168.75%!important;max-width:none!important;height:200%!important;aspect-ratio:auto!important;object-fit:fill!important;left:-48%;top:0}
+html body.portal-site #app#app .ttvisual-home .ttvisual-photo-1 img{left:-30%;transform:translateY(-50%)}
+

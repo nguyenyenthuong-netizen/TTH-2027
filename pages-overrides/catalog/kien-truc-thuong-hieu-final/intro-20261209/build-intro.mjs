@@ -1,5 +1,5 @@
 import {addThaiThuongHoangAesthetics} from './tt-aesthetic-inject.mjs';
-import {outputPackagePreview} from './package-preview.mjs';
+import {publishPackageLayouts} from './package-public.mjs';
 import {addEditorialMarkup,prepareEditorialCode,outputEditorial} from './editorial-inject.mjs';
 let articlesToPublish;
 import {createHash} from 'node:crypto';
@@ -101,13 +101,17 @@ const mobileOriginal="if(!g.matches('.tth-directory-grid')&&(n>4||(g.matches('.q
 const mobileCorrection="const specialtyCardGroup=['tri','chau','thao','phuc','tam','tth'].includes(active)&&g.matches('.pkg-final-grid,.hn-grid,.hc-program-grid');g.classList.toggle('specialty-mobile-cards',specialtyCardGroup);if(!g.matches('.tth-directory-grid')&&!specialtyCardGroup&&(n>4||(g.matches('.qc103-required-media')&&innerWidth<=650&&n>1)))";
 const beforeInterior=priorHtml.toString('utf8');
 if(beforeInterior.split(mobileOriginal).length!==2||beforeInterior.split('</head>').length!==2||beforeInterior.split('</body>').length!==2)throw Error('Specialist interior scope marker mismatch');
-const finalHtml=Buffer.from(beforeInterior.replace(mobileOriginal,()=>mobileCorrection).replace('</head>',()=>'<style id="specialty-layout-20261215">'+specialtyInteriorCss+'</style></head>').replace('</body>',()=>'<script id="specialty-interior-20261215">'+specialtyInteriorJs+'</script></body>'),'utf8');
+const preparedHtml=Buffer.from(beforeInterior.replace(mobileOriginal,()=>mobileCorrection).replace('</head>',()=>'<style id="specialty-layout-20261215">'+specialtyInteriorCss+'</style></head>').replace('</body>',()=>'<script id="specialty-interior-20261215">'+specialtyInteriorJs+'</script></body>'),'utf8');
+const finalHtml=publishPackageLayouts(preparedHtml);
 await mkdir(out,{recursive:true});
 await writeFile(resolve(out,'index.html'),finalHtml);
 const mediaDir=new URL('media/',import.meta.url);
 await mkdir(resolve(out,'hospital-media'),{recursive:true});
 for (const file of await readdir(mediaDir)) await copyFile(new URL(file,mediaDir),resolve(out,'hospital-media',file));
 await outputEditorial(out,articlesToPublish);
-await outputPackagePreview(out);
+// Keep the existing catalogue URL reachable without exposing example pricing.
+await mkdir(resolve(out,'mau-goi-kham'),{recursive:true});
+await writeFile(resolve(out,'mau-goi-kham','index.html'),`<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Gói khám</title><meta http-equiv="refresh" content="0;url=../?site=phuc&amp;page=med-packages&amp;lang=vi"><p><a href="../?site=phuc&amp;page=med-packages&amp;lang=vi">Xem thông tin gói khám</a></p></html>`);
 console.log('TTH Group introduction',hash(finalHtml));
+
 

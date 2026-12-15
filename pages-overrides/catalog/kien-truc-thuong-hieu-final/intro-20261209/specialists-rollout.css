@@ -28,3 +28,52 @@
  #app .sp26-entry-grid{gap:8px}
  #app .sp26-hero-actions a,#app .sp26-outline{scroll-margin-bottom:112px}}
 @media(max-width:345px){#app .sp26-entry-grid{grid-template-columns:minmax(0,1fr)}}
+
+html body.portal-site #app#app .hero[data-sp26] .sp26-photo img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+#app .sp26-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+html body.portal-site #app#app .sp26-shortcuts .sp26-shortcut{display:grid;grid-template-columns:28px minmax(0,1fr) 8px;align-items:center;gap:8px;min-height:56px;min-width:0;padding:7px 10px;border:1px solid #dddfe6;border-radius:6px;background:#fff;color:var(--sp26-ink);font-weight:650;line-height:1.2;text-decoration:none;font-size:14px}
+html body.portal-site #app#app .sp26-shortcuts .sp26-shortcut:is(:hover,:focus-visible){outline:2px solid var(--sp26-ink);outline-offset:1px}
+#app .sp26-shortcut-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--sp26-ink) 8%,white)}
+#app .sp26-shortcut-icon svg{width:18px;height:18px}
+#app .sp26-shortcut-arr{justify-self:end}
+#app .sp26-caplinks{margin-top:16px;padding:13px 14px 8px;border:1px solid #e2e2e8;border-radius:9px;background:#f9f9fb}
+#app .sp26-caplinks>header{margin:0 0 9px}
+#app .sp26-caplinks h3{margin:0 0 4px;line-height:1.18;font-size:clamp(17px,2vw,21px)}
+#app .sp26-capnote{margin:0;font-size:13px}
+#app .sp26-caplinks>.sp26-link{display:inline-flex;align-items:center;min-height:44px;margin-top:3px}
+@media(max-width:780px){#app .sp26-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}html body.portal-site #app#app .sp26-shortcuts .sp26-shortcut{font-size:12.5px;padding:6px;gap:5px;min-height:52px}#app .sp26-caplinks{padding:10px}}
+
+
+/* The specialist entry section is a photo-led composition, not a plain toolbar. */
+html body.portal-site #app#app .sp26-featured-entry{padding-block:clamp(14px,2vw,28px) 24px}
+#app .sp26-feature-panel{
+ display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:stretch;
+ overflow:hidden;border:1px solid color-mix(in srgb,var(--sp26-ink) 22%,#efedf0);
+ border-radius:12px;background:color-mix(in srgb,var(--sp26-ink) 3%,#fff);
+}
+#app .sp26-feature-photo{position:relative;align-self:center;min-width:0;margin:0}
+#app .sp26-feature-photo>a{position:relative;display:block;width:100%;aspect-ratio:16/9;background:#e9ecef;overflow:hidden}
+#app .sp26-feature-photo>a:focus-visible{outline:3px solid var(--sp26-ink);outline-offset:-4px}
+html body.portal-site #app#app .sp26-feature-photo img{
+ display:block;width:100%!important;height:100%!important;aspect-ratio:16/9;
+ object-fit:cover!important;object-position:center 46%;border-radius:0!important;margin:0!important;
+}
+#app .sp26-feature-photo figcaption{
+ position:absolute;bottom:12px;left:12px;max-width:calc(100% - 24px);
+ border:1px solid #ffffff80;background:#202631da;color:#fff;border-radius:4px;
+ font-size:12px;line-height:1.2;padding:5px 8px;pointer-events:none
+}
+#app .sp26-feature-copy{padding:clamp(14px,2.25vw,29px);min-width:0;display:flex;flex-direction:column;justify-content:center}
+html body.portal-site #app#app .sp26-feature-kicker{margin:0 0 6px;color:var(--sp26-ink);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+html body.portal-site #app#app .sp26-feature-copy h2{margin:0;font-size:clamp(24px,3.05vw,41px);line-height:1.12;letter-spacing:-.025em;color:#152838}
+html body.portal-site #app#app .sp26-feature-deck{margin:9px 0 15px;max-width:52ch;font-size:clamp(14px,1.35vw,16px);line-height:1.48;color:#40515d}
+#app .sp26-service-links{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:8px}
+html body.portal-site #app#app .sp26-featured-entry .sp26-caplinks{margin-top:10px;border-radius:10px;background:#fbfbfc}
+html body.portal-site #app#app .sp26-service-links .sp26-shortcut:last-child{background:color-mix(in srgb,var(--sp26-ink) 8%,white);border-color:color-mix(in srgb,var(--sp26-ink) 23%,white)}
+@media(max-width:820px){
+ #app .sp26-feature-panel{grid-template-columns:1fr}
+ #app .sp26-feature-photo figcaption{font-size:11px;bottom:8px;left:8px}
+ #app .sp26-feature-copy{padding:13px 10px 11px}
+ #app .sp26-feature-deck{margin-bottom:11px}
+ #app .sp26-service-links{gap:6px}
+}
