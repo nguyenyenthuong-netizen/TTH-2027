@@ -1,0 +1,671 @@
+#app .ttas-module{--ttas-ink:#3f2a50;--ttas-purple:#593874;--ttas-text:#51485a;--ttas-paper:#fbf8fc;--ttas-line:#e6dcec;--ttas-gold:#d8bc89;box-sizing:border-box;max-width:1220px;padding:clamp(15px,2.8vw,36px);margin:0 auto;color:var(--ttas-ink);min-width:0}
+#app .ttas-module :is(h2,h3,p,figure){margin:0}
+#app .ttas-module :is(h2,h3){color:var(--ttas-ink);line-height:1.22;overflow-wrap:anywhere}
+#app .ttas-module h2{font-size:clamp(24px,3.1vw,40px);letter-spacing:-.023em}
+#app .ttas-module h3{font-size:clamp(17px,1.7vw,22px)}
+#app .ttas-module p:not(.ttas-kicker){line-height:1.52;color:var(--ttas-text);font-size:clamp(15px,1.23vw,17px);margin-top:7px}
+#app .ttas-entry{margin-bottom:18px}
+#app .ttas-dual,#app .ttas-intro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#app .ttas-dual article,#app .ttas-intro,#app .ttas-feedback{box-sizing:border-box;background:var(--ttas-paper);border:1px solid var(--ttas-line);border-radius:16px;padding:clamp(16px,2.45vw,30px);border-top:4px solid var(--ttas-gold);min-width:0}
+#app .ttas-dual article{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#app .ttas-dual article .ttas-button{margin-top:auto}
+#app .ttas-kicker{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--ttas-purple);text-transform:uppercase}
+#app .ttas-button,#app .ttas-hero-actions .ttas-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box;max-width:100%;padding:8px 12px;border-radius:8px;background:#593874;color:white!important;border:1px solid #593874;text-decoration:none;line-height:1.24;font-weight:730;text-align:center;overflow-wrap:anywhere}
+#app .ttas-hero-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#app .ttas-hero-actions .ttas-button{background:white;color:#593874!important}
+#app .ttas-feedback .ttas-button,#app .ttas-intro .ttas-button{margin-top:14px}
+#app .ttas-intro{align-items:center;margin-bottom:18px;background:linear-gradient(120deg,#f6edf8,#faf7f5)}
+#app .ttas-intro h2{margin-top:8px}
+#app .ttas-featured{margin-top:24px}
+#app .ttas-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px;align-items:stretch}
+#app .ttas-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:#fff;border:1px solid var(--ttas-line);border-radius:13px}
+#app .ttas-figure{overflow:hidden;min-width:0;align-self:stretch;background:var(--ttas-paper);border-radius:0}
+#app .ttas-intro .ttas-figure{border-radius:12px}
+#app .ttas-figure img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:#eee7f1}
+#app .ttas-figure figcaption{padding:7px 10px;color:#53445d;background:#f7f2f8;font-size:12px;line-height:1.33;overflow-wrap:anywhere}
+#app .ttas-card-body{box-sizing:border-box;padding:13px 15px;display:flex;flex-direction:column;align-items:flex-start;flex:1}
+#app .ttas-text{display:inline-flex;align-items:center;color:#4f2c6a!important;text-decoration:underline;text-underline-offset:2px;font-weight:730;line-height:1.35;min-height:44px;max-width:100%;overflow-wrap:anywhere}
+#app .ttas-card-body p{margin-bottom:5px}
+#app .ttas-card-body .ttas-text{margin-top:auto}
+#app .ttas-extra{display:flex;flex-wrap:wrap;gap:7px 18px;margin-top:8px}
+#app .ttas-feedback{margin-top:22px}
+#app :is(.ttas-module,.ttas-hero-actions) a:focus-visible,.ttas-menu-link:focus-visible{outline:3px solid #a26728;outline-offset:3px}
+#app .ttas-module .tth-content-specialty{margin-top:20px}
+#app .ttas-retired[hidden]{display:none!important}
+@media(max-width:800px){#app .ttas-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:565px){#app .ttas-intro,#app .ttas-dual{grid-template-columns:minmax(0,1fr)}#app .ttas-module .ttas-grid{gap:9px}#app .ttas-module .ttas-card-body{padding:10px}#app .ttas-module .ttas-figure figcaption{font-size:11px}}
+@media(max-width:360px){#app .ttas-module .ttas-grid{grid-template-columns:minmax(0,1fr)}}
+#app .ttas-figure img{aspect-ratio:4/3;object-fit:contain}
+#app .ttas-figure-wide img{aspect-ratio:720/358}
+#app .ttas-experience-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0 8px}
+#app .ttas-experience-grid article{background:#fff;border:1px solid var(--ttas-line);border-radius:10px;padding:12px;min-width:0}
+#app .ttas-module p.ttas-attribution{font-size:13px}
+@media(max-width:565px){#app .ttas-experience-grid{grid-template-columns:minmax(0,1fr)}}
+#app .ttas-prime{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,26px)}
+#app .ttas-prime article{padding:0;overflow:hidden;display:grid;grid-template-rows:1fr auto;gap:0;border-radius:20px;background:#fff;box-shadow:0 10px 25px #3f2a5010}
+#app .ttas-prime-copy{display:grid;grid-template-rows:auto minmax(2.45em,auto) 1fr auto;gap:5px;padding:clamp(18px,2.6vw,32px);font-size:clamp(22px,2.25vw,36px)}
+#app .ttas-prime-copy h3{font-size:inherit;color:#482d62}
+#app .ttas-prime-copy a{width:min(100%,210px);font-size:15px;margin-top:12px!important}
+#app .ttas-prime .ttas-figure img{width:100%;height:auto;aspect-ratio:2/1;object-fit:contain;background:#f2eaf3}
+#app .ttas-prime .ttas-figure figcaption{min-height:31px;box-sizing:border-box}
+#app .ttas-promos{margin-top:clamp(22px,3vw,38px);background:linear-gradient(120deg,#f5eef9,#faf5ec);padding:clamp(17px,3vw,34px);border:1px solid #e7dbee;border-radius:20px}
+#app .ttas-promo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+#app .ttas-promo-grid article{min-width:0;display:flex;flex-direction:column;align-items:flex-start;padding:17px;background:white;border:1px solid #e9dfec;border-radius:13px}
+#app .ttas-promo-grid .ttas-kicker{margin-bottom:7px;min-height:2.3em}
+#app .ttas-promo-grid .ttas-text{margin-top:auto}
+@media(max-width:565px){#app .ttas-prime,#app .ttas-promo-grid{grid-template-columns:minmax(0,1fr)}#app .ttas-prime-copy{grid-template-rows:auto minmax(2.45em,auto) minmax(49px,auto) auto}#app .ttas-promo-grid .ttas-kicker{min-height:0}}
+#app .ttas-home-hero{background:linear-gradient(108deg,#fff 0%,#fbf8fb 60%,#f4edf7 100%);border-bottom:1px solid #ece3ef}
+#app .ttas-home-hero .ttas-institution{margin:0;width:100%;min-width:0;background:#e9e0ee;border-radius:16px;overflow:hidden}
+#app .ttas-home-hero .ttas-institution img{display:block;width:100%;height:auto!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:0}
+#app .ttas-institution figcaption{padding:8px 12px;color:#52435d;background:#f5f0f7;font-size:12px}
+#app .ttas-home-hero .ttas-hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:8px}
+#app .ttas-home-hero .ttas-hero-actions .ttas-button{font-size:clamp(13px,1.18vw,16px);min-height:48px}
+#app .ttas-prime-copy{grid-template-rows:auto minmax(1.25em,auto) 1fr auto}
+@media(max-width:565px){#app .ttas-prime-copy{grid-template-rows:auto minmax(2.45em,auto) minmax(49px,auto) auto}}
+html body.portal-site #app#app .ttas-prime .ttas-figure img{width:100%!important;height:auto!important;aspect-ratio:2/1!important;object-fit:contain!important;max-height:none!important}
+#app .ttas-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:13px}
+#app .ttas-guide-grid article{display:flex;flex-direction:column;min-width:0;padding:18px;background:#fff;border:1px solid #e7dbee;border-radius:13px}
+#app .ttas-guide-grid a{margin-top:auto}
+@media(max-width:565px){#app .ttas-guide-grid{grid-template-columns:minmax(0,1fr)}}
+/* Specialty-hospital homepage: institutional typography, two equal entry points. */
+html body.portal-site #app#app .ttlux-home{background:#faf8f4;color:#311f3b;padding:0;border-bottom:1px solid #e6ded4}
+#app .ttlux-wrap{width:min(1240px,calc(100% - 80px));margin:auto;padding:clamp(28px,4.4vw,66px) 0 31px;box-sizing:border-box}
+#app .ttlux-heading{text-align:center;max-width:880px;margin:0 auto clamp(26px,3.1vw,42px)}
+#app .ttlux-heading .ttas-kicker{margin:0 0 13px;color:#614a72;letter-spacing:.15em;font-size:clamp(10px,1vw,12px);font-weight:760}
+html body.portal-site #app#app .ttlux-heading h1{margin:0;color:#3d254f;font-family:Georgia,"Times New Roman",serif;font-size:clamp(32px,4.8vw,65px);line-height:1.07;font-weight:500;letter-spacing:-.045em}
+#app .ttlux-heading p:not(.ttas-kicker){margin:13px auto 0;color:#574964;font-size:clamp(14px,1.3vw,19px);line-height:1.45}
+#app .ttlux-heading::before{content:"";display:block;width:52px;height:1px;background:#a58150;margin:0 auto 17px}
+#app .ttlux-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.15vw,34px);margin:0}
+html body.portal-site #app#app a.ttlux-specialty{display:grid;grid-template-rows:auto 1fr;min-width:0;text-decoration:none;color:#311f3b;background:#fffefa;border:1px solid #e7e0d7;overflow:hidden;border-radius:4px;box-shadow:0 6px 24px #25142b0a;transition:border-color .17s,box-shadow .17s}
+html body.portal-site #app#app a.ttlux-specialty:hover{border-color:#9d7c62;box-shadow:0 10px 30px #25142b14}
+#app .ttlux-specialty-image{min-width:0;overflow:hidden;background:#eae3da}
+html body.portal-site #app#app .ttlux-specialty-image img{display:block;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:0!important;margin:0!important}
+#app .ttlux-specialty-body{padding:clamp(15px,2.1vw,30px);display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+html body.portal-site #app#app .ttlux-specialty-body h2{color:#3e2751;font-family:Georgia,"Times New Roman",serif;font-size:clamp(19px,2.05vw,32px);line-height:1.16;font-weight:500;margin:0;letter-spacing:-.025em;min-height:1.2em}
+#app .ttlux-specialty-body p{font-size:clamp(13px,1.15vw,16px);margin:10px 0 16px;color:#645768;line-height:1.5}
+#app .ttlux-more{color:#512f65;font-size:clamp(12px,1.08vw,15px);font-weight:750;display:inline-flex;gap:7px;border-bottom:1px solid #ba9f79;padding:2px 0 4px;margin-top:auto}
+#app .ttlux-caption{font-size:11px;color:#6e626f;padding:8px 0 0;text-align:right}
+#app .ttlux-visits{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:14px}
+#app .ttlux-visits a{min-height:43px;display:inline-flex;align-items:center;padding:7px 13px;box-sizing:border-box;font-size:14px;font-weight:750;text-decoration:none;color:#452b57}
+#app .ttlux-visits a.ttlux-book{background:#4c305e;color:#fff!important;padding-inline:17px;border-radius:4px}
+#app .ttlux-visits a.ttlux-help{border-bottom:1px solid #a9875c}
+#app :is(.ttlux-home,.ttlux-below) a:focus-visible{outline:3px solid #936e40;outline-offset:-3px}
+#app .ttlux-below .ttas-promos{margin:0;border:0;border-radius:0;border-top:1px solid #cebc9e;background:#fcfaf6;padding:clamp(20px,3.2vw,38px) 0 18px}
+#app .ttlux-below .ttas-promos h2,#app .ttlux-below .ttas-feedback h2,#app .ttlux-hospital-story h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:-.028em;color:#402850}
+#app .ttlux-below .ttas-promo-grid{gap:0}
+#app .ttlux-below .ttas-promo-grid article{border:0;background:transparent;border-radius:0;padding:14px 18px 10px 0}
+#app .ttlux-below .ttas-promo-grid article+article{border-left:1px solid #e3d8c8;padding-left:22px}
+#app .ttlux-below .ttas-feedback{border:0;border-top:1px solid #e4d7c5;border-bottom:1px solid #e4d7c5;border-radius:0;background:transparent;padding:24px 0}
+#app .ttlux-below .ttas-feedback a{border-radius:4px}
+#app .ttlux-hospital-story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:24px;margin-top:32px;background:#f8f3ec;padding:clamp(18px,2.65vw,38px)}
+#app .ttlux-hospital-story figure{margin:0;overflow:hidden;min-width:0}
+html body.portal-site #app#app .ttlux-hospital-story img{display:block;width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important;border-radius:2px!important}
+#app .ttlux-hospital-story figcaption{padding-top:6px;font-size:11px;color:#685d69}
+@media(max-width:640px){#app .ttlux-wrap{width:calc(100% - 30px);padding-top:28px}#app .ttlux-pair{gap:10px}#app .ttlux-specialty-body{padding:11px}html body.portal-site #app#app .ttlux-specialty-body h2{font-size:17px;min-height:2.32em}#app .ttlux-specialty-body p{font-size:12px;margin:8px 0 11px}#app .ttlux-visits a{font-size:13px;padding-inline:4px}#app .ttlux-hospital-story{grid-template-columns:1fr}#app .ttlux-below .ttas-promo-grid article+article{border-left:none;border-top:1px solid #e3d8c8;padding-left:0}}
+@media(max-width:340px){html body.portal-site #app#app .ttlux-specialty-body h2{font-size:16px}#app .ttlux-specialty-body{padding:9px}}
+html body.portal-site #app#app .ttlux-heading h1 :lang(vi),html body.portal-site #app#app .ttlux-heading h1 :lang(en),html body.portal-site #app#app .ttlux-specialty-body h2 > span,html body.portal-site #app#app .ttlux-below :is(.ttas-promos,.ttas-feedback,.ttlux-hospital-story) h2 > span{font-family:Georgia,"Times New Roman",serif!important;font-weight:inherit!important;font-size:inherit!important;line-height:inherit!important}
+#app .ttlux-wrap{padding-top:clamp(24px,3.05vw,44px)}
+#app .ttlux-heading{margin-bottom:clamp(23px,2.55vw,38px)}
+#app .ttlux-specialty-body{padding-block:clamp(12px,1.65vw,24px)}
+@media(max-width:640px){#app .ttlux-specialty-body{padding:11px}}
+@media(max-width:640px){
+ #app .ttlux-wrap{display:flex;flex-direction:column}
+ #app .ttlux-heading{order:0;margin-bottom:15px}
+ #app .ttlux-visits{order:1;margin:0 0 16px;gap:6px 14px}
+ #app .ttlux-pair{order:2}
+ #app .ttlux-caption{order:3}
+ #app .ttlux-heading .ttas-kicker,#app .ttlux-heading .ttas-kicker span{font-size:11px!important;letter-spacing:.09em!important}
+ html body.portal-site #app#app .ttlux-specialty-body h2{font-size:19px!important;line-height:1.2!important;min-height:3.6em}
+ #app .ttlux-specialty-body p,#app .ttlux-specialty-body p>span{font-size:13px!important;line-height:1.45!important}
+ #app .ttlux-visits a{font-size:12px!important;min-height:36px}
+}
+@media(max-width:340px){html body.portal-site #app#app .ttlux-specialty-body h2{font-size:17px!important}}
+html body.portal-site #app#app .ttfine-home{background:#f9f6f0}
+#app .ttfine-wrap{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);width:min(1190px,calc(100% - 90px));margin:auto;align-items:center;column-gap:clamp(26px,6.25vw,90px);padding:clamp(30px,4.2vw,60px) 0;box-sizing:border-box}
+#app .ttfine-content{min-width:0;padding-block:clamp(6px,1vw,16px)}
+#app .ttfine-content .ttas-kicker,#app .ttfine-content .ttas-kicker>span{margin:0 0 14px;color:#685475;font-size:12px!important;letter-spacing:.115em;font-weight:700}
+#app .ttfine-content .ttas-kicker::before{content:"";width:35px;height:1px;display:inline-block;vertical-align:middle;background:#a38762;margin-right:10px}
+html body.portal-site #app#app .ttfine-content h1,html body.portal-site #app#app .ttfine-content h1 span{font-family:Georgia,"Times New Roman",serif!important;color:#35233d!important;font-size:clamp(37px,4.5vw,65px)!important;font-weight:500!important;letter-spacing:-.065em!important;line-height:1.01!important}
+html body.portal-site #app#app .ttfine-content h1{margin:0 0 clamp(25px,3.2vw,49px)}
+html body.portal-site #app#app .ttfine-content h1>span>span{font-size:.66em!important;letter-spacing:-.032em!important}
+#app .ttfine-specialties{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-block:1px solid #d7ccbf}
+html body.portal-site #app#app .ttfine-specialties>a{display:flex;align-items:center;justify-content:space-between;min-width:0;min-height:91px;padding:13px 16px 13px 0;text-decoration:none;gap:7px;color:#482b59;box-sizing:border-box}
+html body.portal-site #app#app .ttfine-specialties>a+a{border-left:1px solid #d7ccbf;padding-inline:18px 2px}
+html body.portal-site #app#app .ttfine-topic,html body.portal-site #app#app .ttfine-topic span{color:#40284d!important;font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(19px,2.15vw,30px)!important;line-height:1.15!important;font-weight:500!important;letter-spacing:-.027em}
+#app .ttfine-arrow{font-size:27px;color:#7d5b38;flex:none}
+#app .ttfine-specialties>a:hover .ttfine-topic{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+#app .ttfine-actions{display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap;margin-top:23px}
+#app .ttfine-actions>a{display:inline-flex;align-items:center;box-sizing:border-box;min-height:41px;font-size:14px;font-weight:730;text-decoration:none;color:#493055}
+#app .ttfine-actions .ttfine-book{color:white!important;background:#492f5a;border-radius:3px;padding:9px 16px}
+#app .ttfine-actions .ttfine-secondary{text-decoration:underline;text-decoration-color:#a78965;text-underline-offset:5px}
+#app .ttfine-photo{width:100%;max-width:440px;margin:0 0 0 auto!important}
+html body.portal-site #app#app .ttfine-photo img{width:100%!important;height:auto!important;max-height:none!important;display:block;object-fit:contain!important;border-radius:2px!important;background:#f0ebe3}
+#app .ttfine-photo figcaption{font-size:11px;color:#6a5c6e;margin-top:7px}
+@media(max-width:780px){
+ #app .ttfine-wrap{width:calc(100% - 42px);grid-template-columns:minmax(0,1fr);padding-top:28px;gap:24px}
+ #app .ttfine-content{padding:0}
+ #app .ttfine-content .ttas-kicker,#app .ttfine-content .ttas-kicker>span{font-size:10px!important;letter-spacing:.09em}
+ html body.portal-site #app#app .ttfine-content h1{margin-bottom:26px}
+ html body.portal-site #app#app .ttfine-content h1,html body.portal-site #app#app .ttfine-content h1 span{font-size:clamp(33px,8.7vw,50px)!important}
+ html body.portal-site #app#app .ttfine-content h1>span>span{font-size:.72em!important}
+ html body.portal-site #app#app .ttfine-specialties>a{min-height:68px;padding-block:9px}
+ html body.portal-site #app#app .ttfine-specialties>a+a{padding-inline:12px 0}
+ #app .ttfine-actions{margin-top:16px;gap:8px 14px}
+ #app .ttfine-actions>a{font-size:12px;min-height:37px}
+ #app .ttfine-photo{margin:0!important;width:min(100%,560px)}
+}
+html body.portal-site #app#app .ttfine-photo img{aspect-ratio:4/5!important;object-fit:contain!important;min-height:0!important}
+#app .ttfine-photo{max-width:365px}
+html body.portal-site #app#app .ttfine-specialties>a+a .ttfine-topic span{font-size:clamp(19px,1.94vw,29px)!important}
+@media(max-width:780px){
+ #app .ttfine-photo{max-width:none}
+ html body.portal-site #app#app .ttfine-photo img{width:min(68%,250px)!important}
+}
+html body.portal-site #app#app .ttref-home{background:#eee9ed;border-bottom-color:#dcd0db}
+#app .ttref-home .ttfine-wrap{width:min(1210px,calc(100% - 88px));grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);column-gap:clamp(62px,7vw,100px);padding-block:clamp(32px,3.7vw,54px)}
+#app .ttref-home .ttfine-content{grid-column:2;grid-row:1;position:relative;z-index:2}
+#app .ttref-home .ttfine-photo{grid-column:1;grid-row:1;position:relative;max-width:none;margin:0!important;padding-right:28px;box-sizing:border-box}
+#app .ttref-photo-main{background:#e9e0d7;overflow:hidden;width:min(100%,400px)}
+html body.portal-site #app#app .ttref-photo-main img{display:block;width:100%!important;height:auto!important;aspect-ratio:4/5!important;object-fit:contain!important;border-radius:0!important}
+#app .ttref-photo-inset{position:absolute;z-index:1;bottom:57px;right:-9px;width:40%;box-sizing:border-box;padding:6px;background:#fbf8f4;box-shadow:0 6px 26px #37233c24}
+html body.portal-site #app#app .ttref-photo-inset img{display:block;width:100%!important;height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:0!important}
+#app .ttref-photo-inset span{display:block;font-size:10px!important;padding:4px 4px 0;line-height:1.2;color:#544558}
+#app .ttref-photo-inset span .tth-official-bi{padding:0}
+#app .ttref-home .ttfine-content .ttas-kicker{margin-bottom:22px}
+html body.portal-site #app#app .ttref-home .ttfine-content h1{margin-bottom:35px}
+#app .ttref-home .ttfine-specialties{border-color:#cdbecf}
+html body.portal-site #app#app .ttref-home .ttfine-specialties>a+a{border-left-color:#cdbecf}
+#app .ttref-home .ttfine-photo figcaption{margin-top:8px}
+@media(max-width:780px){
+ #app .ttref-home .ttfine-wrap{width:calc(100% - 42px);grid-template-columns:minmax(0,1fr);gap:23px}
+ #app .ttref-home .ttfine-content,#app .ttref-home .ttfine-photo{grid-row:auto;grid-column:1}
+ #app .ttref-home .ttfine-photo{width:min(100%,470px);justify-self:center;padding-right:49px}
+ #app .ttref-photo-inset{right:0;bottom:34px;width:45%}
+ #app .ttref-home .ttfine-content .ttas-kicker{margin-bottom:13px}
+ html body.portal-site #app#app .ttref-home .ttfine-content h1{margin-bottom:25px}
+}
+/* Adaptation: keep the visual tension, but give the two specialties equal access. */
+html body.portal-site #app#app .ttadapt-home{background:#eee7ee;border-bottom-color:#d7cbd7}
+#app .ttadapt-home .ttfine-wrap{grid-template-columns:minmax(0,.97fr) minmax(0,1.03fr);column-gap:clamp(35px,4.8vw,70px);align-items:stretch}
+#app .ttadapt-home .ttfine-photo{padding:0;align-self:center}
+#app .ttadapt-home .ttref-photo-main{width:min(100%,440px)}
+#app .ttadapt-home .ttfine-content{align-self:center}
+#app .ttadapt-duet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(41%,226px);margin:-8px 0 23px auto}
+html body.portal-site #app#app .ttadapt-duet img{display:block;width:100%!important;height:auto!important;aspect-ratio:3/2!important;object-fit:contain!important;border-radius:0!important}
+html body.portal-site #app#app .ttadapt-home .ttfine-content h1{position:relative;margin-left:clamp(-92px,-5.7vw,-32px);padding:15px 19px 15px clamp(19px,2.1vw,30px);background:#eee7ee;border-left:2px solid #9e805c;margin-bottom:26px}
+html body.portal-site #app#app .ttadapt-home .ttfine-content h1 span{line-height:1.05!important}
+html body.portal-site #app#app .ttadapt-home .ttfine-content h1 .ttfine-official-prefix{line-height:1.14!important;font-size:clamp(22px,2.1vw,31px)!important;margin-bottom:10px}
+html body.portal-site #app#app .ttadapt-home .ttfine-specialties>a{min-height:79px}
+@media(min-width:1080px){html body.portal-site #app#app .ttadapt-home .ttfine-content h1{margin-left:-104px}}
+@media(max-width:780px){
+ #app .ttadapt-home .ttfine-wrap{grid-template-columns:minmax(0,1fr);column-gap:0}
+ #app .ttadapt-home .ttfine-photo{display:none}
+ #app .ttadapt-home .ttfine-content{display:flex;flex-direction:column}
+ #app .ttadapt-duet{order:6;width:100%;margin:20px 0 0;gap:10px}
+ html body.portal-site #app#app .ttadapt-home .ttfine-content h1{margin-left:0;padding:0;background:none;border-left:none;margin-bottom:22px}
+ html body.portal-site #app#app .ttadapt-home .ttfine-specialties>a{min-height:65px}
+}
+#app .ttadapt-duet{position:relative}
+#app .ttadapt-ai-note{font-size:10px!important;color:#66586b;text-align:right;margin:-17px 0 13px}
+@media(max-width:780px){#app .ttadapt-ai-note{order:7;margin:5px 0 0}}
+#app .ttadapt-home .ttref-photo-main{width:min(100%,490px)}
+#app .ttadapt-home .ttfine-content{padding-block:104px 12px}
+#app .ttadapt-duet{position:absolute;right:0;top:0;width:202px;margin:0;gap:6px}
+html body.portal-site #app#app .ttadapt-duet img{width:100%!important;height:auto!important;max-height:none!important;margin:0!important}
+html body.portal-site #app#app .ttadapt-ai-note{position:absolute;right:0;top:72px;margin:0!important;line-height:1!important}
+html body.portal-site #app#app .ttadapt-home .ttfine-content h1 .ttfine-official-prefix,html body.portal-site #app#app .ttadapt-home .ttfine-content h1 .ttadapt-hospital-name{display:block!important}
+html body.portal-site #app#app .ttadapt-home .ttfine-content h1 .ttadapt-hospital-name{font-size:clamp(34px,4.53vw,65px)!important;line-height:1.02!important}
+@media(min-width:1080px){html body.portal-site #app#app .ttadapt-home .ttfine-content h1{margin-left:-145px}}
+@media(max-width:780px){
+ #app .ttadapt-home .ttfine-content{padding:0}
+ #app .ttadapt-duet{position:static;width:100%;margin-top:17px}
+ html body.portal-site #app#app .ttadapt-ai-note{position:static;margin-top:5px!important}
+ html body.portal-site #app#app .ttadapt-home .ttfine-content h1 .ttadapt-hospital-name{font-size:clamp(33px,9vw,48px)!important}
+}
+html body.portal-site #app#app .ttbase-home{background:linear-gradient(105deg,#fff 0%,#fff 54%,#f7f2f7 100%);border-bottom:1px solid #e8e0e7}
+#app .ttbase-wrap{width:min(1210px,calc(100% - 80px));margin:auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;padding:clamp(30px,4.2vw,62px) 0;gap:clamp(22px,4.5vw,65px);box-sizing:border-box}
+#app .ttbase-home .ttfine-content{padding:0;min-width:0}
+html body.portal-site #app#app .ttbase-home .ttfine-content h1,html body.portal-site #app#app .ttbase-home .ttfine-content h1 span{font-family:inherit!important;font-size:clamp(27px,3.15vw,43px)!important;font-weight:700!important;letter-spacing:-.032em!important;line-height:1.21!important;color:#3e2851!important}
+html body.portal-site #app#app .ttbase-home .ttfine-content h1{margin:0 0 25px}
+#app .ttbase-home .ttfine-specialties{border-color:#e6dce7}
+html body.portal-site #app#app .ttbase-home .ttfine-specialties>a{min-height:75px;padding-inline:0 12px}
+html body.portal-site #app#app .ttbase-home .ttfine-specialties>a+a{border-left-color:#e6dce7;padding-inline:14px 0}
+html body.portal-site #app#app .ttbase-home .ttfine-topic,html body.portal-site #app#app .ttbase-home .ttfine-topic span{font-family:inherit!important;font-size:clamp(15px,1.45vw,20px)!important;font-weight:700!important;letter-spacing:0!important;line-height:1.33!important}
+#app .ttbase-home .ttfine-arrow{font-size:21px}
+#app .ttbase-photo{margin:0;min-width:0;width:100%;padding:0;overflow:hidden;border-radius:8px;border:1px solid #e5dce7;background:#f8f3f8}
+html body.portal-site #app#app .ttbase-photo img{display:block;width:100%!important;height:auto!important;aspect-ratio:1100/733!important;max-height:none!important;min-height:0!important;object-fit:contain!important;margin:0!important;border-radius:0!important}
+#app .ttbase-photo figcaption{color:#62526b;padding:9px 13px;font-size:12px}
+#app .ttbase-home .ttfine-actions{gap:9px 16px;margin-top:18px}
+#app .ttbase-home :is(a,.ttfine-actions a):focus-visible{outline:3px solid #9c7750;outline-offset:-3px}
+@media(max-width:780px){
+ #app .ttbase-wrap{width:calc(100% - 38px);grid-template-columns:minmax(0,1fr);gap:19px;padding:24px 0}
+ html body.portal-site #app#app .ttbase-home .ttfine-content h1{margin-bottom:14px}
+ html body.portal-site #app#app .ttbase-home .ttfine-specialties>a{min-height:63px}
+ #app .ttbase-home .ttfine-actions{margin-top:11px}
+}
+html body.portal-site #app#app .ttbase-home .ttfine-specialties>a .ttfine-topic>span,html body.portal-site #app#app .ttbase-home .ttfine-specialties>a+a .ttfine-topic>span{font-size:clamp(15px,1.45vw,20px)!important;font-weight:700!important;line-height:1.33!important}
+html body.portal-site #app#app .ttbase-home .ttfine-content h1 .ttbase-name-line{display:block!important}
+
+/* Editorial homepage. Each panel is an equal, keyboard accessible clinical entry. */
+html body.portal-site #app#app .ttart-home{background:#f8f5ef!important;border-bottom:1px solid #e9e0d7;padding:0!important}
+#app .ttart-wrap{width:min(1260px,calc(100% - 80px));margin:auto;padding:35px 0 27px}
+#app .ttart-title{text-align:center;margin:0 auto 25px;max-width:1000px}
+html body.portal-site #app#app .ttart-title h1{display:block;margin:0!important;text-align:center}
+html body.portal-site #app#app .ttart-title .ttart-prefix{display:block!important;color:#4d3b57!important;font-family:inherit!important;font-size:clamp(13px,1.53vw,20px)!important;font-weight:550!important;line-height:1.4!important;letter-spacing:.015em!important;margin:0 0 5px}
+html body.portal-site #app#app .ttart-title .ttart-name{display:block!important;color:#402350!important;font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(37px,6.1vw,88px)!important;font-weight:400!important;line-height:1.08!important;letter-spacing:-.046em!important;margin:0}
+#app .ttart-stage{position:relative;margin:0;min-width:0;padding:0}
+html body.portal-site #app#app .ttart-stage img{width:100%!important;height:auto!important;aspect-ratio:2.45!important;object-fit:cover!important;object-position:50% 44%!important;display:block!important;max-height:none!important;min-height:0!important;border-radius:0!important;margin:0!important}
+#app .ttart-stage figcaption{margin:7px 0 0;text-align:right;color:#67586b;font-size:11px;line-height:1.35}
+#app .ttart-choices{position:absolute;inset:auto 0 22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;z-index:1}
+html body.portal-site #app#app .ttart-choices a{position:relative;display:flex;justify-content:space-between;gap:14px;align-items:flex-end;box-sizing:border-box;background:linear-gradient(0deg,rgba(30,18,36,.91) 2%,rgba(39,26,43,.68) 42%,transparent 100%);color:white!important;text-decoration:none!important;border:0;border-radius:0;padding:50px 26px 20px;min-width:0}
+html body.portal-site #app#app .ttart-choices a:hover{background:linear-gradient(0deg,#321d3c 2%,rgba(44,28,53,.69) 50%,transparent 100%)}
+#app .ttart-label{display:block;min-width:0}
+html body.portal-site #app#app .ttart-label strong,html body.portal-site #app#app .ttart-label strong span{display:block;font-family:inherit!important;font-size:clamp(17px,2.16vw,31px)!important;font-weight:640!important;line-height:1.23!important;color:#fff!important}
+html body.portal-site #app#app .ttart-label small,html body.portal-site #app#app .ttart-label small span{display:block;color:#f6eff5!important;font-size:clamp(12px,1.05vw,15px)!important;line-height:1.35!important;margin-top:5px}
+#app .ttart-arrow{display:grid;place-items:center;flex:0 0 41px;width:41px;height:41px;border:1px solid #e5d2de;border-radius:50%;font-size:22px;line-height:1;color:#fff;align-self:center}
+#app .ttart-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 23px;margin:12px auto 0;align-items:center}
+html body.portal-site #app#app .ttart-actions a{color:#462d51!important;font-size:13px!important;font-weight:650!important;text-decoration:none!important;min-height:42px;display:inline-flex;align-items:center}
+html body.portal-site #app#app .ttart-actions .ttart-book{background:#462950!important;color:#fff!important;border-radius:2px;padding:0 19px}
+html body.portal-site #app#app .ttart-actions .ttart-book span{color:#fff!important}
+#app .ttart-home a:focus-visible{outline:3px solid #b28b50;outline-offset:-4px}
+@media(max-width:700px){
+ #app .ttart-wrap{width:calc(100% - 28px);padding:21px 0 16px}
+ #app .ttart-title{margin-bottom:17px}
+ html body.portal-site #app#app .ttart-title .ttart-name{font-size:clamp(31px,9vw,49px)!important}
+ html body.portal-site #app#app .ttart-stage img{aspect-ratio:3/2!important;object-fit:contain!important}
+ #app .ttart-choices{position:static;gap:2px}
+ html body.portal-site #app#app .ttart-choices a{background:#42294e!important;min-height:80px;padding:10px;align-items:center;gap:4px}
+ html body.portal-site #app#app .ttart-label strong,html body.portal-site #app#app .ttart-label strong span{font-size:clamp(13px,3.8vw,19px)!important}
+ #app .ttart-label small{display:none!important}
+ #app .ttart-arrow{flex-basis:17px;width:17px;height:23px;border:0;font-size:16px}
+ #app .ttart-actions{gap:4px 12px;margin-top:3px}
+ html body.portal-site #app#app .ttart-actions a{font-size:12px!important}
+ html body.portal-site #app#app .ttart-actions .ttart-book{padding-inline:10px}
+}
+html body.portal-site #app#app .ttart-stage img{object-position:50% 25%!important}
+html body.portal-site #app#app .ttart-choices .ttart-arrow{border:1px solid #dfcfdb!important;border-radius:50%!important;display:grid!important;place-items:center!important}
+#app .ttart-arrow::before{content:"";display:block;width:8px;height:8px;border-top:1.5px solid #fff;border-right:1.5px solid #fff;transform:translateX(-2px) rotate(45deg)}
+@media(max-width:700px){html body.portal-site #app#app .ttart-choices .ttart-arrow{border:0!important}}
+
+/* Gallery: one optical field, architectural artwork, explicit clinical destinations. */
+html body.portal-site #app#app .ttgallery-home{background:#fcfaf6!important;padding:0!important;border-bottom:1px solid #ede4dd}
+#app .ttgallery-stage{position:relative;isolation:isolate;background:#f6f1e9}
+html body.portal-site #app#app .ttgallery-stage .ttgallery-image{position:absolute;inset:0;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;object-fit:cover!important;object-position:center 54%!important;display:block!important;margin:0!important;border-radius:0!important}
+#app .ttgallery-stage::after{position:absolute;z-index:0;inset:0;content:"";background:linear-gradient(90deg,#f7f2e9 0%,rgba(247,242,233,.95) 21%,rgba(247,242,233,.78) 36%,transparent 59%);pointer-events:none}
+#app .ttgallery-inner{width:min(1210px,calc(100% - 112px));position:relative;z-index:1;margin:auto;min-height:clamp(480px,39vw,590px);display:grid;align-items:center}
+#app .ttgallery-title{position:relative;padding:45px 0 50px;width:min(58%,680px)}
+html body.portal-site #app#app .ttgallery-title h1{margin:0!important;font-weight:400!important}
+html body.portal-site #app#app .ttgallery-prefix{display:block!important;font-family:inherit!important;font-size:clamp(15px,1.46vw,21px)!important;letter-spacing:.014em!important;font-weight:550!important;line-height:1.43!important;color:#46394f!important;margin-bottom:19px;padding-left:16px;border-left:1px solid #a18350}
+html body.portal-site #app#app .ttgallery-name{display:block!important;font-family:Georgia,"Times New Roman",serif!important;color:#442747!important;font-size:clamp(66px,8.6vw,124px)!important;font-weight:400!important;letter-spacing:-.055em!important;line-height:.94!important}
+#app .ttgallery-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 21px;margin-top:33px}
+html body.portal-site #app#app .ttgallery-actions a{display:inline-flex;align-items:center;min-height:46px;color:#4a2b51!important;font-size:14px!important;font-weight:670!important;text-decoration:none!important}
+html body.portal-site #app#app .ttgallery-actions .ttgallery-book{background:#482e52;color:#fff!important;padding:0 17px;border-radius:2px}
+html body.portal-site #app#app .ttgallery-actions .ttgallery-book span{color:#fff!important}
+#app .ttgallery-credit{position:absolute;right:0;bottom:13px;padding:4px 7px;background:#f8f3ed;color:#47354c;font-size:10px;line-height:1.3}
+#app .ttgallery-choices{width:min(1210px,calc(100% - 112px));margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+html body.portal-site #app#app .ttgallery-choices a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;min-height:100px;padding:10px 24px 10px 0;text-decoration:none!important;border-radius:0!important}
+html body.portal-site #app#app .ttgallery-choices a+a{padding:10px 0 10px 24px;border-left:1px solid #e5d8cd}
+html body.portal-site #app#app .ttgallery-choices a:hover{background:#f5efe9}
+#app .ttgallery-number{font-family:Georgia,"Times New Roman",serif;font-size:29px;line-height:1;color:#806641}
+html body.portal-site #app#app .ttgallery-label strong,html body.portal-site #app#app .ttgallery-label strong span{display:block;color:#452b50!important;font-size:clamp(18px,1.75vw,25px)!important;font-weight:680!important;line-height:1.24!important}
+html body.portal-site #app#app .ttgallery-label small,html body.portal-site #app#app .ttgallery-label small span{display:block;color:#675a6c!important;font-size:13px!important;line-height:1.33!important;margin-top:4px}
+#app .ttgallery-arrow{width:10px;height:10px;margin-right:4px;border-top:1.5px solid #5e4767;border-right:1.5px solid #5e4767;transform:rotate(45deg)}
+#app .ttgallery-home a:focus-visible{outline:3px solid #976327;outline-offset:-4px}
+@media(max-width:740px){
+ #app .ttgallery-inner,#app .ttgallery-choices{width:calc(100% - 34px)}
+ #app .ttgallery-inner{min-height:0;padding-top:135px}
+ html body.portal-site #app#app .ttgallery-stage .ttgallery-image{height:245px!important;object-position:92% 55%!important}
+ #app .ttgallery-stage::after{background:linear-gradient(0deg,#f7f2e9 0%,#f7f2e9 45%,rgba(247,242,233,.12) 78%,transparent 100%)}
+ #app .ttgallery-title{width:100%;padding:15px 0 29px}
+ html body.portal-site #app#app .ttgallery-prefix{font-size:14px!important;margin-bottom:11px;padding-left:9px}
+ html body.portal-site #app#app .ttgallery-name{font-size:clamp(45px,12.8vw,70px)!important;line-height:1!important}
+ html body.portal-site #app#app .ttgallery-name br{display:none}
+ #app .ttgallery-actions{gap:7px 15px;margin-top:18px}
+ html body.portal-site #app#app .ttgallery-actions a{min-height:40px;font-size:13px!important}
+ #app .ttgallery-credit{bottom:4px;right:0;padding:0}
+ html body.portal-site #app#app .ttgallery-choices a{grid-template-columns:minmax(0,1fr) auto;gap:7px;min-height:76px;padding:7px 11px 7px 0}
+ html body.portal-site #app#app .ttgallery-choices a+a{padding:7px 0 7px 11px}
+ #app .ttgallery-number,html body.portal-site #app#app .ttgallery-label small{display:none!important}
+ html body.portal-site #app#app .ttgallery-label strong,html body.portal-site #app#app .ttgallery-label strong span{font-size:clamp(13px,3.6vw,17px)!important}
+ #app .ttgallery-arrow{width:7px;height:7px}
+}
+html body.portal-site #app#app .ttgallery-title{width:min(64%,780px)}
+html body.portal-site #app#app .ttgallery-name{font-size:clamp(48px,6.32vw,96px)!important;line-height:1.06!important;white-space:nowrap}
+html body.portal-site #app#app .ttgallery-choices .ttgallery-arrow{display:block!important;width:auto;height:auto;border:0!important;transform:none;font-size:30px!important;font-family:Georgia,"Times New Roman",serif!important;color:#684971!important;line-height:1!important}
+@media(max-width:740px){
+ html body.portal-site #app#app .ttgallery-title{width:100%}
+ html body.portal-site #app#app .ttgallery-name{font-size:clamp(31px,10.65vw,53px)!important}
+ html body.portal-site #app#app .ttgallery-choices .ttgallery-arrow{font-size:20px!important}
+}
+
+/* Find care first. Two equal clinical entry points, no hero filler. */
+html body.portal-site #app#app .ttclarity-home{background:#f9f6f1!important;padding:0!important;border-bottom:1px solid #e7ded8}
+#app .ttclarity-wrap{width:min(1220px,calc(100% - 82px));margin:auto;padding:39px 0 19px}
+#app .ttclarity-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:0 0 24px;margin-bottom:20px;border-bottom:1px solid #bfa980}
+html body.portal-site #app#app .ttclarity-head h1{margin:0!important;font-weight:400!important;color:#41264a!important}
+html body.portal-site #app#app .ttclarity-prefix{display:block!important;margin:0 0 6px;color:#513d57!important;font-family:inherit!important;font-size:clamp(14px,1.35vw,19px)!important;line-height:1.38!important;font-weight:560!important}
+html body.portal-site #app#app .ttclarity-name{display:block!important;font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(39px,5.15vw,75px)!important;font-weight:400!important;line-height:1.07!important;letter-spacing:-.044em!important;color:#44294f!important}
+#app .ttclarity-visit{display:flex;align-items:center;gap:14px;flex-wrap:wrap;flex:none}
+html body.portal-site #app#app .ttclarity-visit a{min-height:44px;display:inline-flex;align-items:center;text-decoration:none!important;font-size:14px!important;font-weight:700!important;color:#44294f!important;white-space:nowrap}
+html body.portal-site #app#app .ttclarity-visit .ttclarity-book{background:#482d54!important;border-radius:2px!important;padding:0 14px;color:#fff!important}
+html body.portal-site #app#app .ttclarity-visit .ttclarity-book span{color:#fff!important}
+#app .ttclarity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#app .ttclarity-card{display:grid;grid-template-rows:1fr auto;background:#fff;border:1px solid #e4d9e5;min-width:0}
+#app .ttclarity-top{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:12px;align-items:center;min-width:0;padding:20px;background:#f0e9f1}
+#app .ttclarity-card:nth-child(2) .ttclarity-top{background:#efe9e3}
+html body.portal-site #app#app .ttclarity-entry{display:block;text-decoration:none!important;color:#482c52!important;min-width:0}
+#app .ttclarity-index{font-family:Georgia,"Times New Roman",serif;font-size:16px;color:#785d38;display:block;margin-bottom:8px}
+html body.portal-site #app#app .ttclarity-entry h2,html body.portal-site #app#app .ttclarity-entry h2 span{font-family:inherit!important;font-size:clamp(20px,2vw,29px)!important;line-height:1.13!important;letter-spacing:-.028em;white-space:normal!important;color:#43294e!important;margin:0!important;font-weight:700!important}
+html body.portal-site #app#app .ttclarity-explore{display:inline-block;margin-top:14px;font-size:14px!important;font-weight:650;color:#563661;text-decoration:underline;text-underline-offset:4px}
+html body.portal-site #app#app .ttclarity-top img{width:100%!important;height:auto!important;aspect-ratio:3/2!important;object-fit:contain!important;display:block!important;max-height:none!important;min-height:0!important;margin:0!important;border-radius:0!important}
+#app .ttclarity-services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 12px}
+html body.portal-site #app#app .ttclarity-services a{display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 5px;min-height:52px;text-decoration:none!important;color:#493451!important;font-weight:630!important;font-size:13px!important;line-height:1.22!important}
+#app .ttclarity-services a+a{border-left:1px solid #e9dfea}
+#app .ttclarity-services a:hover{background:#f4eef6;text-decoration:underline!important}
+#app .ttclarity-home a:focus-visible{outline:3px solid #a0793e;outline-offset:-3px}
+#app .ttclarity-credit{margin:8px 0 0;text-align:right;line-height:1.3;color:#655568;font-size:11px}
+@media(max-width:860px){
+ #app .ttclarity-wrap{width:calc(100% - 30px);padding:20px 0 14px}
+ #app .ttclarity-head{display:block;padding-bottom:13px;margin-bottom:12px}
+ html body.portal-site #app#app .ttclarity-name{font-size:clamp(30px,8.95vw,53px)!important}
+ #app .ttclarity-visit{margin-top:10px}
+ html body.portal-site #app#app .ttclarity-visit a{min-height:38px;font-size:12px!important}
+ #app .ttclarity-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ #app .ttclarity-top{padding:10px 12px;gap:10px;grid-template-columns:minmax(0,1.36fr) minmax(0,1fr);min-height:102px;box-sizing:border-box}
+ #app .ttclarity-index{display:none}
+ html body.portal-site #app#app .ttclarity-entry h2,html body.portal-site #app#app .ttclarity-entry h2 span{font-size:clamp(16px,4.55vw,23px)!important}
+ html body.portal-site #app#app .ttclarity-explore{font-size:12px!important;margin-top:7px}
+ html body.portal-site #app#app .ttclarity-services a{font-size:11.5px!important;min-height:42px;padding:5px 2px}
+ #app .ttclarity-services{padding:0 6px}
+}
+
+/* Visual specialty cards: two matched photographs and direct service links. */
+html body.portal-site #app#app .ttvisual-home{background:#f8f5f1!important}
+#app .ttvisual-home .ttclarity-wrap{padding:28px 0 15px}
+#app .ttvisual-home .ttclarity-head{padding-bottom:17px;margin-bottom:16px}
+#app .ttvisual-home .ttclarity-card{grid-template-rows:auto 1fr auto;background:#fff;border:1px solid #e6dae6;border-radius:3px;overflow:hidden}
+html body.portal-site #app#app .ttvisual-home .ttvisual-photo{display:block!important;position:relative;width:100%;aspect-ratio:3/1;overflow:hidden;min-width:0;background:#eee7ef}
+html body.portal-site #app#app .ttvisual-home .ttvisual-photo img{display:block!important;position:absolute;inset:0 auto auto 0;width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;border-radius:0!important;margin:0!important;aspect-ratio:3/2!important}
+html body.portal-site #app#app .ttvisual-home .ttvisual-photo-1 img{transform:translateY(-50%)}
+#app .ttvisual-home .ttclarity-top,#app .ttvisual-home .ttclarity-card:nth-child(2) .ttclarity-top{display:block;background:#fff;padding:0 17px;min-height:0}
+html body.portal-site #app#app .ttvisual-home .ttclarity-entry{min-height:65px;display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;padding:9px 0;border-bottom:1px solid #efe8ef;box-sizing:border-box}
+#app .ttvisual-home .ttclarity-index{margin:0;font-size:15px;font-weight:400}
+html body.portal-site #app#app .ttvisual-home .ttclarity-entry h2,html body.portal-site #app#app .ttvisual-home .ttclarity-entry h2 span{font-size:clamp(19px,1.76vw,26px)!important;margin:0!important;line-height:1.17!important}
+html body.portal-site #app#app .ttvisual-home .ttclarity-explore{display:inline-flex;gap:5px;align-items:center;margin:0;padding:0;text-decoration:none;font-size:12px!important;white-space:nowrap;color:#563661}
+html body.portal-site #app#app .ttvisual-home .ttclarity-explore b{font-family:Georgia,serif;font-size:20px;line-height:1}
+#app .ttvisual-home .ttclarity-services{padding:0 17px;gap:12px}
+html body.portal-site #app#app .ttvisual-home .ttclarity-services a{justify-content:flex-start;text-align:left;padding:7px 0;min-height:43px;border:0;color:#583f62!important}
+#app .ttvisual-home .ttclarity-services a::after{content:"›";font-family:Georgia,serif;font-size:17px;padding-left:6px;color:#866b8e}
+html body.portal-site #app#app .ttvisual-home .ttclarity-credit{font-family:inherit!important;font-size:11px!important;line-height:1.2!important;margin:8px 0 0!important;color:#655568!important}
+@media(max-width:860px){
+ #app .ttvisual-home .ttclarity-wrap{padding-top:17px}
+ #app .ttvisual-home .ttclarity-head{padding-bottom:10px;margin-bottom:11px}
+ #app .ttvisual-home .ttclarity-top,#app .ttvisual-home .ttclarity-card:nth-child(2) .ttclarity-top{padding:0 11px}
+ html body.portal-site #app#app .ttvisual-home .ttclarity-entry{grid-template-columns:minmax(0,1fr) auto;min-height:46px;gap:8px;padding:7px 0}
+ html body.portal-site #app#app .ttvisual-home .ttclarity-entry h2,html body.portal-site #app#app .ttvisual-home .ttclarity-entry h2 span{font-size:clamp(14px,4.05vw,21px)!important}
+ html body.portal-site #app#app .ttvisual-home .ttclarity-explore{font-size:10px!important}
+ #app .ttvisual-home .ttclarity-services{padding:0 11px;gap:7px}
+ html body.portal-site #app#app .ttvisual-home .ttclarity-services a{font-size:11px!important;min-height:39px}
+ #app .ttvisual-home .ttclarity-services a::after{font-size:14px;padding-left:3px}
+}
+
+/* Microsite interiors share the same ivory/plum design, without touching other sites. */
+#app .ttinside{--tti-ink:#40274d;--tti-text:#453c4b;--tti-br:#e9dfe7;--tti-bg:#f8f5f0;box-sizing:border-box;min-width:0;padding:8px 0 38px}
+#app .ttinside > :is(.med-wrap,.premium-section,.qc111-detail,.qc116-depth,.qc110-depth){box-sizing:border-box;min-width:0}
+#app .ttinside .ttas-module{width:min(1170px,calc(100% - 56px))}
+html body.portal-site #app#app .ttinside .ttas-intro{background:#f8f5f0!important;border:1px solid #e7dce6;border-top:2px solid #a58858;padding:clamp(18px,3.5vw,44px)!important;border-radius:2px!important;gap:24px!important}
+html body.portal-site #app#app .ttinside .ttas-intro h2{font-family:Georgia,"Times New Roman",serif!important;font-weight:400!important;line-height:1.1!important;color:var(--tti-ink)!important;font-size:clamp(29px,4vw,57px)!important;letter-spacing:-.026em!important}
+html body.portal-site #app#app .ttinside :is(.ttas-kicker,.tax-site-kicker){color:#694c71!important;font-weight:650!important}
+#app .ttinside .ttas-figure{min-width:0;max-width:100%;overflow:hidden;border-radius:0!important}
+#app .ttinside .ttas-figure img{border-radius:0!important}
+#app .ttinside .ttas-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+html body.portal-site #app#app .ttinside .ttas-card{border:1px solid var(--tti-br);border-radius:2px!important;overflow:hidden;display:flex;flex-direction:column;min-width:0;box-shadow:none!important;background:white}
+html body.portal-site #app#app .ttinside .ttas-card img{display:block;width:100%!important;height:auto!important;aspect-ratio:inherit;object-fit:contain!important;border-radius:0!important}
+#app .ttinside .ttas-card-body{display:flex;flex-direction:column;flex:1;min-width:0}
+#app .ttinside .ttas-card-body .ttas-text{margin-top:auto;padding-top:8px}
+#app .ttinside .ttas-card figcaption{font-size:10px!important;line-height:1.35!important}
+#app .ttinside .ttas-module :is(.ttas-entry,.ttas-featured,.ttas-feedback,.ttas-promos){margin-top:20px}
+#app .ttinside .ttas-entry h2,#app .ttinside .ttas-featured h2,#app .ttinside .ttas-promos h2{color:var(--tti-ink)}
+#app .ttinside .ttinside-directory-lead{display:block;max-width:none}
+html body.portal-site #app#app .ttinside-doctors .un-topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+html body.portal-site #app#app .ttinside-doctors a.tth-doctor-with-photo{display:flex;min-height:132px;align-items:center;gap:13px;border:1px solid var(--tti-br);border-radius:2px!important;background:white;box-shadow:none!important;padding:12px;box-sizing:border-box;min-width:0}
+html body.portal-site #app#app .ttinside-doctors a.tth-doctor-with-photo img{width:77px!important;height:101px!important;object-fit:contain!important;max-width:27%;flex:0 0 auto;border:none!important;background:#f6f1f5;border-radius:0!important}
+#app .ttinside-profile-top{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr);gap:clamp(16px,3vw,42px);align-items:center;padding:clamp(14px,3.1vw,36px);border:1px solid var(--tti-br);border-top:2px solid #a58858;background:var(--tti-bg)}
+#app .ttinside-portrait{padding:0;margin:0}
+html body.portal-site #app#app .ttinside-profile img{width:100%!important;height:auto!important;object-fit:contain!important;display:block;max-height:280px!important;border-radius:0!important}
+html body.portal-site #app#app .ttinside-profile-top h2{font-family:Georgia,serif!important;font-size:clamp(24px,3.1vw,43px)!important;line-height:1.1!important;font-weight:400!important;color:var(--tti-ink)!important}
+#app .ttinside-next{width:min(1170px,calc(100% - 56px));box-sizing:border-box;padding:15px 0 0;margin:29px auto 0;border-top:1px solid #b9a178}
+#app .ttinside-next h2{color:var(--tti-ink);margin:0 0 10px;font-size:18px}
+#app .ttinside-next>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:7px}
+html body.portal-site #app#app .ttinside-link{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:44px;box-sizing:border-box;padding:7px 12px;border:1px solid var(--tti-br);background:var(--tti-bg);color:var(--tti-ink)!important;font-size:13px!important;font-weight:650;text-decoration:none}
+#app .ttinside-link::after{content:"›";font-size:21px;line-height:1}
+#app .ttinside :is(a,button):focus-visible{outline:3px solid #a0793e;outline-offset:2px}
+#app .ttinside .tth-local-story{border:1px solid var(--tti-br);border-top:2px solid #a58858;border-radius:2px!important}
+#app .ttinside .tth-reading-layout aside{border-color:var(--tti-br)}
+#app .ttinside .ttinside-contact-panel,#app .ttinside-visit>.med-wrap{border-color:var(--tti-br)}
+#app .ttinside-visit .tth-content-table{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+@media(max-width:760px){
+ #app .ttinside .ttas-module,#app .ttinside-next{width:calc(100% - 30px)}
+ #app .ttinside .ttas-grid,html body.portal-site #app#app .ttinside-doctors .un-topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #app .ttinside-profile-top{grid-template-columns:minmax(65px,94px) minmax(0,1fr);align-items:start;gap:11px}
+}
+@media(max-width:520px){
+ #app .ttinside .ttas-grid,html body.portal-site #app#app .ttinside-doctors .un-topics{grid-template-columns:minmax(0,1fr)}
+ #app .ttinside-next>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#app .ttinside .ttas-intro figure{align-self:center;height:auto;min-height:0}
+html body.portal-site #app#app .ttinside-specialty .ttas-intro{padding:clamp(17px,2.7vw,31px)!important}
+html body.portal-site #app#app .ttinside-specialty .ttas-intro h2{font-size:clamp(27px,3.25vw,46px)!important}
+html body.portal-site #app#app .ttinside-profile-top h2{font-size:clamp(20px,2.3vw,32px)!important}
+
+/* Portrait is the lead visual on a doctor profile, not a thumbnail. */
+#app .ttinside-profile .ttinside-profile-top{grid-template-columns:minmax(225px,320px) minmax(0,1fr);align-items:center}
+#app .ttinside-profile .ttinside-portrait{width:100%;max-width:320px;background:#f0e9ed}
+html body.portal-site #app#app .ttinside-profile .ttinside-portrait img{width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important}
+html body.portal-site #app#app .ttinside-service .ttnamed-service{padding:clamp(15px,3vw,34px)!important;background:#f8f5f0!important;border:1px solid #e7dce6!important;border-top:2px solid #a58858!important;border-radius:2px!important}
+html body.portal-site #app#app .ttinside-service .ttnamed-service h2{font-family:Georgia,"Times New Roman",serif!important;font-weight:400!important;color:#40274d!important;line-height:1.12!important;font-size:clamp(25px,3.2vw,45px)!important}
+@media(max-width:760px){
+ #app .ttinside-profile .ttinside-profile-top{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;justify-items:stretch}
+ #app .ttinside-profile .ttinside-portrait{width:min(100%,270px);margin:0 auto}
+}
+
+/* Visiting and booking: one primary action, with plan-your-visit information underneath. */
+html body.portal-site #app#app .ttvisit-book-panel{padding:0!important;background:transparent!important;border:0!important;border-radius:0!important}
+#app .ttvisit-sheet{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);box-sizing:border-box;border:1px solid #e8dce6;border-top:2px solid #a58858;background:#f8f4ed;padding:clamp(16px,3.2vw,36px);gap:clamp(14px,2.65vw,31px);align-items:start}
+html body.portal-site #app#app .ttvisit-sheet h2{font-family:Georgia,"Times New Roman",serif!important;font-weight:400!important;font-size:clamp(26px,3.8vw,47px)!important;color:#44294f!important;line-height:1.12!important;margin:0 0 12px!important}
+#app .ttvisit-sheet .ttas-kicker{margin:0 0 8px}
+#app .ttvisit-steps{border-left:1px solid #dfd0dc;padding-left:17px;min-width:0}
+html body.portal-site #app#app .ttvisit-steps h3{font-size:18px!important;margin:0 0 10px!important;color:#43294f}
+#app .ttvisit-steps ol{padding-left:1.32em;margin:0;line-height:1.55}
+#app .ttvisit-steps li+li{margin-top:7px}
+#app .ttvisit-context{display:block;padding:7px 11px;background:#f0e7ee;border-left:2px solid #9971a2;font-size:13px;font-weight:650;margin:0 0 12px}
+html body.portal-site #app#app .ttvisit-hotline{display:inline-flex;align-items:center;min-height:47px;padding:0 16px;background:#482d54;color:white!important;text-decoration:none!important;border-radius:2px;font-weight:700}
+html body.portal-site #app#app .ttvisit-hotline span{color:white!important}
+#app .ttvisit-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+html body.portal-site #app#app .ttvisit-shortcuts a{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:43px;padding:6px 11px;border:1px solid #e6d9e4;border-radius:2px!important;background:white!important;color:#452c50!important;text-decoration:none!important;font-size:13px!important;font-weight:650}
+html body.portal-site #app#app .ttinside-visit .ttvisit-address{background:#f8f4ed!important;border:1px solid #e8dce6;border-top:2px solid #a58858;border-radius:2px!important}
+html body.portal-site #app#app .ttinside-visit .ttvisit-address>h2{color:#44294f;font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(28px,3.6vw,46px)!important;font-weight:400!important;line-height:1.15!important}
+html body.portal-site #app#app .ttinside-visit .ttvisit-insurance{margin-top:13px!important;border:1px solid #e6d9e4;border-radius:2px!important;background:#f6f0f6!important}
+@media(max-width:760px){
+ #app .ttvisit-sheet{grid-template-columns:minmax(0,1fr);gap:14px;padding:16px}
+ #app .ttvisit-steps{padding:13px 0 0;border-left:0;border-top:1px solid #dfd0dc}
+ #app .ttvisit-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+#app .ttvisit-context[hidden]{display:none!important}
+
+html body.portal-site #app#app .ttprogram{background:transparent!important;border:0!important;padding:0!important}
+#app .ttprogram-head{border-top:1px solid #b99f6e;padding:15px 0 11px}
+#app .ttprogram-head h2{margin:0 0 4px!important;color:#43294f}
+#app .ttprogram-head p{margin:0!important;color:#5e5064}
+html body.portal-site #app#app .ttprogram-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0!important;background:transparent!important}
+html body.portal-site #app#app .ttprogram-grid article{display:flex;align-items:flex-start;flex-direction:column;min-width:0;box-sizing:border-box;gap:0;border:1px solid #e3d6e4!important;border-radius:2px!important;margin:0!important;padding:clamp(14px,2.2vw,28px)!important;background:#f6edf7!important}
+html body.portal-site #app#app .ttprogram-grid .ttprogram-advice{background:#f8f5ef!important}
+html body.portal-site #app#app .ttprogram-grid h3{margin:10px 0 4px!important;color:#44294f!important;font-size:clamp(19px,2vw,26px)!important;line-height:1.16!important}
+html body.portal-site #app#app .ttprogram-grid article>p{margin:0 0 10px!important;line-height:1.42!important}
+html body.portal-site #app#app .ttprogram-grid .ttprogram-status{display:inline-block;margin:0!important;background:#e6d8eb!important;color:#4a3157!important;font-size:12px!important;font-weight:650!important;padding:4px 7px}
+html body.portal-site #app#app .ttprogram-grid .ttprogram-neutral{background:#eee8df!important;color:#5c4a3b!important}
+html body.portal-site #app#app .ttprogram-link{margin-top:auto;color:#4f315b!important;font-weight:700;text-decoration:underline;text-underline-offset:3px;display:flex;align-items:center;min-height:37px}
+html body.portal-site #app#app .ttprogram-secondary{color:#4f315b!important;font-size:13px!important;text-decoration:underline;text-underline-offset:3px}
+html body.portal-site #app#app .ttreview-published{border:1px solid #e7dce6!important;border-top:2px solid #a58858!important;background:#f8f4ed!important;border-radius:2px!important;padding:clamp(15px,2.6vw,30px)!important}
+#app .ttreview-published .ttas-experience-grid article{background:white;border:1px solid #e8e0e8;border-radius:2px;box-shadow:none}
+#app .ttreview-published .ttas-attribution{border-top:1px solid #e6d9e4;padding-top:10px;margin-top:13px}
+@media(max-width:680px){html body.portal-site #app#app .ttprogram-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Hospital identity and documented capabilities; only the TTTH draft */
+.ttcapacity{box-sizing:border-box;max-width:1240px;margin:38px auto 64px;color:#2e2035;padding:0;overflow-wrap:break-word}
+.ttcapacity .ttas-kicker{color:#72582c;font-size:12px;letter-spacing:.13em}
+.ttcapacity-identity{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);border:1px solid #e7dfeb;border-radius:24px 24px 0 0;overflow:hidden;background:#faf7fc}
+.ttcapacity-photo{margin:0;display:flex;flex-direction:column;justify-content:center;background:#ece7f0;min-width:0}
+.ttcapacity-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#ece7f0}
+.ttcapacity-photo figcaption{padding:11px 16px;color:#47384b;font-size:13px;line-height:1.45;background:#f6f1f8}
+.ttcapacity-copy{align-self:center;padding:clamp(22px,4vw,52px);min-width:0}
+.ttcapacity h2{margin:5px 0 14px;color:#37213f;font-size:clamp(30px,4vw,56px);letter-spacing:-.035em;line-height:1.08}
+.ttcapacity h3{margin:5px 0 9px;color:#37213f;font-size:clamp(20px,2.1vw,27px);line-height:1.22}
+.ttcapacity p:not(.ttas-kicker){font-size:16px;line-height:1.6;margin:0 0 12px}
+.ttcapacity-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:23px 0;border-top:1px solid #ded0e2;padding-top:15px}
+.ttcapacity-facts dt{color:#513064;font-size:clamp(26px,3vw,37px);font-weight:750;line-height:1.08}
+.ttcapacity-facts dd{margin:4px 0 0;font-size:14px;line-height:1.35}
+.ttcapacity-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.ttcapacity a.ttcapacity-main,.ttcapacity a.ttcapacity-link{display:inline-flex;align-items:center;min-height:44px;max-width:100%;line-height:1.25;white-space:normal;font-size:14px;font-weight:700}
+.ttcapacity a.ttcapacity-main{background:#4b2a62;color:#fff;padding:7px 14px;border-radius:8px;text-decoration:none}
+.ttcapacity a.ttcapacity-link{color:#543065;text-decoration:underline;text-underline-offset:3px}
+.ttcapacity-proof{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:white;border:1px solid #e7dfeb;border-top:0}
+.ttcapacity-proof article{padding:23px clamp(18px,3vw,37px) 15px;min-width:0}
+.ttcapacity-proof article+article{border-left:1px solid #e7dfeb}
+.ttcapacity-vision{background:#f3ecf7;border:1px solid #e7dfeb;border-top:0;border-radius:0 0 24px 24px;padding:20px clamp(18px,3vw,37px);border-bottom:3px solid #aa8652}
+.ttcapacity-vision p:not(.ttas-kicker){max-width:75ch;margin-bottom:0}
+.ttcapacity-about{margin:0 auto 32px}
+.ttcapacity-about .ttcapacity-vision h2{font-size:clamp(24px,3vw,36px)}
+.ttcapacity-about .ttcapacity-vision p+p{margin-top:12px}
+@media(max-width:700px){
+ .ttcapacity{margin-top:24px;margin-bottom:38px}
+ .ttcapacity-identity,.ttcapacity-proof{grid-template-columns:1fr}
+ .ttcapacity-photo img{aspect-ratio:auto}
+ .ttcapacity-proof article+article{border-left:0;border-top:1px solid #e7dfeb}
+ .ttcapacity-copy{padding:22px 17px}
+}
+
+/* Editorial: separate patient education, institutional news and outreach. */
+.ttjournal{max-width:1160px;margin:24px auto 46px;min-width:0;color:#33233a;overflow-wrap:break-word}
+.ttjournal-head{background:#f5eef8;border:1px solid #e7dcea;border-radius:22px;padding:clamp(19px,3vw,37px);margin:0 0 20px}
+.ttjournal .ttas-kicker{font-size:11px;letter-spacing:.12em;color:#73582a;margin:0 0 8px}
+.ttjournal h2,.ttjournal h3{margin:0 0 12px;color:#392143;font-weight:720;line-height:1.18;letter-spacing:-.018em}
+.ttjournal h2{font-size:clamp(23px,3vw,39px)}
+.ttjournal h3{font-size:clamp(18px,2vw,24px)}
+.ttjournal p:not(.ttas-kicker){font-size:16px;line-height:1.62;margin:0 0 13px}
+.ttjournal-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.ttjournal a.ttjournal-link,.ttjournal a.ttjournal-cta{font-weight:680;line-height:1.25;color:#512b63;min-height:44px;display:inline-flex;align-items:center;max-width:100%;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.ttjournal a.ttjournal-cta{background:#4b2a62;color:white;text-decoration:none;border-radius:8px;padding:0 12px;justify-content:center}
+.ttjournal-nav a.ttjournal-link{border:1px solid #dfcee6;background:white;border-radius:8px;padding:0 12px;text-decoration:none}
+.ttjournal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.ttjournal-home .ttjournal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ttjournal-sub{margin:28px 0}
+.ttjournal-card{display:flex;flex-direction:column;border:1px solid #e8dfea;border-radius:18px;overflow:hidden;background:white;min-width:0}
+.ttjournal-photo{display:block;position:relative;width:100%;aspect-ratio:16/9;background:#f3eef5;color:transparent;font-size:0;overflow:hidden}
+.ttjournal-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.ttjournal-card-copy{display:flex;flex-direction:column;flex:1;padding:17px;min-width:0}
+.ttjournal-card-copy .ttjournal-link{margin-top:auto}
+.ttjournal-story{border:1px solid #e7dcea;border-radius:16px;overflow:hidden;background:white;display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr);align-items:center}
+.ttjournal-story:not(:has(img)){grid-template-columns:1fr}
+.ttjournal-story>div{padding:clamp(17px,3vw,30px);min-width:0}
+.ttjournal-story-photo{display:block;width:100%;max-height:280px;background:#f3eef5;object-fit:contain}
+.ttjournal-reading{display:grid;grid-template-columns:minmax(0,740px) minmax(210px,1fr);gap:28px}
+.ttjournal-reading article,.ttjournal-copy{background:white;border:1px solid #e7dcea;border-radius:16px;padding:clamp(17px,3vw,32px)}
+.ttjournal-reading article h2,.ttjournal-side h2{font-size:clamp(19px,2vw,26px)}
+.ttjournal-reading article h2:not(:first-child){margin-top:25px}
+.ttjournal-reading footer{margin-top:23px;padding-top:15px;border-top:1px solid #e7dcea}
+.ttjournal-side{align-self:start;background:#f5eef8;border:1px solid #e7dcea;border-radius:14px;padding:17px;display:grid;gap:5px}
+.ttjournal-related{padding-top:12px;border-top:1px solid #e7dcea;margin-top:8px}
+.ttjournal-copy{max-width:760px}
+@media(max-width:700px){.ttjournal-grid,.ttjournal-home .ttjournal-grid,.ttjournal-story,.ttjournal-reading{grid-template-columns:1fr}.ttjournal{margin-top:15px}.ttjournal-nav{gap:6px}.ttjournal-nav a.ttjournal-link{padding:0 10px}}
+.ttjournal-article-photo{margin:0 0 24px;border-radius:14px;overflow:hidden;background:#f6f0f8}
+.ttjournal-article-photo img{width:100%;height:clamp(190px,31vw,300px);object-fit:contain;display:block}
+.ttjournal-article-photo figcaption{font-size:13px;padding:8px 12px;color:#57445e}
+@media(min-width:701px){
+ .ttjournal-feature .ttjournal-grid{grid-template-columns:1fr}
+ .ttjournal-feature .ttjournal-card{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,1.9fr)}
+ .ttjournal-feature .ttjournal-photo{height:100%;aspect-ratio:auto;min-height:205px}
+ .ttjournal-feature .ttjournal-card-copy{justify-content:center;padding:23px clamp(17px,4vw,43px)}
+ .ttjournal-feature .ttjournal-card-copy .ttjournal-link{margin-top:0}
+}
+
+/* TTTH editorial navigation: consistent destinations in header and local rail. */
+.ttnav-editorial .ttnav-menu-chevron{margin-inline-start:auto}
+.ttjournal-nav a[aria-current=page]{color:#fff;background:#513263;border-color:#513263}
+@media(max-width:700px){
+ html:has(.ttnav-editorial){scroll-padding-block:80px 124px}
+ .ttnav-editorial .ck-drop a{min-height:44px;min-width:0;white-space:normal}
+ .ttnav-editorial .ck-drop a .tth-official-bi{overflow-wrap:anywhere}
+ .ttjournal a,.ttclarity-home a,.ttcapacity a{scroll-margin-bottom:116px}
+}
+@media(max-width:700px){
+ html body.portal-site header.header nav.links:has(.ttnav-editorial){gap:3px!important;padding:8px 16px!important}
+ html body.portal-site header.header nav.links:has(.ttnav-editorial) details>summary{min-height:48px!important;padding:2px 8px!important}
+ html body.portal-site header.header nav.links:has(.ttnav-editorial) .tth-menu-primary{box-sizing:border-box;min-height:44px;display:flex;align-items:center;padding:3px 0!important}
+ html body.portal-site header.header nav.links:has(.ttnav-editorial) .tth-menu-toggle{height:44px!important;width:44px!important;min-height:44px!important;min-width:44px!important;padding:0!important}
+ html body.portal-site header.header nav.links:has(.ttnav-editorial) .ck-drop a{padding:8px 12px!important;min-height:44px}
+}
+
+/* TTTH hospital location, media and practical contact. */
+.ttloc{width:100%;max-width:1160px;margin:10px auto 36px;color:#35233d;overflow-wrap:break-word}
+.ttloc-intro{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);border:1px solid #e5dce9;border-radius:22px;overflow:hidden;background:#f7f2f9;align-items:stretch}
+.ttloc-copy{padding:clamp(18px,4vw,44px);align-self:center;min-width:0}
+.ttloc-photo{margin:0;background:#f0ebf3;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.ttloc-photo a{display:block}
+.ttloc-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}
+.ttloc-photo figcaption{padding:9px 13px;font-size:13px;line-height:1.4;color:#55455b;background:#f8f3fa}
+.ttloc h2,.ttloc h3,.ttloc-guide-contact h2{font-weight:730;color:#3b2346;margin:0 0 12px;line-height:1.13}
+.ttloc h2,.ttloc-guide-contact h2{font-size:clamp(24px,3.4vw,42px);letter-spacing:-.022em}
+.ttloc h3{font-size:clamp(18px,2vw,25px)}
+.ttloc p:not(.ttas-kicker),.ttloc address{font-size:16px;line-height:1.58;margin:0 0 13px}
+.ttloc address{font-style:normal;font-weight:700}
+.ttloc-grid,.ttloc-gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0 8px}
+.ttloc-grid section,.ttloc-guide-contact{border:1px solid #e5dce9;border-radius:15px;padding:clamp(17px,3vw,28px);background:#fff;min-width:0}
+.ttloc-gallery-grid figure{border:1px solid #e5dce9;border-radius:16px;overflow:hidden}
+.ttloc-actions{display:flex;flex-wrap:wrap;gap:8px 11px;margin:10px 0}
+.ttloc a.ttloc-main,.ttloc a.ttloc-secondary,.ttloc-guide-contact a.ttloc-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 12px;border-radius:8px;max-width:100%;font-size:14px;font-weight:700;line-height:1.3;text-align:center}
+.ttloc a.ttloc-main{background:#4d2c62;color:#fff;text-decoration:none}
+.ttloc a.ttloc-secondary,.ttloc-guide-contact a.ttloc-secondary{border:1px solid #ddcce6;background:white;color:#522f65;text-decoration:none}
+.ttloc-email{display:inline-block;color:#522f65;text-decoration:underline;font-weight:680;margin-bottom:10px;overflow-wrap:anywhere}
+.ttloc-map{border-top:1px solid #e1d4e6;padding-top:6px;margin-top:13px}
+.ttloc-map summary{font-weight:690;cursor:pointer;min-height:44px;padding:9px 0;color:#522f65}
+.ttloc-map iframe{display:block;width:100%;height:clamp(225px,32vw,355px);border:1px solid #e0d4e8;border-radius:10px;margin:8px 0 10px;background:#fbf8fc}
+.ttloc-tech>.ttloc-copy{padding:23px 26px;background:#f7f2f9;border:1px solid #e5dce9;border-radius:16px}
+@media(max-width:700px){
+ .ttloc-intro,.ttloc-grid,.ttloc-gallery-grid{grid-template-columns:1fr}
+ .ttloc-copy{padding:19px}
+ .ttloc-map summary,.ttloc a,.ttloc-guide-contact a{scroll-margin-bottom:116px}
+}
+.ttloc a.ttloc-email{display:block;inline-size:fit-content;max-inline-size:100%;white-space:normal!important;word-break:break-word;overflow-wrap:anywhere}
+
+/* TTTH fee, insurance and patient rights pages */
+.ttfee{max-width:1100px;margin-inline:auto}
+.ttfee-head,.ttfee-note,.ttfee-specialty{box-sizing:border-box;padding:clamp(16px,3vw,32px);border:1px solid #e8ddeb;border-radius:17px;background:#f7f1f9}
+.ttfee .ttas-kicker{color:#73582c;font-weight:730;letter-spacing:.11em;font-size:11px;margin:0 0 8px}
+.ttfee-head p:not(.ttas-kicker){max-width:72ch}
+.ttfee .ttloc-actions,.ttfee-specialty .ttloc-actions{margin-bottom:0}
+.ttfee-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.ttfee-card{border:1px solid #e8ddeb;border-radius:15px;padding:clamp(16px,2.8vw,25px);min-width:0;background:white}
+.ttfee-card h3{min-height:2.2em}
+.ttfee-disclosure{margin-top:14px;border:1px solid #e8ddeb;border-radius:13px;background:#fff}
+.ttfee-disclosure summary{cursor:pointer;padding:11px 16px;min-height:44px;color:#49285a;line-height:1.32;font-weight:690}
+.ttfee-disclosure>div{padding:0 16px 16px}
+.ttfee-steps{list-style:none;counter-reset:ttfee-count;margin:14px 0;padding:0;display:grid;gap:9px}
+.ttfee-steps>li{counter-increment:ttfee-count;position:relative;padding:13px 16px 13px 58px;border:1px solid #e8ddeb;border-radius:13px;background:white}
+.ttfee-steps>li::before{content:counter(ttfee-count);position:absolute;left:14px;top:13px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#efe5f4;color:#49285a;font-weight:700}
+.ttfee-steps>li h3{margin:0 0 7px;font-size:19px}
+.ttfee-steps>li p{margin:0!important}
+.ttfee-source{margin-top:15px!important;color:#5d4b64}
+.ttfee-specialty{margin-block:18px;max-width:none}
+.ttfee-specialty h2{font-size:clamp(22px,2.7vw,32px)}
+@media(max-width:700px){
+ .ttfee-grid{grid-template-columns:1fr}
+ .ttfee-card h3{min-height:0}
+ .ttfee a,.ttfee summary,.ttfee-specialty a{scroll-margin-bottom:116px}
+}
+.ttfinish .ttfinish-card{display:flex;flex-direction:column;min-width:0}
+.ttfinish .ttfinish-card .ttloc-actions{margin-top:auto}
+.ttfinish .ttfinish-card h3{min-height:0}
+.ttfinish .ttvisit-insurance{background:none!important;border:0!important;padding:0!important;margin:0!important}
+.ttfinish .ttvisit-insurance>article{height:100%}

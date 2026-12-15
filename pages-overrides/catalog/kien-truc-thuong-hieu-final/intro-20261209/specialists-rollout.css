@@ -1,0 +1,30 @@
+/* Scoped to a five-brand allowlist; TTTH uses its independently reviewed identity. */
+#app .hero[data-sp26]{padding-block:clamp(22px,5vw,58px)!important}
+#app .hero[data-sp26] .sp26-hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,.96fr)!important;align-items:center;gap:clamp(19px,3.6vw,50px)!important}
+#app .hero[data-sp26] .sp26-copy{min-width:0}
+#app .hero[data-sp26] .sp26-photo{min-width:0;border-radius:20px;overflow:hidden}
+#app .hero[data-sp26] .sp26-photo img{display:block;width:100%;height:auto;object-fit:contain;aspect-ratio:auto}
+#app .sp26-hero-actions,#app .sp26-related>div{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px;max-width:100%}
+#app .sp26-main,#app .sp26-outline{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;border:1px solid var(--sp26-ink);padding:7px 13px;border-radius:8px;font-size:14px;font-weight:700;line-height:1.28;white-space:normal;text-align:center;text-decoration:none}
+#app .sp26-main{background:var(--sp26-ink);color:white}
+#app .sp26-outline{background:white;color:var(--sp26-ink)}
+#app .sp26-entry{margin:0 auto;padding:26px clamp(12px,4vw,55px) 30px;max-width:1440px;min-width:0}
+#app .sp26-entry-wrap{margin:auto;max-width:1200px}
+#app .sp26-entry header{margin:0 0 13px;padding:0;position:static;background:none;box-shadow:none;border:0}
+#app .sp26-overline{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--sp26-ink);font-weight:750;margin:0 0 4px}
+#app .sp26-entry h2{margin:0;line-height:1.17;letter-spacing:-.025em;font-size:clamp(23px,3.5vw,39px)}
+#app .sp26-entry-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#app .sp26-card{height:100%;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--sp26-ink) 20%,white);border-radius:14px;padding:16px 14px 11px;background:white;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
+#app .sp26-card h3{margin:0 0 6px;font-size:clamp(17px,1.57vw,23px);line-height:1.2;color:var(--sp26-ink)}
+#app .sp26-card p{margin:0 0 6px;line-height:1.48}
+#app a.sp26-link{min-height:44px;display:inline-flex;align-items:center;margin-top:auto;font-weight:700;color:var(--sp26-ink);text-decoration:underline;text-underline-offset:3px;white-space:normal}
+#app .sp26-related{margin:20px 0;padding:12px 14px;background:color-mix(in srgb,var(--sp26-ink) 5%,white);border:1px solid color-mix(in srgb,var(--sp26-ink) 19%,white);border-radius:12px;max-width:100%}
+#app .sp26-related p{font-size:14px;font-weight:700;line-height:1.35;margin:0;color:var(--sp26-ink)}
+@media(max-width:900px){#app .sp26-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#app .hero[data-sp26] .sp26-hero-grid{grid-template-columns:minmax(0,1fr)!important}
+ #app .sp26-entry{padding-block:18px}
+ #app .sp26-card{padding:12px 10px 8px}
+ #app .sp26-card p{font-size:14px}
+ #app .sp26-entry-grid{gap:8px}
+ #app .sp26-hero-actions a,#app .sp26-outline{scroll-margin-bottom:112px}}
+@media(max-width:345px){#app .sp26-entry-grid{grid-template-columns:minmax(0,1fr)}}
