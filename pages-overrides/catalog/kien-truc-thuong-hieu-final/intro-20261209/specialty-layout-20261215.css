@@ -157,3 +157,18 @@ html body.portal-site[data-specialty-thumbs] #app#app#app .site-profile-img{
 @media(min-width:651px){html body.portal-site[data-specialty-thumbs][data-specialty-thumb-route="doctors"] #app#app#app [data-site-thumb-group="doctor"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 
 html body.portal-site[data-specialty-thumbs] #app#app#app :is([data-site-thumb-group="doctor"] .site-thumb-img,.site-profile-img){object-position:center top!important}
+
+/* Related care and provenance on Sống khỏe preview pages only. */
+html body[data-specialty-thumbs] #app .sp-article-editorial{
+ margin:24px 0 18px;padding:clamp(16px,3vw,26px);min-width:0;box-sizing:border-box;
+ border:1px solid #dde5ec;border-radius:14px;background:#f7f9fc;color:#18293c;overflow-wrap:anywhere;
+}
+html body[data-specialty-thumbs] #app .sp-article-editorial h2{margin:0 0 12px;line-height:1.24;}
+html body[data-specialty-thumbs] #app .sp-article-editorial-links{padding:0;margin:0 0 17px;list-style:none;display:flex;gap:8px 16px;flex-wrap:wrap;}
+html body[data-specialty-thumbs] #app .sp-article-editorial-links li{margin:0;}
+html body[data-specialty-thumbs] #app .sp-article-editorial a{display:inline-block;line-height:1.5;padding-block:7px;color:#113d64;text-decoration:underline;text-underline-offset:3px;}
+html body[data-specialty-thumbs] #app .sp-article-editorial-reference{border-top:1px solid #dde5ec;padding-top:10px;}
+html body[data-specialty-thumbs] #app .sp-article-editorial-reference h3{margin:0;font-size:1.04rem;}
+html body[data-specialty-thumbs] #app .sp-article-editorial-reference p{margin:5px 0 0;font-size:.91rem;line-height:1.5;}
+html body[data-specialty-thumbs] #app .sp-article-urgent{border-left:3px solid #9b4c1f;background:#fcf1e9;color:#65340f;padding:11px 13px;margin:9px 0 15px;line-height:1.55;}
+@media(max-width:650px){html body[data-specialty-thumbs] #app .sp-article-editorial-links{display:grid;gap:3px;}}
