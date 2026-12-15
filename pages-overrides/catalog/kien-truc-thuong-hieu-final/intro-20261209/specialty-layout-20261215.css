@@ -89,3 +89,71 @@ html body.portal-site:not(:has(.g-footer)) #app#app .pkg-final-grid.specialty-mo
  grid-template-columns:repeat(2,minmax(0,1fr))!important;
 }
 }
+
+/* Specialist photo cards: 16:9 is the shortest supported format; portraits are taller at 4:3. */
+html body.portal-site[data-specialty-thumbs] #app#app#app [data-site-thumb-group]{
+ --site-thumb-ratio:16/9;
+ align-items:stretch!important;
+ grid-auto-rows:1fr!important;
+}
+html body.portal-site[data-specialty-thumbs] #app#app#app [data-site-thumb-group="doctor"]{--site-thumb-ratio:4/3}
+html body.portal-site[data-specialty-thumbs] #app#app#app [data-site-thumb-group="doctor"]{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ grid-auto-flow:row!important;grid-auto-columns:auto!important;overflow:visible!important;
+ gap:16px!important;
+}
+html body.portal-site[data-specialty-thumbs] #app#app#app .pagebody [data-site-thumb-group="doctor"]{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+}
+html body.portal-site[data-specialty-thumbs] #app#app#app [data-site-thumb-group] > .site-thumb-card:not([hidden], [aria-hidden="true"], [style*="display: none"], .is-hidden){
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ justify-content:flex-start!important;min-width:0!important;width:100%!important;
+ min-height:0!important;height:100%!important;max-height:none!important;box-sizing:border-box!important;
+}
+html body.portal-site[data-specialty-thumbs] #app#app#app [data-site-thumb-group="doctor"] > .site-thumb-card{
+ padding:0!important;overflow:hidden!important;gap:0!important;border-radius:15px!important;
+}
+html body.portal-site[data-specialty-thumbs] #app#app#app .site-thumb-card > .site-thumb-frame:not(img){
+ width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;
+ display:block!important;aspect-ratio:auto!important;overflow:hidden!important;flex:0 0 auto!important;
+ margin:0!important;padding:0!important;border-radius:0!important;align-self:stretch!important;
+}
+html body.portal-site[data-specialty-thumbs] #app#app#app .site-thumb-card .site-thumb-img{
+ display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:none!important;
+ height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:var(--site-thumb-ratio)!important;
+ object-fit:cover!important;object-position:50% 42%!important;margin:0!important;padding:0!important;border:0!important;
+ border-radius:0!important;flex:0 0 auto!important;
+}
+html body.portal-site[data-specialty-thumbs] #app#app#app .site-thumb-card > .site-thumb-frame > figcaption{
+ box-sizing:border-box;min-height:25px;
+}
+html body.portal-site[data-specialty-thumbs] #app#app#app [data-site-thumb-group="doctor"] > .tth-doctor-with-photo > :not(.site-thumb-frame) {
+ margin-inline:16px!important;
+}
+html body.portal-site[data-specialty-thumbs] #app#app#app [data-site-thumb-group="doctor"] > .tth-doctor-with-photo > :nth-child(2) {margin-top:16px!important;}
+html body.portal-site[data-specialty-thumbs] #app#app#app [data-site-thumb-group="doctor"] > .tth-doctor-with-photo > :last-child {margin-bottom:16px!important;}
+html body.portal-site[data-specialty-thumbs] #app#app#app [data-site-thumb-group="doctor"] > .site-thumb-card :is(.med-actions,.card-actions,.np-cta){margin-top:auto!important}
+html body.portal-site[data-specialty-thumbs] #app#app#app .site-profile-lead{
+ display:grid!important;grid-template-columns:minmax(0, min(44%, 360px)) minmax(0,1fr)!important;
+ align-items:start!important;gap:clamp(16px,3.2vw,38px)!important;
+}
+html body.portal-site[data-specialty-thumbs] #app#app#app .site-profile-frame{
+ width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;
+ aspect-ratio:auto!important;overflow:hidden!important;border-radius:14px!important;margin:0!important;padding:0!important;
+}
+html body.portal-site[data-specialty-thumbs] #app#app#app .site-profile-img{
+ display:block!important;width:100%!important;max-width:none!important;
+ height:auto!important;max-height:none!important;aspect-ratio:4/3!important;object-fit:cover!important;object-position:center 42%!important;
+}
+@media(max-width:900px){
+ html body.portal-site[data-specialty-thumbs] #app#app#app [data-site-thumb-group="doctor"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+}
+@media(max-width:650px){
+ html body.portal-site[data-specialty-thumbs] #app#app#app [data-site-thumb-group="doctor"],
+ html body.portal-site[data-specialty-thumbs] #app#app#app .pagebody [data-site-thumb-group="doctor"]{grid-template-columns:minmax(0,1fr)!important;}
+ html body.portal-site[data-specialty-thumbs] #app#app#app .site-profile-lead{grid-template-columns:minmax(0,1fr)!important;}
+}
+
+@media(min-width:651px){html body.portal-site[data-specialty-thumbs][data-specialty-thumb-route="doctors"] #app#app#app [data-site-thumb-group="doctor"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+html body.portal-site[data-specialty-thumbs] #app#app#app :is([data-site-thumb-group="doctor"] .site-thumb-img,.site-profile-img){object-position:center top!important}
