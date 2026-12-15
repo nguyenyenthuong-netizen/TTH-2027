@@ -95,7 +95,13 @@ const [spJs,spCss]=await Promise.all(['specialists-rollout.js','specialists-roll
 const renderBase=approvedTth.toString('utf8');
 const insertion='\nfor(const item of Object.values(DATA)){if(item.contact)';
 if(renderBase.split(insertion).length!==2||renderBase.split('</head>').length!==2)throw Error('Specialist scope marker mismatch');
-const finalHtml=Buffer.from(renderBase.replace(insertion,()=> '\n'+spJs+insertion).replace('</head>',()=> '<style id="specialists-rollout-20261215">'+spCss+'</style></head>'),'utf8');
+const priorHtml=Buffer.from(renderBase.replace(insertion,()=> '\n'+spJs+insertion).replace('</head>',()=> '<style id="specialists-rollout-20261215">'+spCss+'</style></head>'),'utf8');
+const [specialtyInteriorJs,specialtyInteriorCss]=await Promise.all(['specialty-layout-20261215.js','specialty-layout-20261215.css'].map(n=>readFile(new URL(n,import.meta.url),'utf8')));
+const mobileOriginal="if(!g.matches('.tth-directory-grid')&&(n>4||(g.matches('.qc103-required-media')&&innerWidth<=650&&n>1)))";
+const mobileCorrection="const specialtyCardGroup=['tri','chau','thao','phuc','tam','tth'].includes(active)&&g.matches('.pkg-final-grid,.hn-grid,.hc-program-grid');g.classList.toggle('specialty-mobile-cards',specialtyCardGroup);if(!g.matches('.tth-directory-grid')&&!specialtyCardGroup&&(n>4||(g.matches('.qc103-required-media')&&innerWidth<=650&&n>1)))";
+const beforeInterior=priorHtml.toString('utf8');
+if(beforeInterior.split(mobileOriginal).length!==2||beforeInterior.split('</head>').length!==2||beforeInterior.split('</body>').length!==2)throw Error('Specialist interior scope marker mismatch');
+const finalHtml=Buffer.from(beforeInterior.replace(mobileOriginal,()=>mobileCorrection).replace('</head>',()=>'<style id="specialty-layout-20261215">'+specialtyInteriorCss+'</style></head>').replace('</body>',()=>'<script id="specialty-interior-20261215">'+specialtyInteriorJs+'</script></body>'),'utf8');
 await mkdir(out,{recursive:true});
 await writeFile(resolve(out,'index.html'),finalHtml);
 const mediaDir=new URL('media/',import.meta.url);

@@ -1,0 +1,91 @@
+/* Approved TTTH interior design primitives: quiet surfaces, generous lead, readable editorial pane/rail.
+ * Brand colors are resolved by each existing portal, never from TTTH. */
+html body[data-specialty-layout] #app .sp-inner {
+  --sp-ink:#18293c; --sp-brand:var(--accent,#194977);
+  --sp-line:color-mix(in srgb,var(--sp-brand) 15%,white);
+  --sp-paper:color-mix(in srgb,var(--sp-brand) 5%,white);
+  --sp-gap:clamp(16px,3vw,32px);min-width:0;color:var(--sp-ink);
+}
+html body[data-specialty-layout] #app .sp-inner.sp-editorial{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(225px,28%)!important;
+  align-items:start;gap:var(--sp-gap)!important;
+}
+html body[data-specialty-layout] #app .sp-inner > .sp-copy,
+html body[data-specialty-layout] #app .sp-inner > .sp-rail {min-width:0;max-width:100%;}
+html body[data-specialty-layout] #app .sp-inner:not(.sp-editorial) > .sp-copy{width:100%;}
+html body[data-specialty-layout] #app .sp-inner[data-sp-family="article"] > .sp-copy {max-width:760px;}
+html body[data-specialty-layout] #app .sp-inner[data-sp-family="article"] .articletext{font-size:17px;line-height:1.72;}
+html body[data-specialty-layout] #app .sp-inner .sp-lead{
+  background:var(--sp-paper);border:1px solid var(--sp-line);border-radius:22px;
+  padding:clamp(19px,3vw,37px);margin-block:0 20px;min-width:0;box-sizing:border-box;
+}
+html body[data-specialty-layout] #app .sp-inner .sp-lead :is(h1,h2){font-size:clamp(24px,3.1vw,40px);line-height:1.22;letter-spacing:-.023em}
+html body[data-specialty-layout] #app .sp-inner :is(.sp-panel,.sp-rail>nav){border:1px solid var(--sp-line);border-radius:14px;background:var(--sp-paper);padding:clamp(14px,2.2vw,23px);box-sizing:border-box;}
+html body[data-specialty-layout] #app .sp-inner .sp-grid{align-items:stretch;gap:14px;}
+html body[data-specialty-layout] #app .sp-inner .sp-inner-card{
+  min-width:0;max-width:100%;border:1px solid var(--sp-line);border-radius:15px;
+  background:#fff;box-shadow:0 5px 16px color-mix(in srgb,var(--sp-brand) 5%,transparent);
+}
+html body[data-specialty-layout] #app .sp-inner :is(h1,h2,h3,p,a){overflow-wrap:anywhere}
+html body[data-specialty-layout] #app .sp-inner .sp-actions{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px}
+html body[data-specialty-layout] #app .sp-inner .sp-actions :is(a,button){min-height:44px;max-width:100%;white-space:normal}
+html body[data-specialty-layout] #app .sp-inner :is(a,button,input,select,summary):focus-visible{outline:3px solid var(--sp-brand);outline-offset:3px}
+html body[data-specialty-layout] #app .sp-inner .sp-figure{overflow:hidden;border-radius:15px;}
+html body[data-specialty-layout] #app .sp-inner .sp-figure img{display:block;max-width:100%;height:auto;}
+@media(max-width:800px) {
+ html body[data-specialty-layout] #app .sp-inner.sp-editorial{grid-template-columns:minmax(0,1fr)!important;gap:18px!important;}
+ html body[data-specialty-layout] #app .sp-inner .sp-lead{border-radius:17px}
+}
+
+
+/* On desktop the approved homepage pairs the large editorial image (left) with the primary content (right).
+   On handheld screens preserve the existing reading and focus order. */
+html body[data-specialty-layout] #app .hero[data-sp26] > .sp26-hero-grid{
+ width:min(1210px,calc(100% - 88px));row-gap:23px;padding-block:clamp(32px,3.7vw,54px);
+}
+@media(min-width:901px){
+ html body[data-specialty-layout] #app .hero[data-sp26] > .sp26-hero-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);column-gap:clamp(44px,6vw,96px)}
+ html body[data-specialty-layout] #app .sp26-hero-grid > .sp26-copy{grid-column:2;grid-row:1}
+ html body[data-specialty-layout] #app .sp26-hero-grid > .sp26-photo,html body[data-specialty-layout] #app .sp26-hero-grid > :has(>.sp26-photo){grid-column:1;grid-row:1}
+}
+@media(min-width:801px){
+ html body[data-specialty-layout] #app .sp-inner.sp-editorial > :not(.sp-rail){grid-column:1}
+ html body[data-specialty-layout] #app .sp-inner.sp-editorial > .sp-rail{grid-column:2;grid-row:1}
+}
+@media(max-width:900px){
+ html body[data-specialty-layout] #app .hero[data-sp26] > .sp26-hero-grid{width:calc(100% - 32px)}
+}
+
+html body.portal-site:not(:has(.g-footer)) #app#app .specialty-mobile-cards.pkg-final-grid .pkg-actions>:is(a,button){flex:1 1 0!important;min-width:0!important;min-height:44px!important;text-align:center;white-space:normal!important}
+html body[data-specialty-layout] #app .sp-inner .sp-duplicate-title{display:none!important}
+
+
+/* Never mix sliding tracks with a reading grid: the same list stays predictable on desktop. */
+@media(min-width:651px){
+ html body.portal-site:not(:has(.g-footer)) #app#app :is(.hn-grid,.hc-program-grid).specialty-mobile-cards.qc103-required-media{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-columns:auto!important;grid-auto-rows:1fr!important;overflow:visible!important;gap:16px!important}
+ html body.portal-site:not(:has(.g-footer)) #app#app .pagebody :is(.hn-grid,.hc-program-grid).specialty-mobile-cards.qc103-required-media{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body.portal-site:not(:has(.g-footer)) #app#app :is(.hn-grid,.hc-program-grid).specialty-mobile-cards.qc103-required-media > :is(a,article){grid-column:auto!important;min-width:0!important;width:100%!important;max-width:100%!important;align-self:stretch!important;height:100%!important}
+}
+
+@media(max-width:650px){
+html body.portal-site:not(:has(.g-footer)) #app#app .specialty-mobile-cards.qc103-required-media{
+ display:grid!important; grid-template-columns:minmax(0,1fr)!important; grid-auto-columns:auto!important;
+ grid-auto-flow:row!important;grid-auto-rows:auto!important;overflow:visible!important;scroll-snap-type:none!important;
+ width:100%!important;max-width:100%!important;padding-inline:0!important; margin-inline:0!important;
+}
+html body.portal-site:not(:has(.g-footer)) #app#app .specialty-mobile-cards.qc103-required-media > :is(article,a):not([hidden]){
+ grid-column:1!important;grid-row:auto!important; width:100%!important;max-width:100%!important;min-width:0!important;
+ margin-inline:0!important;height:auto!important;min-height:0!important;scroll-snap-align:none!important;
+}
+html body.portal-site:not(:has(.g-footer)) #app#app .specialty-mobile-cards.qc103-required-media > :is(article,a) > figure.qc103-thumb{
+ height:auto!important;aspect-ratio:auto!important;
+}
+html body.portal-site:not(:has(.g-footer)) #app#app .specialty-mobile-cards.qc103-required-media > :is(article,a) > figure.qc103-thumb > img{
+ height:auto!important;max-height:none!important;width:100%!important;aspect-ratio:16/10!important;object-fit:cover!important;
+}
+}
+@media(min-width:651px){
+html body.portal-site:not(:has(.g-footer)) #app#app .pkg-final-grid.specialty-mobile-cards[data-count="2"]:not(.qc103-swipe){
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+}
+}
