@@ -153,3 +153,24 @@
 :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .un-topic.un-topic-illustrated::before {position:absolute;top:17px;left:17px;z-index:3;margin:0;height:24px;width:26px;background:#fff;color:#22453d;box-shadow:0 1px 5px #0003}
 /* The legacy icon-only template hides img. Explicitly enable approved topic thumbnails. */
 :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app#app#app#app#app .un-topic.un-topic-illustrated .un-topic-media > img {display:block!important}
+
+/* Reserve an uncropped portrait on the left and keep the profile action below the right-hand copy. */
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs="phuc"]) #app#app#app#app#app#app#app#app#app#app#app#app#app :is(.ck-home,.un-home) .np-roster-card:has(> .np-roster-photo > img) {
+  --np-home-portrait:clamp(94px,25%,154px);
+  display:grid!important;grid-template-columns:var(--np-home-portrait) minmax(0,1fr)!important;
+  grid-template-rows:auto auto!important;gap:5px 10px!important;align-items:start!important;min-width:0!important;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs="phuc"]) #app#app#app#app#app#app#app#app#app#app#app#app#app :is(.ck-home,.un-home) .np-roster-card > .np-roster-photo:has(>img) {
+  display:block!important;position:relative!important;grid-column:1;grid-row:1/3;align-self:center!important;
+  width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+  aspect-ratio:4/5!important;background:var(--sh-tint,#f1f5f3)!important;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs="phuc"]) #app#app#app#app#app#app#app#app#app#app#app#app#app :is(.ck-home,.un-home) .np-roster-card > .np-roster-photo > img {
+  position:absolute!important;inset:0!important;display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  height:100%!important;max-height:100%!important;min-height:0!important;object-fit:contain!important;object-position:center!important;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs="phuc"]) #app#app#app#app#app#app#app#app#app#app#app#app#app :is(.ck-home,.un-home) .np-roster-card:has(> .np-roster-photo > img) > :is(.np-roster-info,.np-roster-action) {grid-column:2;min-width:0!important;max-width:100%;overflow-wrap:anywhere}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs="phuc"]) #app#app#app#app#app#app#app#app#app#app#app#app#app :is(.ck-home,.un-home) .np-roster-card:has(> .np-roster-photo > img) > .np-roster-action a {width:max-content!important;max-width:100%!important;min-height:44px!important;white-space:normal!important}
+@media(max-width:480px){
+  :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs="phuc"]) #app#app#app#app#app#app#app#app#app#app#app#app#app :is(.ck-home,.un-home) .np-roster-card:has(> .np-roster-photo > img) {--np-home-portrait:clamp(78px,28%,106px)}
+}
