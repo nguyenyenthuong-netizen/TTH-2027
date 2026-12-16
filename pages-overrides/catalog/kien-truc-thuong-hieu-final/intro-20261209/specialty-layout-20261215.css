@@ -186,3 +186,47 @@ html body[data-specialty-thumbs=tth] #app#app#app {
 }
 body[data-specialty-thumbs=tth] .ck-drop:has([data-nav="tt-contact"]) > a[data-tth-contact]{display:none!important}
 }
+/* Doctor portraits are not landscape thumbnails. Own only doctor detail/directory geometry. */
+html body.portal-site[data-specialty-thumbs] #app#app#app#app#app .site-profile-lead:has(>.site-profile-frame){
+ display:grid!important;grid-template-columns:minmax(0,clamp(164px,26%,236px)) minmax(0,1fr)!important;
+ grid-auto-rows:auto!important;align-items:start!important;gap:clamp(16px,3vw,34px)!important;
+}
+html body.portal-site[data-specialty-thumbs] #app#app#app#app#app .site-profile-lead>.site-profile-frame{
+ grid-column:1!important;grid-row:1!important;align-self:start!important;
+ width:100%!important;max-width:236px!important;margin:0!important;padding:0!important;
+}
+html body.portal-site[data-specialty-thumbs] #app#app#app#app#app .site-profile-lead:has(>.site-profile-frame)>:not(.site-profile-frame){
+ grid-column:2!important;min-width:0!important;
+}
+html body.portal-site[data-specialty-thumbs] #app#app#app#app#app .site-profile-lead .site-profile-img{
+ display:block!important;position:static!important;width:100%!important;
+ height:auto!important;max-height:none!important;min-height:0!important;
+ aspect-ratio:4/5!important;object-fit:contain!important;object-position:center!important;
+ background:#eaf1f6!important;margin:0!important;
+}
+html body.portal-site[data-specialty-thumbs][data-specialty-thumb-route="doctors"] #app#app#app#app#app [data-site-thumb-group="doctor"] > .site-thumb-card:has(>.site-thumb-frame){
+ display:grid!important;grid-template-columns:minmax(0,clamp(126px,33%,172px)) minmax(0,1fr)!important;
+ align-items:stretch!important;height:100%!important;min-width:0!important;
+}
+html body.portal-site[data-specialty-thumbs][data-specialty-thumb-route="doctors"] #app#app#app#app#app [data-site-thumb-group="doctor"] > .site-thumb-card > .site-thumb-frame{
+ width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;
+ align-self:start!important;overflow:hidden!important;margin:0!important;padding:0!important;
+}
+html body.portal-site[data-specialty-thumbs][data-specialty-thumb-route="doctors"] #app#app#app#app#app [data-site-thumb-group="doctor"] > .site-thumb-card > .site-thumb-frame img{
+ display:block!important;position:static!important;width:100%!important;height:auto!important;
+ max-height:none!important;min-height:0!important;aspect-ratio:4/5!important;object-fit:contain!important;
+ object-position:center!important;background:#eaf1f6!important;margin:0!important;
+}
+@media(max-width:650px){
+ html body.portal-site[data-specialty-thumbs] #app#app#app#app#app .site-profile-lead:has(>.site-profile-frame){
+   grid-template-columns:minmax(0,clamp(106px,35%,150px)) minmax(0,1fr)!important;gap:12px!important;
+ }
+ html body.portal-site[data-specialty-thumbs][data-specialty-thumb-route="doctors"] #app#app#app#app#app [data-site-thumb-group="doctor"] > .site-thumb-card:has(>.site-thumb-frame){
+   grid-template-columns:minmax(0,clamp(101px,34%,135px)) minmax(0,1fr)!important;
+ }
+}
+@media(max-width:355px){
+ html body.portal-site[data-specialty-thumbs] #app#app#app#app#app .site-profile-lead:has(>.site-profile-frame){grid-template-columns:minmax(0,1fr)!important}
+ html body.portal-site[data-specialty-thumbs] #app#app#app#app#app .site-profile-lead:has(>.site-profile-frame)>:not(.site-profile-frame){grid-column:1!important}
+ html body.portal-site[data-specialty-thumbs] #app#app#app#app#app .site-profile-lead>.site-profile-frame{max-width:144px!important}
+}
