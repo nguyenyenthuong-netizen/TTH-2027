@@ -11,12 +11,41 @@
   b.dataset.homeJump=to;b.setAttribute('aria-controls',to);b.append(content(vi,en));
   const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent='↓';b.append(icon);return b;
  };
+ const demo=new Set(['tri','chau','thao','tam']);
+ function honestControls(){
+  if(!demo.has(brand()))return;
+  const book=document.querySelector('header a.clinical-book:not([data-journey-book])');
+  if(book){
+   book.dataset.journeyBook='true';
+   const icon=book.querySelector('svg');
+   book.replaceChildren(...(icon?[icon]:[]),content('Thử đặt lịch','Booking preview'));
+  }
+  const links=[
+   ['call','Hướng dẫn','Visit guide','guide','M4 5h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z M20 5h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z'],
+   ['zalo','Tìm cơ sở','Locations','facilities','M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0z M14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z']
+  ];
+  for(const [old,vi,en,route,path] of links){
+   const button=document.querySelector('.med-float button[onclick="medContact(\''+old+'\')"]');
+   if(!button)continue;
+   button.removeAttribute('onclick');
+   for(const attr of [...button.attributes])if(attr.name.startsWith('data-nav-'))button.removeAttribute(attr.name);
+   button.type='button';
+   const icon=button.querySelector('svg');if(icon)icon.querySelector('path')?.setAttribute('d',path);
+   button.replaceChildren(...(icon?[icon]:[]),content(vi,en));
+   button.addEventListener('click',()=>{
+    const to=new URL(location.href);to.hash='';to.search=new URLSearchParams({site:brand(),page:route,lang:document.documentElement.lang==='en'?'en':'vi'});location.assign(to.href);
+   });
+  }
+ }
  function mount(){
   if(page()!=='home'||!brands.has(brand()))return;
   const root=document.querySelector('#app');if(!root)return;
+  honestControls();
   const home=root.querySelector('.ck-home,.un-home,.ttas-home');if(!home||home.dataset.homeJourney==='1')return;
   const lead=home.querySelector('.sp26-featured-entry'), panel=lead?.querySelector('.sp26-feature-panel');
-  const grid=home.querySelector('.un-topics:has(> a.un-topic[href*="clinical-"])');
+  const grids=[...home.querySelectorAll('.un-section .un-topics')];
+  const grid=grids.find(g=>/^(Nhóm chuyên môn|Specialty topics)$/i.test(g.closest('.un-section')?.querySelector('.un-head h2')?.textContent.trim()||''))
+    ||home.querySelector('.un-topics:has(> a.un-topic[href*="clinical-"])');
   const directory=grid?.closest('section');
   const wrapper=lead?.querySelector('.sp26-entry-wrap');
   if(panel&&directory&&wrapper&&!directory.contains(lead)&&!lead.contains(directory)){
@@ -42,6 +71,13 @@
     const sub=document.createElement('h3');sub.append(content('Nhóm chuyên môn','Specialty topics'));
     box.append(sub,grid);wrapper.append(box);
     if(!directory.querySelector('a,button,img,video,p,ul,h2,h3,.un-topics'))directory.remove();
+    const key=a=>a.getAttribute('data-nav-raw')||a.getAttribute('href');
+    const known=new Set([...grid.querySelectorAll(':scope > a.un-topic')].map(key));
+    for(const other of grids)if(other!==grid){
+     const sec=other.closest('.un-section'),heading=sec?.querySelector('.un-head h2')?.textContent.trim();
+     const items=[...other.querySelectorAll(':scope > a.un-topic')];
+     if(/^(Dịch vụ và kỹ thuật|Services and procedures)$/i.test(heading||'')&&items.length&&items.every(a=>known.has(key(a)))&&!sec.querySelector('img,video,form'))sec.remove();
+    }
     const capacity=home.querySelector('.rt-cap,.un-section:has(.unified-clinical-grid a[href*="med-equipment"])');
     if(capacity)lead.querySelector('.sp26-caplinks')?.remove();
     home.dataset.homeJourney='1';
