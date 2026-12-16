@@ -236,10 +236,17 @@ const adaptHeader=(header,lang)=>{
   }
    const guideAnchor=header.querySelector('summary a[href="#care"],summary a[href="#guide"],summary a[href*="page=guide"]');
    const visitDrop=guideAnchor?.closest('details')?.querySelector('.ck-drop');
-   if(visitDrop&&!visitDrop.querySelector('[data-nav="tt-contact"]')){
-    const prior=visitDrop.querySelector('a[href="#tth-contact-info"],a[data-tth-contact]');
-    const action=make('tt-contact','Liên hệ','Contact');
-    if(prior)prior.replaceWith(action);else visitDrop.append(action);
+   if(visitDrop){
+    const isContact=a=>{
+     const raw=(a.getAttribute('href')||'').trim(), fixed=a.dataset.nav||'';
+     if(['tt-contact','tth-contact-info','contact'].includes(fixed)||a.hasAttribute('data-tth-contact'))return true;
+     if(['#tt-contact','#tth-contact-info','#contact'].includes(raw))return true;
+     try {const u=new URL(raw,location.href);return u.origin===location.origin&&['tt-contact','contact'].includes(u.searchParams.get('page'));}catch{return false;}
+    };
+    const matches=[...visitDrop.querySelectorAll('a')].filter(isContact);
+    const action=matches.find(a=>a.dataset.nav==='tt-contact')||make('tt-contact','Liên hệ','Contact');
+    if(!action.isConnected){if(matches[0])matches[0].replaceWith(action);else visitDrop.append(action);}
+    for(const a of matches)if(a!==action)a.remove();
    }
    if(!aboutDrop.querySelector('[data-nav="gallery"]'))aboutDrop.append(make('gallery','Thư viện ảnh','Photo gallery')); }
 };

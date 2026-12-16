@@ -20,6 +20,15 @@
   bar.append(prev,index,next,run);
   head.append(bar);
   const pair=section.classList.contains('rt-checkups');
+  const facts=pair&&cards.length===2?cards.map(c=>{
+   const details=c.querySelector('.rt-package-body>details');
+   if(!details)return null;
+   const part=document.createElement('div');part.className='rt-package-second';
+   part.setAttribute('aria-label',en?'Visit details':'Thông tin chi tiết');
+   part.append(...[...details.children].filter(x=>x.tagName!=='SUMMARY').map(x=>x.cloneNode(true)));
+   if(!part.textContent.trim())return null;
+   part.hidden=true;details.after(part);return part;
+  }):[];
   const visibleCols=()=>pair&&innerWidth>1030?2:1;
   const state={at:0,timer:0,start:null,cols:visibleCols()};states.set(section,state);
   const resize=new ResizeObserver(()=>{
@@ -35,16 +44,19 @@
   };
   const stop=()=>{if(state.timer)clearInterval(state.timer);state.timer=0;playState()};
   const show=(offset,animate=true)=>{
-   const count=Math.ceil(cards.length/state.cols);
+   const switchInfo=state.cols===2&&facts.length===2&&facts.every(Boolean);
+   const count=switchInfo?2:Math.ceil(cards.length/state.cols);
    const to=((state.at+offset)%count+count)%count;
    if(to!==state.at)for(const d of grid.querySelectorAll('details[open]'))d.open=false;
    state.at=to;
    bar.hidden=count<2;
    for(const [i,card] of cards.entries()){
-    const visible=Math.floor(i/state.cols)===to;
+    const visible=switchInfo||Math.floor(i/state.cols)===to;
+    if(facts[i])facts[i].hidden=!(switchInfo&&to===1);
     card.hidden=!visible;card.toggleAttribute('inert',!visible);
     if(visible&&animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)card.animate([{opacity:.77},{opacity:1}],{duration:210,easing:'ease-out'});
    }
+   section.toggleAttribute('data-rt-detail-slide',switchInfo&&to===1);
    index.textContent=String(to+1).padStart(2,'0')+' / '+String(count).padStart(2,'0');
   };
   const manual=step=>{stop();show(step)};

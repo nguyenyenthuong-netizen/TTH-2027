@@ -7,6 +7,11 @@ export async function applyTtHomepageDesign(input){
   if(s.split(k).length!==2)throw Error('TTTH homepage marker changed: '+k.slice(0,105));
   s=s.replace(k,()=>v);
  };
+ const keepManaged='g.matches(".rt-package-grid,.doctor-profile-grid,.np-roster-grid,.un-topics:has(>.tth-doctor-with-photo)")';
+ const legacy='const n=cards.length,w=g.clientWidth;if(!w)continue;';
+ const wide="for(const [g,cs]of groups){if(cs.length<2)continue;add(g,'tth-balanced-grid');";
+ put(legacy,'if('+keepManaged+')continue;'+legacy);
+ put(wide,wide.replace('if(cs.length<2)','if(cs.length<2||'+keepManaged+')'));
  const article='if(homeReading){(homeReading.querySelector(\'.wrap\')||homeReading).innerHTML=readMarkup;}';
  const slot='\nfor(const item of Object.values(DATA)){if(item.contact)';
  put(article,article+'\n'+editorial);
