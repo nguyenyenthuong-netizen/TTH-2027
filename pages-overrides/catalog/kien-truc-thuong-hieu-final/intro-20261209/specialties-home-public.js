@@ -1,0 +1,68 @@
+/* Same information hierarchy, with each site's own content and identifiers. */
+((sites)=>{
+ const units={
+  tri:{theme:'#21683e',light:'#eef5f0',pair:[['med-service-0','Khám tai và thính lực','Ear and hearing assessment','Tìm hiểu kiểm tra tai, đo thính lực và nội soi khi phù hợp.','Ask about ear exams, hearing assessments and endoscopy when appropriate.'],['med-service-2','Khám mũi xoang','Nasal and sinus assessment','Trao đổi triệu chứng, hướng đánh giá và bước tiếp theo với bác sĩ.','Discuss symptoms, assessment and next steps with a clinician.']]},
+  chau:{theme:'#1f5596',light:'#f0f6fb',pair:[['med-service-1','Khám mắt toàn diện','Comprehensive eye examination','Đánh giá tình trạng mắt và trao đổi các hạng mục thăm khám.','Review eye health and discuss the appropriate examinations.'],['med-service-0','Kiểm tra khúc xạ','Refraction assessment','Đánh giá thị lực và trao đổi phương án chăm sóc mắt.','Assess vision and discuss eye care options.']]},
+  thao:{theme:'#505963',light:'#f3f5f6',pair:[['med-service-0','Kiểm tra sức khỏe răng miệng','Oral health assessment','Trao đổi tình trạng răng, nướu và nhu cầu điều trị.','Discuss dental and gum health and any care needs.'],['med-service-2','Khám và tư vấn chỉnh nha','Orthodontic assessment','Kiểm tra tình trạng răng và trao đổi bước đánh giá khớp cắn.','Discuss tooth alignment and how the bite may be assessed.']]},
+  phuc:{theme:'#785500',light:'#fbf5e8',pair:[['med-service-0','Khám Y học cổ truyền','Traditional medicine consultation','Trao đổi tình trạng sức khỏe và lựa chọn chăm sóc phù hợp.','Discuss your health and appropriate care options.'],['med-service-1','Đánh giá phục hồi chức năng','Rehabilitation assessment','Trao đổi khả năng vận động, mục tiêu phục hồi và bước theo dõi.','Discuss mobility, rehabilitation goals and follow-up.']]},
+  tam:{theme:'#a12634',light:'#fcf1f2',pair:[['med-service-0','Khám và tư vấn thẩm mỹ','Aesthetic consultation','Trao đổi nhu cầu và các bước đánh giá trước khi quyết định.','Discuss your goals and the assessment process before deciding.'],['med-service-1','Tư vấn chăm sóc da','Skin care consultation','Trao đổi tình trạng da và hướng chăm sóc phù hợp.','Discuss skin concerns and appropriate care options.']]}
+ };
+ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const bi=(v,e)=>'<span class="tth-official-bi" lang="vi">'+esc(v)+'</span><span class="tth-official-bi" lang="en">'+esc(e||v)+'</span>';
+ const link=(k,v,e,cls='rt-link')=>'<a class="'+cls+'" href="#'+esc(k)+'">'+bi(v,e)+'</a>';
+ const hdr=(v,e,extra='')=>'<header class="rt-head"><h2>'+bi(v,e)+'</h2>'+extra+'</header>';
+ const tabs=[
+  [['Công nghệ & thiết bị','Technology & equipment'],['Thiết bị và kỹ thuật','Equipment and procedures'],[['med-equipment','Công nghệ và thiết bị','Technology and equipment'],['med-case','Hành trình điều trị','Care journey']]],
+  [['Chất lượng & an toàn','Quality & safety'],['Chất lượng chăm sóc','Quality of care'],[['med-quality','Chất lượng và an toàn','Quality and safety'],['med-outcomes','Kết quả chuyên môn','Clinical outcomes']]],
+  [['Đào tạo & hợp tác','Training & partnerships'],['Phát triển chuyên môn','Professional development'],[['med-research','Nghiên cứu và đào tạo','Research and training'],['med-cooperation','Hợp tác chuyên môn','Clinical partnerships']]]
+ ];
+ function picture(src,alt='Ảnh minh họa / Illustrative image'){
+   return src?'<img src="'+esc(src)+'" alt="'+esc(alt)+'" width="720" height="405">':'';
+ }
+ for(const [id,u] of Object.entries(units)){
+  const d=sites[id];if(!d)continue;
+  const r=document.createElement('template');r.innerHTML=d.body;
+  const at=k=>r.content.querySelector('template[id="tpl-'+k+'"]');
+  const home=at('home')?.content;if(!home)continue;
+  const cap=home.querySelector('.unified-clinical-grid')?.closest('section');
+  const capPhoto=id==='phuc'?'./hospital-media/phuc-fac.webp':home.querySelector('.sp26-feature-photo img')?.getAttribute('src');
+  const tone='data-rt-brand="'+id+'" style="--rt-accent:'+u.theme+';--rt-brand-tint:'+u.light+'"';
+  const node=x=>document.createRange().createContextualFragment(x);
+  if(cap&&capPhoto){
+   const tb=tabs.map((t,i)=>'<button class="rt-tab" type="button" role="tab" id="rt-tab-'+id+'-'+i+'" aria-controls="rt-panel-'+id+'-'+i+'" aria-selected="'+(!i)+'" tabindex="'+(i?-1:0)+'"><span aria-hidden="true">0'+(i+1)+'</span>'+bi(...t[0])+'</button>').join('');
+   const panels=tabs.map((t,i)=>{
+    const ls=t[2].filter(x=>at(x[0]));
+    return '<div id="rt-panel-'+id+'-'+i+'" class="rt-panel" role="tabpanel" aria-labelledby="rt-tab-'+id+'-'+i+'"'+(i?' hidden':'')+'><h3>'+bi(...t[1])+'</h3><div class="rt-panel-links">'+(ls.length?ls.map(x=>link(...x)).join(''):link('med-proof','Xem hồ sơ chuyên môn','Clinical capabilities'))+'</div></div>';
+   }).join('');
+   cap.replaceWith(node('<section class="rt-section rt-cap" '+tone+'><div class="rt-wrap">'+hdr('Năng lực y khoa','Clinical capabilities',link('med-proof','Xem toàn bộ năng lực','Explore clinical capabilities','rt-more'))+'<div class="rt-split"><figure class="rt-feature">'+picture(capPhoto,id==='phuc'?'Mặt tiền Bệnh viện Y học cổ truyền Nguyên Phúc':undefined)+'</figure><div class="rt-brief"><div class="rt-tabs" role="tablist" aria-label="Năng lực y khoa">'+tb+'</div>'+panels+'</div></div></div></section>'));
+  }
+  const read=[...home.querySelectorAll('section')].find(x=>x.querySelector('.hn-grid,.tth-read-grid')&&x.querySelector('a[href^="#health-article-"]'));
+  const originals=new Map();
+  const reg=window.tthEditorialPreview?.[id];
+  if(reg)for(const [k,v] of Object.entries(reg)){
+   if(at(k))originals.set(k,[v.title[0],v.title[1],'./hospital-media/'+v.image+'-editorial.webp',v.alt?.[0]]);
+  }
+  for(const section of [at('news')?.content,read])for(const a of (section?.querySelectorAll('a[href^="#health-article-"]')??[])){
+    const k=a.getAttribute('href').slice(1);
+    const title=a.querySelector('h3,.hn-title,.tth-local-title')?.textContent?.trim();
+    const img=a.querySelector('img');
+    if(!originals.has(k)&&at(k)&&title&&img)originals.set(k,[title,'',img.getAttribute('src'),img.alt]);
+  }
+  if(read&&originals.size){
+   const cards=[...originals].slice(0,4).map(([k,[v,e,src,alt]])=>'<article class="rt-reading"><a class="rt-read-photo" href="#'+esc(k)+'" tabindex="-1" aria-hidden="true">'+picture(src,alt)+'</a><div class="rt-read-body"><h3>'+(e?bi(v,e):esc(v))+'</h3>'+link(k,'Đọc bài','Read article')+'</div></article>').join('');
+   read.replaceWith(node('<section class="rt-section rt-journal" '+tone+'><div class="rt-wrap">'+hdr('Kiến thức sức khỏe','Health information',link('news','Xem tất cả bài viết','Browse health articles','rt-more'))+'<div class="rt-articles" style="--rt-count:'+Math.min(originals.size,4)+'">'+cards+'</div></div></section>'));
+  }
+  const pkg=home.querySelector('.sp-pkg-home')?.closest('section');
+  const page=at('med-packages');
+  const pics=[...(pkg?.querySelectorAll('.sp-pkg-thumb img')??[])].map(x=>x.getAttribute('src'));
+  if(pkg&&page&&pics.length>=2){
+   const slides=u.pair.map(([k,v,e,intro,introEn],i)=>{
+    const dest=at(k)?k:'treatment',guide=id==='phuc'?'med-book':'guide';
+    return '<article class="rt-package"><figure>'+picture(pics[i])+'</figure><div class="rt-package-body"><span class="rt-label">'+bi('Khám và tư vấn','Consultations')+'</span><h3>'+bi(v,e)+'</h3><div class="rt-package-facts"><strong>'+bi('Liên hệ để biết chi phí','Contact the hospital for fees')+'</strong></div><details><summary>'+bi('Xem hạng mục','View visit information')+'</summary><p>'+bi(intro,introEn)+'</p>'+link(dest,'Xem dịch vụ','Explore service')+' '+link(guide,id==='phuc'?'Liên hệ bệnh viện':'Hướng dẫn đến khám',id==='phuc'?'Contact the hospital':'Visit guide')+'</details></div></article>';
+   }).join('');
+   const view=(main)=>'<section id="'+(main?'rt-home-packages-'+id:'rt-package-page-'+id)+'" data-rt-slider-host class="rt-section rt-packages" '+tone+'><div class="rt-wrap">'+hdr('Gói khám và sàng lọc','Health check-ups',main?link('med-packages','Xem đầy đủ','View details','rt-more'):'')+'<div class="rt-package-grid">'+slides+'</div></div></section>';
+   pkg.replaceWith(node(view(true)));page.innerHTML=view(false);
+  }
+  d.body=r.innerHTML;
+ }
+})(DATA);

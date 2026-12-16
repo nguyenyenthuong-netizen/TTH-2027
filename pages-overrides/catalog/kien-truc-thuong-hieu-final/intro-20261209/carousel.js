@@ -1,5 +1,5 @@
 (() => {
- const sel='#tth-packages-view, #tth-packages-page';
+ const sel='#tth-packages-view, #tth-packages-page, [data-rt-slider-host]';
  const states=new WeakMap();
  const linkNames={vi:['Gói trước','Gói tiếp theo','Tự chạy','Tạm dừng','Gói khám'],en:['Previous package','Next package','Play','Pause','Health check-ups']};
  const button=(className, label, html='')=>{
