@@ -1,3 +1,4 @@
+import {externalizePhotos} from './externalize-photos.mjs';
 import {addThaiThuongHoangAesthetics} from './tt-aesthetic-inject.mjs';
 import {applyTtHomepageDesign} from './tt-home-release.mjs';
 import {publishPackageLayouts} from './package-public.mjs';
@@ -103,7 +104,7 @@ const mobileCorrection="const specialtyCardGroup=['tri','chau','thao','phuc','ta
 const beforeInterior=priorHtml.toString('utf8');
 if(beforeInterior.split(mobileOriginal).length!==2||beforeInterior.split('</head>').length!==2||beforeInterior.split('</body>').length!==2)throw Error('Specialist interior scope marker mismatch');
 const preparedHtml=Buffer.from(beforeInterior.replace(mobileOriginal,()=>mobileCorrection).replace('</head>',()=>'<style id="specialty-layout-20261215">'+specialtyInteriorCss+'</style></head>').replace('</body>',()=>'<script id="specialty-interior-20261215">'+specialtyInteriorJs+'</script></body>'),'utf8');
-const finalHtml=await applyTtHomepageDesign(publishPackageLayouts(preparedHtml));
+const finalHtml=await externalizePhotos(await applyTtHomepageDesign(publishPackageLayouts(preparedHtml)),out);
 await mkdir(out,{recursive:true});
 await writeFile(resolve(out,'index.html'),finalHtml);
 const mediaDir=new URL('media/',import.meta.url);

@@ -12,7 +12,7 @@
  ];
  const refs=(o,visit=false)=>'<div class="tri-related">'+
   (page(o.service)?'<a href="#'+o.service+'">'+bi(o.vi,o.en)+'</a>':'')+
-  '<a href="#med-packages">'+bi(o.pkg,o.pkgen)+'</a>'+
+  '<a href="#med-packages">'+bi('Xem danh mục gói khám','Browse check-up options')+'</a>'+
   (visit?'<a href="#guide">'+bi('Chuẩn bị trước khi đến khám','Prepare for your visit')+'</a>':'')+'</div>';
  const note=list.querySelector('.med-disclaimer');if(note)note.innerHTML=bi('Bản xem thử có 2 hồ sơ minh họa. Đây không phải danh sách bác sĩ đang công tác.','Two fictional profiles are shown for demonstration. This is not the hospital’s roster.');
  const roster=list.querySelector('.doctor-profile-grid');if(roster)roster.classList.add('tri-roster');

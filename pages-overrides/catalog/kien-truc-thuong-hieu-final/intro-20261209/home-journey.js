@@ -12,6 +12,11 @@
   const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent='↓';b.append(icon);return b;
  };
  const demo=new Set(['tri','chau','thao','tam']);
+ const rewriteGenericBooking=(element)=>{
+  const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT);
+  const brief=new Map([['Đặt lịch khám','Thử đặt lịch'],['Liên hệ đặt lịch','Xem thử quy trình đặt lịch'],['Đăng ký khám','Thử đặt lịch'],['Book an appointment','Booking preview'],['Book appointment','Booking preview'],['Book a visit','Booking preview'],['Book now','Booking preview'],['Make an appointment','Booking preview'],['Contact to book','Preview booking']]);
+  for(let text; (text=walker.nextNode());){const original=text.data, label=original.trim();if(brief.has(label))text.data=original.replace(label,brief.get(label))}
+ };
  function honestControls(){
   if(!demo.has(brand()))return;
   const book=document.querySelector('header a.clinical-book:not([data-journey-book])');
@@ -20,6 +25,8 @@
    const icon=book.querySelector('svg');
    book.replaceChildren(...(icon?[icon]:[]),content('Thử đặt lịch','Booking preview'));
   }
+  // Navigation can be rendered independently of Home on a direct subpage visit.
+  for(const node of document.querySelectorAll('#app a[href*="med-book"],header a[data-nav-raw="#med-book"]'))rewriteGenericBooking(node);
   const links=[
    ['call','Hướng dẫn','Visit guide','guide','M4 5h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z M20 5h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z'],
    ['zalo','Tìm cơ sở','Locations','facilities','M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0z M14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z']
@@ -38,9 +45,10 @@
   }
  }
  function mount(){
-  if(page()!=='home'||!brands.has(brand()))return;
+  if(!brands.has(brand()))return;
   const root=document.querySelector('#app');if(!root)return;
   honestControls();
+  if(page()!=='home')return;
   const home=root.querySelector('.ck-home,.un-home,.ttas-home');if(!home||home.dataset.homeJourney==='1')return;
   const lead=home.querySelector('.sp26-featured-entry'), panel=lead?.querySelector('.sp26-feature-panel');
   const grids=[...home.querySelectorAll('.un-section .un-topics')];
