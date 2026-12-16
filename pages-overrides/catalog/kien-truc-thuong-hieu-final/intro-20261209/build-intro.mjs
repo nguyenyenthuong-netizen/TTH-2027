@@ -113,7 +113,14 @@ function alignSpecialtyThumbnailRatios(source) {
  if(body.split(oldRatio).length!==2)throw Error('Expected one compact thumbnail aspect ratio');
  return source.slice(0,start)+body.replace(oldRatio,()=>newRatio)+source.slice(end);
 }
-const beforeInterior=alignSpecialtyThumbnailRatios(priorHtml.toString('utf8'));
+// The newer preview contact guard owns these four footers. The legacy pass
+// otherwise recreates the same demo address and hotline right after removal.
+function stopLegacyPreviewFooterRebuild(source) {
+ const marker="document.querySelectorAll('footer .final-footer-contact,footer .contact-compact').forEach(c=>{";
+ if(source.split(marker).length!==2)throw Error('Expected one legacy footer writer');
+ return source.replace(marker,()=>marker+"\n   if(['tri','chau','thao','tam'].includes(id))return; // Handled by the verified-contact preview guard.");
+}
+const beforeInterior=stopLegacyPreviewFooterRebuild(alignSpecialtyThumbnailRatios(priorHtml.toString('utf8')));
 if(beforeInterior.split(mobileOriginal).length!==2||beforeInterior.split('</head>').length!==2||beforeInterior.split('</body>').length!==2)throw Error('Specialist interior scope marker mismatch');
 const preparedHtml=Buffer.from(beforeInterior.replace(mobileOriginal,()=>mobileCorrection).replace('</head>',()=>'<style id="specialty-layout-20261215">'+specialtyInteriorCss+'</style></head>').replace('</body>',()=>'<script id="specialty-interior-20261215">'+specialtyInteriorJs+'</script></body>'),'utf8');
 const finalHtml=await externalizePhotos(await applyTtHomepageDesign(publishPackageLayouts(preparedHtml)),out);
