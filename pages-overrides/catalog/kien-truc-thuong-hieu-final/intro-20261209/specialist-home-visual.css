@@ -54,7 +54,7 @@
   padding:6px 9px!important;font-size:13px!important;white-space:normal!important;line-height:1.24!important;overflow-wrap:anywhere;
 }
 /* Editorial topic/capability tiles: native icon retained, accent stamp and soft line texture. */
-:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.un-topics,.unified-clinical-grid:has(a[href*="med-equipment"])) {
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .unified-clinical-grid:has(a[href*="med-equipment"]) {
   display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important;grid-auto-rows:1fr!important;counter-reset:sh-order;
 }
 :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.un-topics > .un-topic,.unified-clinical-grid:has(a[href*="med-equipment"]) > .unified-clinical-card) {
@@ -83,7 +83,7 @@
 :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.loc-section,.un-topics,.doctor-profile-grid) :is(a,button,select):focus-visible {outline:3px solid var(--sh-brand);outline-offset:2px}
 @media(max-width:740px){
   :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home > :is(.loc-section,.un-section:has(.un-topics),.un-section:has(.tth-front-cards),.un-section:has(.unified-clinical-grid):has(.unified-clinical-card a[href*="med-equipment"])) > :is(.wrap,.rt-wrap) {width:calc(100% - 24px)!important}
-  :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.un-topics,.unified-clinical-grid:has(a[href*="med-equipment"])) {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .unified-clinical-grid:has(a[href*="med-equipment"]) {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
 }
 @media(max-width:480px){
   :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.loc-grid,.tth-front-cards.doctor-profile-grid,.np-roster-grid){grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
@@ -105,12 +105,12 @@
 :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .rt-cap .rt-cap-topic-title {font-size:13px;font-weight:800}
 :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .rt-cap .rt-cap-topic-summary {font-size:12px;color:var(--sh-text);font-weight:500}
 /* Existing balanced-card scripts put important grid columns inline; flex reflow deliberately ignores those on this homepage only. */
-:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .un-topics.un-topics {display:flex!important;flex-wrap:wrap!important;gap:12px!important;justify-content:flex-start!important}
-:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .un-topics > .un-topic {
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app#app#app#app#app .ck-home .un-topics.un-topics {display:flex!important;flex-wrap:wrap!important;gap:12px!important;justify-content:flex-start!important}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app#app#app#app#app .ck-home .un-topics > .un-topic {
   flex:0 0 calc((100% - 36px)/4)!important;width:calc((100% - 36px)/4)!important;max-width:none!important;margin:0!important;
 }
-:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.doctor-profile-card > .site-thumb-frame,.np-roster-photo) {max-height:255px!important}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app#app#app#app#app .ck-home :is(.doctor-profile-card > .site-thumb-frame,.np-roster-photo) {max-height:255px!important}
 @media (max-width:740px){
- :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .un-topics{gap:8px!important}
- :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .un-topics > .un-topic{flex-basis:calc((100% - 8px)/2)!important;width:calc((100% - 8px)/2)!important}
+ :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app#app#app#app#app .ck-home .un-topics{gap:8px!important}
+ :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app#app#app#app#app .ck-home .un-topics > .un-topic{flex-basis:calc((100% - 8px)/2)!important;width:calc((100% - 8px)/2)!important}
 }
