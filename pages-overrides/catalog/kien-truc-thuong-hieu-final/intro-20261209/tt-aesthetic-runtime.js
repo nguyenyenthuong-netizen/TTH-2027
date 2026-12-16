@@ -102,8 +102,14 @@ const promo='<section class="ttas-promos ttprogram"><header class="ttprogram-hea
 const sharedFeedback='<section class="ttas-feedback">'+headline('Trải nghiệm khách hàng','Customer experience')+
  p('Xem chia sẻ đã được bệnh viện công bố, hoặc gửi góp ý về quá trình thăm khám và hỗ trợ.','Read experiences published by the hospital, or share feedback about your visit and support.')+
  a('med-reviews','Đọc chia sẻ và gửi góp ý','Read stories and share feedback')+'</section>';
-const overview=wrap('<div class="ttas-entry">'+headline('Hai chuyên môn của bệnh viện','The hospital’s two specialties')+p('Chọn nhóm chuyên môn hoặc mở trực tiếp dịch vụ bạn quan tâm.','Choose a specialty or go directly to a service.')+'</div>'+navDual());
-for(const t of [service,treatment]){for(const g of t.content.querySelectorAll('.tth-content-specialty')){if(g.querySelector('a[href="#med-service-100"],a[href="#med-service-107"],a[href="#med-service-117"]'))g.remove();} t.content.prepend(document.createRange().createContextualFragment(overview));}
+service.content.querySelectorAll('.tax-directory-group').forEach((group,index)=>{
+ const image=document.createElement('img');
+ image.className='tt-directory-image';
+ image.src=asset(['dental-ortho','consult','skin'][index]);
+ image.alt='';
+ group.querySelector('.tax-group-title').append(image);
+});
+
 const mainRoot=home.querySelector('.ck-home')||home;
 const hero=home.querySelector('.hero');
 const stale=[...home.querySelectorAll('section')].filter(s=>/^Nhóm chuyên môn|^Dịch vụ và kỹ thuật/.test(s.querySelector('h2')?.textContent.trim()??''));
@@ -231,7 +237,7 @@ const adaptHeader=(header,lang)=>{
    const guideAnchor=header.querySelector('summary a[href="#care"],summary a[href="#guide"],summary a[href*="page=guide"]');
    const visitDrop=guideAnchor?.closest('details')?.querySelector('.ck-drop');
    if(visitDrop&&!visitDrop.querySelector('[data-nav="tt-contact"]')){
-    const prior=visitDrop.querySelector('a[href="#tth-contact-info"]');
+    const prior=visitDrop.querySelector('a[href="#tth-contact-info"],a[data-tth-contact]');
     const action=make('tt-contact','Liên hệ','Contact');
     if(prior)prior.replaceWith(action);else visitDrop.append(action);
    }
