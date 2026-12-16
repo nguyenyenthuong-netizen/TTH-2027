@@ -39,7 +39,8 @@ for(const [id,unit] of Object.entries(units)){
  photo.classList.add('sp26-photo');
  // Keep the existing photo and label, including any original AI illustration notice.
  const oldActions=copy.querySelector('.actions');
- const appointment=anchor('med-book','Liên hệ đặt lịch','Contact to book','sp26-main');
+ const demoBooking=['tri','chau','thao','tam'].includes(id);
+ const appointment=anchor('med-book',demoBooking?'Xem thử quy trình đặt lịch':'Liên hệ đặt lịch',demoBooking?'Preview appointment flow':'Contact to book','sp26-main');
  const doctors=anchor('doctors','Tìm bác sĩ','Find a clinician','sp26-outline');
  const row=document.createElement('div');row.className='sp26-hero-actions';row.innerHTML=appointment+doctors;
  if(row.childElementCount){
