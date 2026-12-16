@@ -29,7 +29,7 @@
    if(!button)continue;
    button.removeAttribute('onclick');
    for(const attr of [...button.attributes])if(attr.name.startsWith('data-nav-'))button.removeAttribute(attr.name);
-   button.type='button';
+   button.type='button';button.dataset.journeyRail='true';
    const icon=button.querySelector('svg');if(icon)icon.querySelector('path')?.setAttribute('d',path);
    button.replaceChildren(...(icon?[icon]:[]),content(vi,en));
    button.addEventListener('click',()=>{
@@ -44,12 +44,20 @@
   const home=root.querySelector('.ck-home,.un-home,.ttas-home');if(!home||home.dataset.homeJourney==='1')return;
   const lead=home.querySelector('.sp26-featured-entry'), panel=lead?.querySelector('.sp26-feature-panel');
   const grids=[...home.querySelectorAll('.un-section .un-topics')];
-  const grid=grids.find(g=>/^(Nhóm chuyên môn|Specialty topics)$/i.test(g.closest('.un-section')?.querySelector('.un-head h2')?.textContent.trim()||''))
+  const grid=grids.find(g=>/^(Nhóm chuyên môn|Specialty topics)$/i.test(g.closest('.un-section')?.querySelector('.un-head h2,:scope > .wrap > h2')?.textContent.trim()||''))
     ||home.querySelector('.un-topics:has(> a.un-topic[href*="clinical-"])');
   const directory=grid?.closest('section');
   const wrapper=lead?.querySelector('.sp26-entry-wrap');
   if(panel&&directory&&wrapper&&!directory.contains(lead)&&!lead.contains(directory)){
-   const header=directory.querySelector('.un-head');
+   let header=directory.querySelector('.un-head');
+   if(!header){
+    const bare=directory.querySelector(':scope > .wrap > h2');
+    if(bare){
+     header=document.createElement('header');header.className='un-head';
+     const copy=document.createElement('div');copy.append(bare,document.createElement('p'));header.append(copy);
+     const browse=document.createElement('a');browse.className='un-more';browse.href='#services';header.append(browse);
+    }
+   }
    const title=header?.querySelector('h2');
    if(header&&title){
     const titleId='home-specialty-title', gridId='home-specialty-groups';
@@ -74,9 +82,9 @@
     const key=a=>a.getAttribute('data-nav-raw')||a.getAttribute('href');
     const known=new Set([...grid.querySelectorAll(':scope > a.un-topic')].map(key));
     for(const other of grids)if(other!==grid){
-     const sec=other.closest('.un-section'),heading=sec?.querySelector('.un-head h2')?.textContent.trim();
+     const sec=other.closest('.un-section'),heading=sec?.querySelector('.un-head h2,:scope > .wrap > h2')?.textContent.trim();
      const items=[...other.querySelectorAll(':scope > a.un-topic')];
-     if(/^(Dịch vụ và kỹ thuật|Services and procedures)$/i.test(heading||'')&&items.length&&items.every(a=>known.has(key(a)))&&!sec.querySelector('img,video,form'))sec.remove();
+     if(/^(Dịch vụ và kỹ thuật|Services and procedures)$/i.test(heading||'')&&items.length&&items.every(a=>known.has(key(a)))&&!sec.querySelector('video,form')&&![...sec.querySelectorAll('img')].some(im=>im.getBoundingClientRect().width>0))sec.remove();
     }
     const capacity=home.querySelector('.rt-cap,.un-section:has(.unified-clinical-grid a[href*="med-equipment"])');
     if(capacity)lead.querySelector('.sp26-caplinks')?.remove();

@@ -15,3 +15,5 @@
  #app .home-journey-specialty .home-journey-heading{margin-bottom:12px!important}
  #app .home-journey-specialty .home-journey-groups{scroll-margin-top:125px}
 }
+html[lang^="vi"] :is(.home-journey-specialty,[data-journey-book],[data-journey-rail],[data-home-clear]) .tth-official-bi[lang="en"],
+html[lang^="en"] :is(.home-journey-specialty,[data-journey-book],[data-journey-rail],[data-home-clear]) .tth-official-bi[lang="vi"]{display:none!important}
