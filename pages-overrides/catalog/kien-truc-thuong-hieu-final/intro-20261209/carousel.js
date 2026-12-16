@@ -1,7 +1,7 @@
 (() => {
- const sel='#tth-packages-view, #tth-packages-page, [data-rt-slider-host]';
+ const sel='[data-rt-slider-host]';
  const states=new WeakMap();
- const linkNames={vi:['Gói trước','Gói tiếp theo','Tự chạy','Tạm dừng','Gói khám'],en:['Previous package','Next package','Play','Pause','Health check-ups']};
+ const linkNames={vi:['Slide trước','Slide tiếp theo','Chạy slide','Tạm dừng','Điều khiển slide'],en:['Previous slide','Next slide','Play slideshow','Pause','Slideshow controls']};
  const button=(className, label, html='')=>{
   const b=document.createElement('button');b.type='button';b.className=className;
   b.setAttribute('aria-label',label);b.innerHTML=html;return b;
@@ -18,41 +18,48 @@
   const run=button('ttslide-run',labels[2],'<i class="ttslide-play-glyph" aria-hidden="true"></i>');
   const index=document.createElement('span');index.className='ttslide-index';index.setAttribute('aria-live','polite');
   bar.append(prev,index,next,run);
-  const more=head.querySelector('.rt-more');
-  if(more)bar.prepend(more);
   head.append(bar);
-  const state={at:0,timer:0,start:null};states.set(section,state);
+  const pair=section.classList.contains('rt-checkups');
+  const visibleCols=()=>pair&&innerWidth>1030?2:1;
+  const state={at:0,timer:0,start:null,cols:visibleCols()};states.set(section,state);
+  const resize=new ResizeObserver(()=>{
+   const cols=visibleCols();
+   if(cols!==state.cols){stop();state.at=Math.floor(state.at*state.cols/cols);state.cols=cols;show(0,false);}
+  });
+  resize.observe(section);
+  const abandon=new MutationObserver(()=>{if(!section.isConnected){stop();resize.disconnect();abandon.disconnect()}});
+  abandon.observe(document.body,{childList:true,subtree:true});
   const playState=()=>{
     const on=Boolean(state.timer);run.setAttribute('aria-label',labels[on?3:2]);run.setAttribute('aria-pressed',String(on));
     index.setAttribute('aria-live',on?'off':'polite');
   };
   const stop=()=>{if(state.timer)clearInterval(state.timer);state.timer=0;playState()};
   const show=(offset,animate=true)=>{
-   const to=(state.at+offset+cards.length)%cards.length;
-   if(to!==state.at)for(const d of cards[state.at].querySelectorAll('details[open]'))d.open=false;
+   const count=Math.ceil(cards.length/state.cols);
+   const to=((state.at+offset)%count+count)%count;
+   if(to!==state.at)for(const d of grid.querySelectorAll('details[open]'))d.open=false;
    state.at=to;
+   bar.hidden=count<2;
    for(const [i,card] of cards.entries()){
-    card.hidden=i!==to;card.toggleAttribute('inert',i!==to);
-    card.setAttribute('aria-roledescription',en?'slide':'trang trình chiếu');
-    card.setAttribute('role','group');card.setAttribute('aria-label',String(i+1)+' / '+cards.length);
+    const visible=Math.floor(i/state.cols)===to;
+    card.hidden=!visible;card.toggleAttribute('inert',!visible);
+    if(visible&&animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)card.animate([{opacity:.77},{opacity:1}],{duration:210,easing:'ease-out'});
    }
-   index.textContent=String(to+1).padStart(2,'0')+' / '+String(cards.length).padStart(2,'0');
-   if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    cards[to].animate([{opacity:0.77},{opacity:1}],{duration:210,easing:'ease-out'});
-   }
+   index.textContent=String(to+1).padStart(2,'0')+' / '+String(count).padStart(2,'0');
   };
   const manual=step=>{stop();show(step)};
   prev.addEventListener('click',()=>manual(-1));next.addEventListener('click',()=>manual(1));
   run.addEventListener('click',()=>{
    if(state.timer){stop();return}
-   for(const d of cards[state.at].querySelectorAll('details[open]'))d.open=false;
+   if(bar.hidden)return;
+   for(const d of grid.querySelectorAll('details[open]'))d.open=false;
    state.timer=setInterval(()=>{
-    if(!section.isConnected||document.hidden||cards[state.at].querySelector('details[open]')){stop();return}
+    if(!section.isConnected||document.hidden||grid.querySelector('.rt-package:not([hidden]) details[open]')){stop();return}
     show(1);
    },5500);playState();
   });
   section.addEventListener('keydown',e=>{
-   if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&!e.target.closest('summary,input,textarea')){
+   if(!bar.hidden&&(e.key==='ArrowRight'||e.key==='ArrowLeft')&&!e.target.closest('summary,input,textarea')){
      e.preventDefault();manual(e.key==='ArrowRight'?1:-1);
    }
   });

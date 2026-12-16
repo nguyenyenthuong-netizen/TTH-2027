@@ -26,7 +26,14 @@
   const home=at('home')?.content;if(!home)continue;
   const cap=home.querySelector('.unified-clinical-grid')?.closest('section');
   const capPhoto=id==='phuc'?'./hospital-media/phuc-fac.webp':home.querySelector('.sp26-feature-photo img')?.getAttribute('src');
-  const tone='data-rt-brand="'+id+'" style="--rt-accent:'+u.theme+';--rt-brand-tint:'+u.light+'"';
+  const highlights={
+ tri:[[['Thăm khám tai','Đánh giá thính lực'],['Ear examination','Hearing assessment']],[['Thăm khám mũi xoang','Tư vấn hướng đánh giá'],['Nasal and sinus examination','Discuss next steps']]],
+ chau:[[['Thăm khám mắt','Đánh giá tình trạng mắt'],['Eye examination','Review eye health']],[['Kiểm tra thị lực','Đánh giá khúc xạ'],['Check visual acuity','Refraction assessment']]],
+ thao:[[['Kiểm tra răng','Đánh giá tình trạng nướu'],['Dental check','Gum assessment']],[['Kiểm tra tình trạng răng','Tư vấn đánh giá khớp cắn'],['Dental assessment','Discuss bite assessment']]],
+ phuc:[[['Thăm khám Y học cổ truyền','Tư vấn hướng chăm sóc'],['Traditional medicine consultation','Discuss care options']],[['Đánh giá khả năng vận động','Trao đổi mục tiêu phục hồi'],['Mobility assessment','Discuss rehabilitation goals']]],
+ tam:[[['Trao đổi nhu cầu thẩm mỹ','Tư vấn bước thăm khám'],['Discuss aesthetic goals','Discuss assessment steps']],[['Đánh giá tình trạng da','Tư vấn chăm sóc da'],['Skin assessment','Skin care consultation']]]
+ };
+ const tone='data-rt-brand="'+id+'" style="--rt-accent:'+u.theme+';--rt-brand-tint:'+u.light+'"';
   const node=x=>document.createRange().createContextualFragment(x);
   if(cap&&capPhoto){
    const tb=tabs.map((t,i)=>'<button class="rt-tab" type="button" role="tab" id="rt-tab-'+id+'-'+i+'" aria-controls="rt-panel-'+id+'-'+i+'" aria-selected="'+(!i)+'" tabindex="'+(i?-1:0)+'"><span aria-hidden="true">0'+(i+1)+'</span>'+bi(...t[0])+'</button>').join('');
@@ -58,9 +65,9 @@
   if(pkg&&page&&pics.length>=2){
    const slides=u.pair.map(([k,v,e,intro,introEn],i)=>{
     const dest=at(k)?k:'treatment',guide=id==='phuc'?'med-book':'guide';
-    return '<article class="rt-package"><figure>'+picture(pics[i])+'</figure><div class="rt-package-body"><span class="rt-label">'+bi('Khám và tư vấn','Consultations')+'</span><h3>'+bi(v,e)+'</h3><div class="rt-package-facts"><span class="rt-duration">'+bi('Thời lượng theo hạng mục','Duration varies by service')+'</span><strong>'+bi('Liên hệ để biết chi phí','Contact the hospital for fees')+'</strong></div><details><summary>'+bi('Xem hạng mục','View visit information')+'</summary><p>'+bi(intro,introEn)+'</p>'+link(dest,'Xem dịch vụ','Explore service')+' '+link(guide,id==='phuc'?'Liên hệ bệnh viện':'Hướng dẫn đến khám',id==='phuc'?'Contact the hospital':'Visit guide')+'</details></div></article>';
+    return '<article class="rt-package"><figure>'+picture(pics[i])+'</figure><div class="rt-package-body"><span class="rt-label">'+bi('Khám và tư vấn','Consultations')+'</span><h3>'+bi(v,e)+'</h3><ul class="rt-package-includes">'+highlights[id][i][0].map((x,j)=>'<li>'+bi(x,highlights[id][i][1][j])+'</li>').join('')+'</ul><div class="rt-package-facts"><span class="rt-duration">'+bi('Thời lượng theo hạng mục','Duration varies by service')+'</span><strong>'+bi('Liên hệ để biết chi phí','Contact the hospital for fees')+'</strong></div><details><summary>'+bi('Xem chi tiết','View details')+'</summary><p>'+bi(intro,introEn)+'</p>'+link(dest,'Xem dịch vụ','Explore service')+' '+link(guide,id==='phuc'?'Liên hệ bệnh viện':'Hướng dẫn đến khám',id==='phuc'?'Contact the hospital':'Visit guide')+'</details></div></article>';
    }).join('');
-   const view=(main)=>'<section id="'+(main?'rt-home-packages-'+id:'rt-package-page-'+id)+'" data-rt-slider-host class="rt-section rt-packages" '+tone+'><div class="rt-wrap">'+hdr('Gói khám và sàng lọc','Health check-ups',main?link('med-packages','Xem đầy đủ','View details','rt-more'):'')+'<div class="rt-package-grid">'+slides+'</div></div></section>';
+   const view=(main)=>'<section id="'+(main?'rt-home-packages-'+id:'rt-package-page-'+id)+'" '+(main?'data-rt-slider-host ':'')+'class="rt-section rt-packages rt-checkups" '+tone+'><div class="rt-wrap">'+hdr('Gói khám và sàng lọc','Health check-ups',main?link('med-packages','Xem tất cả','View all','rt-more'):'')+'<div class="rt-package-grid">'+slides+'</div></div></section>';
    pkg.replaceWith(node(view(true)));page.innerHTML=view(false);
   }
   d.body=r.innerHTML;
