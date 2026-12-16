@@ -151,3 +151,5 @@
 }
 :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .un-topic.un-topic-illustrated > .un-topic-media {order:-2}
 :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .un-topic.un-topic-illustrated::before {position:absolute;top:17px;left:17px;z-index:3;margin:0;height:24px;width:26px;background:#fff;color:#22453d;box-shadow:0 1px 5px #0003}
+/* The legacy icon-only template hides img. Explicitly enable approved topic thumbnails. */
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app#app#app#app#app .un-topic.un-topic-illustrated .un-topic-media > img {display:block!important}
