@@ -85,7 +85,20 @@
   section.dataset.ttSlider='ready';show(0,false);playState();
  }
  let next=false;
- const init=()=>{next=false;document.querySelectorAll(sel).forEach(mount)};
+ const refreshVisitLabels=()=>{
+  const u=new URL(location.href), id=u.searchParams.get('site');
+  if(!['phuc','tth'].includes(id))return;
+  for(const a of document.querySelectorAll('a[href="#treatment"],a[data-nav-raw="#treatment"]')){
+   const t=a.textContent.trim();
+   if(!/^(Dịch vụ và kỹ thuật|Services and procedures|Services and treatment)(?:\s*›)?$/i.test(t))continue;
+   const walk=document.createTreeWalker(a,NodeFilter.SHOW_TEXT);
+   while(walk.nextNode()){
+    const n=walk.currentNode;
+    n.nodeValue=n.nodeValue.replace(/Dịch vụ và kỹ thuật/g,'Hướng dẫn khám và điều trị').replace(/Services and (?:procedures|treatment)/gi,'Visit and treatment guide');
+   }
+  }
+ };
+ const init=()=>{next=false;refreshVisitLabels();document.querySelectorAll(sel).forEach(mount)};
  const scan=()=>{if(!next){next=true;queueMicrotask(init)}};
  new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
  init();

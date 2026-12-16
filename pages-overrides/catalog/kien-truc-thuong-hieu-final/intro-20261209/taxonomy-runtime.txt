@@ -1,4 +1,5 @@
  const tax=clinicalDirectory[id];
+ ((window.tthMigrationTitles??={})[id]??={}).treatment=['Khám và điều trị','Visits and treatment'];
  const categoryKey=n=>isNP?['care-clinical-assessment','care-rehabilitation','care-support-units'][n]:['care-dentistry','care-aesthetics','care-dermatology'][n];
  const groupFor=i=>tax.groups.findIndex(g=>g[2].includes(i));
  const taxItem=i=>'med-service-'+(100+i);
