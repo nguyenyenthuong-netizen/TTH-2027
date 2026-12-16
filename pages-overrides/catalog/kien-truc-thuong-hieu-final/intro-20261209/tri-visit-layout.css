@@ -31,3 +31,5 @@ html body.portal-site[data-specialty-thumbs=tri] #app#app#app#app#app#app .tri-r
  .tri-book-form,.tri-day{grid-template-columns:1fr}
  .tri-day>div{gap:5px}
 }
+
+.tri-book-need{grid-column:1/-1;max-width:36rem;width:100%}
