@@ -116,3 +116,5 @@ await writeFile(resolve(out,'mau-goi-kham','index.html'),`<!doctype html><html l
 console.log('TTH Group introduction',hash(finalHtml));
 
 
+
+await writeFile(resolve(out,'qa-mobile.html'),"<!doctype html><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Kiểm hiển thị chuyên khoa 390 px</title><style>body{font:14px system-ui;margin:8px}iframe{display:block;width:390px;height:800px;border:1px solid #999;margin-top:10px}</style><label>Chuyên khoa <select id=\"site\"><option value=\"tth\">Thái Thượng Hoàng</option><option value=\"tri\">Nguyên Trí</option><option value=\"chau\">Nguyên Châu</option><option value=\"thao\">Nguyên Thảo</option><option value=\"phuc\">Nguyên Phúc</option><option value=\"tam\">Nguyên Tâm</option></select></label><iframe title=\"Chuyên khoa 390 px\" id=\"target\"></iframe><script>const s=document.querySelector('#site'), f=document.querySelector('#target');function pick(){f.src='./?site='+s.value+'&page=home&lang=vi'}s.addEventListener('change',pick);pick();</script>");
