@@ -114,3 +114,40 @@
  :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app#app#app#app#app .ck-home .un-topics{gap:8px!important}
  :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app#app#app#app#app .ck-home .un-topics > .un-topic{flex-basis:calc((100% - 8px)/2)!important;width:calc((100% - 8px)/2)!important}
 }
+
+/* Specialty images use a consistently wide editorial crop, not portrait letterboxing. */
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app .un-topic-media {
+  position:relative;display:block;isolation:isolate;width:100%;aspect-ratio:16/9;overflow:hidden;
+  margin:0 0 6px;border-radius:8px;background:var(--sh-tint,#eef3ef);flex:none;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app .un-topic-media :is(img,.un-topic-crop) {
+  position:absolute !important;inset:0;width:100% !important;height:100% !important;max-width:none !important;
+  display:block;object-fit:cover !important;object-position:center;transition:transform .2s ease;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app .un-topic:hover .un-topic-media :is(img,.un-topic-crop){transform:scale(1.035)}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app .un-topic-media .un-topic-credit {
+  position:absolute;left:5px;bottom:5px;z-index:1;background:#172632;color:#fff;border-radius:4px;
+  padding:2px 5px;font-size:9px;line-height:1.2;font-weight:500;pointer-events:none;
+}
+@media(prefers-reduced-motion:reduce){#app .un-topic-media :is(img,.un-topic-crop){transition:none}}
+
+/* Keep a portrait in its own native-proportion frame beside the information. */
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app#app#app#app#app :is(.ck-home,.un-home) :is(.doctor-profile-card,.np-roster-card):has(> :is(.site-thumb-frame,.np-roster-photo)) {
+  display:flex!important;flex-direction:row!important;align-items:center!important;gap:0!important;padding:9px!important;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app#app#app#app#app :is(.ck-home,.un-home) :is(.doctor-profile-card > .site-thumb-frame,.np-roster-photo) {
+  position:relative!important;flex:0 0 clamp(94px,25%,154px)!important;width:clamp(94px,25%,154px)!important;
+  height:auto!important;aspect-ratio:auto!important;max-height:none!important;min-height:0!important;max-width:none!important;
+  margin:0!important;border-radius:8px!important;background:transparent!important;align-self:center!important;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app#app#app#app#app :is(.ck-home,.un-home) :is(.doctor-profile-card > .site-thumb-frame,.np-roster-photo) img {
+  position:static!important;display:block!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+  margin:0!important;aspect-ratio:auto!important;object-fit:contain!important;
+}
+@media(max-width:480px){
+  :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app#app#app#app#app :is(.ck-home,.un-home) :is(.doctor-profile-card,.np-roster-card):has(> :is(.site-thumb-frame,.np-roster-photo)) {padding:7px!important}
+  :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app#app#app#app#app :is(.ck-home,.un-home) :is(.doctor-profile-card > .site-thumb-frame,.np-roster-photo) {width:clamp(78px,28%,106px)!important;flex:0 0 clamp(78px,28%,106px)!important}
+  :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app .un-topic-media .un-topic-credit {font-size:8px}
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .un-topic.un-topic-illustrated > .un-topic-media {order:-2}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .un-topic.un-topic-illustrated::before {position:absolute;top:17px;left:17px;z-index:3;margin:0;height:24px;width:26px;background:#fff;color:#22453d;box-shadow:0 1px 5px #0003}

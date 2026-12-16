@@ -120,3 +120,32 @@
   }
  }
 })(DATA);
+
+/* Homepage clinical cards: real landscape file per topic where created;
+   already-approved editorial illustrations are contextual, not facility photos. */
+((sites)=>{
+ const files=(...x)=>x.map(n=>'./hospital-media/'+n+'.webp');
+ const map={
+  tri:files(...Array.from({length:8},(_,i)=>'topic-tri-'+i)),
+  chau:files(...Array.from({length:8},(_,i)=>'topic-chau-'+i)),
+  thao:['./hospital-media/tt-dental-general.webp','@@PHOTO7@@','@@PHOTO128@@',...files('tt-dental-ortho','tt-dental-restoration','tt-dental-implant','tt-dental-kids','tt-dental-consult')],
+  phuc:['./hospital-media/np-neck-editorial.webp','./hospital-media/np-rehab-editorial.webp','./hospital-media/np-rehab.webp','@@PHOTO105@@','@@PHOTO105@@','./hospital-media/np-rehab-editorial.webp','@@PHOTO156@@','@@PHOTO155@@'],
+  tam:[...files('tt-consult','tt-skin'),'@@PHOTO136@@',...files('tt-nose','tt-eyes','tt-nose','tt-body'),'@@PHOTO143@@'],
+  tth:files('tt-dental-general','tt-dental-consult','tt-dental-ortho','tt-dental-implant','tt-dental-consult','tt-nose','tt-skin','tt-consult')
+ };
+ for(const [id,images] of Object.entries(map)){
+  const d=sites[id];if(!d)continue;
+  const doc=document.createElement('template');doc.innerHTML=d.body;
+  const home=doc.content.querySelector('template[id="tpl-home"]')?.content;if(!home)continue;
+  for(const card of home.querySelectorAll('.un-topics > a.un-topic[href^="#clinical-"]')){
+   const m=card.getAttribute('href').match(/^#clinical-(\d+)$/),url=m&&images[+m[1]];
+   if(!url||card.querySelector('img,.un-topic-media'))continue;
+   const media=document.createElement('span');media.className='un-topic-media';
+   const img=document.createElement('img');img.src=url;img.alt='';img.width=384;img.height=216;img.loading='lazy';img.decoding='async';
+   const credit=document.createElement('span');credit.className='un-topic-credit';
+   for(const [lang,label] of [['vi','Ảnh minh họa AI'],['en','AI illustration']]){const mark=document.createElement('span');mark.className='tth-official-bi';mark.lang=lang;mark.textContent=label;credit.append(mark)}
+   media.append(img,credit);card.classList.add('un-topic-illustrated');card.prepend(media);
+  }
+  d.body=doc.innerHTML;
+ }
+})(DATA);
