@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises';
 export async function applyTtHomepageDesign(input){
- const names=['editorial-home.js','package-home-public.js','editorial.css','interaction.js','carousel.css','carousel.js','specialties-home-public.js'];
- const [editorial,pkg,layout,tabs,slideCss,slider,specialties]=await Promise.all(names.map(n=>readFile(new URL(n,import.meta.url),'utf8')));
+ const names=['editorial-home.js','package-home-public.js','editorial.css','interaction.js','carousel.css','carousel.js','specialties-home-public.js','polish-home.js','polish.css','offers-home.js'];
+ const [editorial,pkg,layout,tabs,slideCss,slider,specialties,polish,compact,offers]=await Promise.all(names.map(n=>readFile(new URL(n,import.meta.url),'utf8')));
  let s=input.toString('utf8');
  const put=(k,v)=>{
   if(s.split(k).length!==2)throw Error('TTTH homepage marker changed: '+k.slice(0,105));
@@ -10,7 +10,8 @@ export async function applyTtHomepageDesign(input){
  const article='if(homeReading){(homeReading.querySelector(\'.wrap\')||homeReading).innerHTML=readMarkup;}';
  const slot='\nfor(const item of Object.values(DATA)){if(item.contact)';
  put(article,article+'\n'+editorial);
- put(slot,'\n'+pkg+'\n'+specialties+slot);
- put('</body>','<style id="tt-editorial-released">'+layout+slideCss+'</style><script id="tt-editorial-released-js">'+tabs+'\n'+slider+'</script></body>');
+ put(slot,'\n'+pkg+'\n'+specialties+'\n'+polish+'\n'+offers+slot);
+ put('</head>','<style id="tt-editorial-released">'+layout+slideCss+compact+'</style></head>');
+ put('</body>','<script id="tt-editorial-released-js">'+tabs+'\n'+slider+'</script></body>');
  return Buffer.from(s);
 }

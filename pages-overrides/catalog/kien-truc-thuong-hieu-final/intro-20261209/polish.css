@@ -1,0 +1,118 @@
+/* Match the site's 1600px desktop reading column without narrowing inner panels. */
+html body.portal-site #app#app .rt-section .rt-wrap,
+html body.portal-site #app#app .rt-section[data-tt-slider] .rt-wrap,
+html body.portal-site #app#app .ttvisual-home .ttclarity-wrap,
+html body.portal-site #app#app .ttlux-below>.ttas-module,
+html body.portal-site #app#app .ttlux-below>.ttas-module .ttas-wrap{
+ width:min(1600px,calc(100% - 48px))!important;max-width:none!important;margin-inline:auto!important;
+}
+html body.portal-site #app#app .ttlux-below>.ttas-module .ttas-wrap{width:100%!important}
+html body.portal-site #app#app .rt-section{padding:24px 0!important}
+html body.portal-site #app#app .rt-cap .rt-split{grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:24px}
+html body.portal-site #app#app .rt-section[data-tt-slider] .rt-package{grid-template-columns: minmax(0,48%) minmax(0,1fr)!important}
+html body.portal-site #app#app .rt-section[data-tt-slider] .rt-package>.rt-package-body{padding:15px clamp(12px,2vw,32px)!important;gap:7px}
+html body.portal-site #app#app .rt-section[data-tt-slider] .rt-package h3{font-size:clamp(26px,2.5vw,42px)!important}
+html body.portal-site #app#app .rt-section[data-tt-slider] .rt-package-facts strong{font-size:clamp(15px,1.25vw,19px)!important}
+html body.portal-site #app#app .rt-section[data-tt-slider] .ttslide-bar button{
+ width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-height:44px!important;flex:0 0 44px!important;padding:0!important;display:inline-grid!important;place-items:center;border-radius:50%!important;box-sizing:border-box;line-height:1!important;
+}
+html body.portal-site #app#app .rt-section[data-tt-slider] .rt-head{margin-bottom:12px}
+html body.portal-site #app#app .rt-journal .rt-head{margin-bottom:12px}
+html body.portal-site #app#app .rt-reading h3{min-height:0!important;margin-bottom:2px!important}
+html body.portal-site #app#app .rt-reading .rt-link{min-height:30px}
+html body.portal-site #app#app .rt-location-compact{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:12px!important}
+html body.portal-site #app#app .rt-location-compact>.loc-card{display:grid!important;grid-template-columns: minmax(0,40%) minmax(0,1fr)!important;grid-template-rows:auto!important;align-items:start!important;gap:0!important;min-height:0!important;margin:0!important}
+html body.portal-site #app#app .rt-location-compact>.loc-card[hidden]{display:none!important}
+html body.portal-site #app#app .rt-location-compact>.loc-card>figure,
+html body.portal-site #app#app .rt-location-compact>.loc-card>.site-thumb-frame{min-width:0!important;display:block!important;width:100%!important;margin:0!important;grid-column:1!important;grid-row:1!important}
+html body.portal-site #app#app .rt-location-compact>.loc-card :is(figure,.site-thumb-frame) img{width:100%!important;height:auto!important;aspect-ratio:16/9!important;object-fit:cover!important;display:block}
+html body.portal-site #app#app .rt-location-compact .loc-copy{grid-column:2!important;grid-row:1!important;padding:10px 12px!important;display:grid!important;align-content:start!important;gap:4px!important}
+html body.portal-site #app#app .rt-location-compact .loc-copy :is(p,h3){margin:0!important;min-height:0!important;line-height:1.25!important}
+html body.portal-site #app#app .rt-location-compact .loc-copy .loc-chips{margin:0!important;gap:4px!important}
+html body.portal-site #app#app .rt-location-compact .loc-copy :is(.actions,.loc-actions){margin-top:2px!important;min-height:0!important}
+html body.portal-site #app#app .rt-location-compact .loc-copy :is(.button,.loc-action){padding-block:4px!important;min-height:38px!important;margin-top:0!important}
+html body.portal-site #app#app .ttprogram-grid{grid-template-columns:minmax(0,1fr)!important}
+html body.portal-site #app#app .ttprogram-grid .ttprogram-offer{min-height:0!important;display:grid!important;gap:6px!important;padding:16px 20px!important;align-content:start!important}
+html body.portal-site #app#app .ttprogram-grid .ttprogram-offer :is(p,h3,a){margin:0!important;min-height:0!important}
+html body.portal-site #app#app .ttclarity-wrap{padding-block:18px 12px!important}
+html body.portal-site #app#app .ttclarity-wrap .ttclarity-head{padding-block:0 8px!important;margin-bottom:12px!important}
+html body.portal-site #app#app .ttclarity-wrap .ttclarity-head h1{font-size:clamp(31px,4vw,58px)!important}
+html body.portal-site #app#app .ttvisual-home .ttclarity-card .ttvisual-photo{width:100%!important;aspect-ratio:16/9!important;max-width:none!important;justify-self:center}
+html body.portal-site #app#app .ttvisual-home .ttclarity-card{background:#fbf8fc}
+html body.portal-site #app#app .ttvisual-home .ttclarity-services a.ttclarity-service{min-height:42px!important;padding-block:5px!important}
+@media(max-width:760px){
+ html body.portal-site #app#app .rt-section .rt-wrap,html body.portal-site #app#app .rt-section[data-tt-slider] .rt-wrap,html body.portal-site #app#app .ttvisual-home .ttclarity-wrap,html body.portal-site #app#app .ttlux-below>.ttas-module{width:calc(100% - 24px)!important}
+ html body.portal-site #app#app .rt-section{padding:12px 0!important}
+ html body.portal-site #app#app .rt-cap .rt-split,html body.portal-site #app#app .rt-section[data-tt-slider] .rt-package,html body.portal-site #app#app .rt-location-compact{grid-template-columns:minmax(0,1fr)!important;gap:8px}
+ html body.portal-site #app#app .rt-section[data-tt-slider] .rt-package h3{font-size:22px!important}
+ html body.portal-site #app#app .rt-section[data-tt-slider] .rt-package>.rt-package-body{padding:8px 10px!important;gap:4px!important}
+}
+/* Compact profile cards keep portraits, verified names and existing navigation. */
+html body.portal-site #app#app#app#app#app :is(.doctor-profile-grid,.un-topics:has(>.tth-doctor-with-photo),.np-roster-grid){
+ display:grid!important;gap:12px!important;align-items:stretch!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:auto!important;margin-block:8px 14px!important;
+}
+html body.portal-site #app#app#app#app#app :is(.doctor-profile-grid,.un-topics:has(>.tth-doctor-with-photo),.np-roster-grid):has(>:nth-child(3)){
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+}
+html body.portal-site #app#app#app#app#app :is(.doctor-profile-grid,.un-topics:has(>.tth-doctor-with-photo))>:is(.doctor-profile-card,.tth-doctor-with-photo){
+ min-height:0!important;padding:0!important;display:grid!important;gap:0!important;grid-template-columns:minmax(94px,clamp(105px,12vw,172px)) minmax(0,1fr)!important;grid-template-rows:auto!important;align-items:center!important;align-content:start!important;overflow:hidden!important;
+}
+html body.portal-site #app#app#app#app#app :is(.doctor-profile-card,.tth-doctor-with-photo)>.site-thumb-frame{
+ display:block!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;grid-column:1!important;grid-row:1!important;margin:0!important;padding:0!important;align-self:start!important;border-radius:0!important;
+}
+html body.portal-site #app#app#app#app#app :is(.doctor-profile-card,.tth-doctor-with-photo)>.site-thumb-frame img{
+ display:block!important;width:100%!important;height:auto!important;aspect-ratio:4/3!important;object-fit:cover!important;object-position:center 30%!important;position:static!important;margin:0!important;max-height:none!important;
+}
+html body.portal-site #app#app#app#app#app .doctor-profile-card>.site-thumb-frame figcaption{
+ font-size:10px!important;padding:2px 3px!important;line-height:1.18!important;
+}
+html body.portal-site #app#app#app#app#app .doctor-profile-card>.tth-showcase-copy,
+html body.portal-site #app#app#app#app#app .tth-doctor-with-photo>span:has(>strong){
+ grid-column:2!important;grid-row:1!important;min-width:0!important;margin:0!important;padding:10px 12px!important;display:flex!important;flex-direction:column!important;gap:4px!important;justify-content:center!important;
+}
+html body.portal-site #app#app#app#app#app .tth-doctor-with-photo>.un-arrow,html body.portal-site #app#app#app#app#app .tth-doctor-with-photo>.qc-icon{display:none!important}
+html body.portal-site #app#app#app#app#app :is(.doctor-profile-card,.tth-doctor-with-photo) :is(h3,p,strong,small){
+ min-height:0!important;margin:0!important;line-height:1.25!important;
+}
+html body.portal-site #app#app#app#app#app .doctor-profile-card .actions{margin:2px 0 0!important;gap:4px!important}
+html body.portal-site #app#app#app#app#app .doctor-profile-card .actions a{min-height:36px!important;padding:4px 8px!important;font-size:12px!important}
+html body.portal-site #app#app#app#app#app .np-roster-card{display:grid!important;grid-template-columns:minmax(94px,clamp(105px,12vw,172px)) minmax(0,1fr)!important;grid-template-rows:auto auto;min-height:0!important}
+html body.portal-site #app#app#app#app#app .np-roster-card .np-roster-photo{grid-column:1;grid-row:1/3;align-self:start;aspect-ratio:4/3!important;min-height:0!important}
+html body.portal-site #app#app#app#app#app .np-roster-card .np-roster-photo img{object-fit:cover!important;object-position:center 30%}
+html body.portal-site #app#app#app#app#app .np-roster-card .np-roster-info{grid-column:2;padding:8px 10px!important}
+html body.portal-site #app#app#app#app#app .np-roster-card .np-roster-action{grid-column:2;padding:0 10px 7px!important}
+@media(max-width:980px){
+ html body.portal-site #app#app#app#app#app :is(.doctor-profile-grid,.un-topics:has(>.tth-doctor-with-photo),.np-roster-grid):has(>:nth-child(3)){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:640px){
+ html body.portal-site #app#app#app#app#app :is(.doctor-profile-grid,.un-topics:has(>.tth-doctor-with-photo),.np-roster-grid){grid-template-columns:minmax(0,1fr)!important;gap:7px!important}
+}
+html body.portal-site #app#app#app#app#app .rt-location-compact>.loc-card{display:grid!important;grid-template-columns: minmax(0,39%) minmax(0,1fr)!important;grid-template-rows:auto!important;align-items:start!important;align-content:start!important;min-height:0!important}
+html body.portal-site #app#app#app#app#app .rt-location-compact>.loc-card[hidden]{display:none!important}
+html body.portal-site #app#app#app#app#app .rt-location-compact .loc-chips{min-height:0!important;gap:3px!important;margin:0!important}
+html body.portal-site #app#app#app#app#app .rt-location-compact .loc-place{padding:0!important;min-height:0!important;line-height:1.15!important}
+html body.portal-site #app#app#app#app#app .rt-location-compact .loc-copy>.qc120-actions{padding-top:0!important;margin:3px 0 0!important;min-height:0!important;align-self:start!important}
+html body.portal-site #app#app#app#app#app .rt-location-compact .loc-copy>.qc120-actions a{min-height:36px!important;padding:4px 7px!important;font-size:12px!important}
+@media(max-width:480px){
+ html body.portal-site #app#app#app#app#app .rt-location-compact>.loc-card{grid-template-columns:minmax(0,39%) minmax(0,1fr)!important}
+ html body.portal-site #app#app#app#app#app .rt-location-compact .loc-copy{padding:8px!important}
+ html body.portal-site #app#app#app#app#app .rt-location-compact .loc-copy :is(h3,.qc120-contact){overflow-wrap:anywhere}
+}
+html body.portal-site #app#app .rt-offer .rt-package-body .ttprogram-status{margin:0!important;font-weight:700;color:#553663}
+html body.portal-site #app#app .rt-offer .rt-package-body>p{margin:0!important;line-height:1.4}
+html body.portal-site #app#app .rt-offer .rt-package-body .ttprogram-link{padding:6px 0;line-height:1.2}
+html body.portal-site #app#app .rt-offer .rt-package-body .ttas-kicker{font-size:13px;color:#553663}
+/* Keep full operational details in the existing detail pages. */
+html body.portal-site #app#app#app#app#app .rt-location-compact .loc-copy> :is(p,.loc-chips){display:none!important}
+html body.portal-site #app#app#app#app#app .rt-location-compact .loc-copy .qc120-actions>a[href*="med-book"],
+html body.portal-site #app#app#app#app#app .doctor-profile-card .actions>a[href*="med-book"]{display:none!important}
+html body.portal-site #app#app#app#app#app .rt-location-compact .loc-copy>.qc120-actions,
+html body.portal-site #app#app#app#app#app .doctor-profile-card .actions{min-height:0!important;padding:0!important;margin:2px 0 0!important}
+html body.portal-site #app#app#app#app#app .rt-location-compact .loc-copy>.qc120-actions>a{height:38px!important;min-height:38px!important}
+html body.portal-site #app#app#app#app#app .doctor-profile-card .loc-doctor-label{display:none!important}
+html body.portal-site #app#app#app#app#app .doctor-profile-card .tth-showcase-copy>p:not(.loc-doctor-label){display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:640px){
+ html body.portal-site #app#app#app#app#app :is(.doctor-profile-grid,.un-topics:has(>.tth-doctor-with-photo),.np-roster-grid):has(>:nth-child(3)){
+  grid-template-columns:minmax(0,1fr)!important;gap:7px!important;
+ }
+}
