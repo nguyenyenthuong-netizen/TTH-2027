@@ -6,9 +6,15 @@
   const a=e.target.closest?.('a[data-tri-doctor]');if(!a||!match())return;
   pref.doctor=Number(a.dataset.triDoctor);pref.day=Number(a.dataset.triDay??0);pref.time=a.dataset.triTime||'';
   try{sessionStorage.setItem(cacheKey,JSON.stringify({...pref,at:Date.now()}));}catch{}
+  if(e.type==='click'){
+   e.preventDefault();e.stopImmediatePropagation();
+   const target=new URL(location.href), lang=document.documentElement.lang==='en'?'en':'vi';
+   target.hash='';target.search=new URLSearchParams({site:'tri',page:'med-book',lang,sample_doc:String(pref.doctor),sample_day:String(pref.day),sample_slot:pref.time}).toString();
+   location.assign(target.href);
+  }
  }
- document.addEventListener('pointerdown',saveSelection,true);
- document.addEventListener('click',saveSelection,true);
+ window.addEventListener('pointerdown',saveSelection,true);
+ window.addEventListener('click',saveSelection,true);
  function restored(){
   const q=new URLSearchParams(location.search), parse=key=>Number(q.get(key));
   if(q.has('sample_doc'))return {doctor:parse('sample_doc'),day:parse('sample_day'),time:q.get('sample_slot')||''};
