@@ -90,7 +90,6 @@
      if(g.style.getPropertyValue('grid-template-rows')!=='none')g.style.setProperty('grid-template-rows','none','important');
      if(g.style.getPropertyValue('grid-auto-rows')!=='1fr')g.style.setProperty('grid-auto-rows','1fr','important');
      for(const [c,f,im] of cards){
-       if(kind==='doctor'&&g.classList.contains('qc-card-balanced')&&c.style.getPropertyValue('grid-column')!=='auto')c.style.setProperty('grid-column','auto','important');
        c.classList.add('site-thumb-card');f.classList.add('site-thumb-frame');im.classList.add('site-thumb-img');
        const ratio=kind==='doctor'?'4 / 3':'16 / 9';
        if(im.style.getPropertyValue('aspect-ratio')!==ratio)im.style.setProperty('aspect-ratio',ratio,'important');

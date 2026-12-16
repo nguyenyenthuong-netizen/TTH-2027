@@ -20,6 +20,15 @@
   bar.append(prev,index,next,run);
   head.append(bar);
   const pair=section.classList.contains('rt-checkups');
+  const facts=pair&&cards.length===2?cards.map(c=>{
+   const details=c.querySelector('.rt-package-body>details');
+   if(!details)return null;
+   const part=document.createElement('div');part.className='rt-package-second';
+   part.setAttribute('aria-label',en?'Visit details':'Thông tin chi tiết');
+   part.append(...[...details.children].filter(x=>x.tagName!=='SUMMARY').map(x=>x.cloneNode(true)));
+   if(!part.textContent.trim())return null;
+   part.hidden=true;details.after(part);return part;
+  }):[];
   const visibleCols=()=>pair&&innerWidth>1030?2:1;
   const state={at:0,timer:0,start:null,cols:visibleCols()};states.set(section,state);
   const resize=new ResizeObserver(()=>{
@@ -35,16 +44,19 @@
   };
   const stop=()=>{if(state.timer)clearInterval(state.timer);state.timer=0;playState()};
   const show=(offset,animate=true)=>{
-   const count=Math.ceil(cards.length/state.cols);
+   const switchInfo=state.cols===2&&facts.length===2&&facts.every(Boolean);
+   const count=switchInfo?2:Math.ceil(cards.length/state.cols);
    const to=((state.at+offset)%count+count)%count;
    if(to!==state.at)for(const d of grid.querySelectorAll('details[open]'))d.open=false;
    state.at=to;
    bar.hidden=count<2;
    for(const [i,card] of cards.entries()){
-    const visible=Math.floor(i/state.cols)===to;
+    const visible=switchInfo||Math.floor(i/state.cols)===to;
+    if(facts[i])facts[i].hidden=!(switchInfo&&to===1);
     card.hidden=!visible;card.toggleAttribute('inert',!visible);
     if(visible&&animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)card.animate([{opacity:.77},{opacity:1}],{duration:210,easing:'ease-out'});
    }
+   section.toggleAttribute('data-rt-detail-slide',switchInfo&&to===1);
    index.textContent=String(to+1).padStart(2,'0')+' / '+String(count).padStart(2,'0');
   };
   const manual=step=>{stop();show(step)};
@@ -73,7 +85,29 @@
   section.dataset.ttSlider='ready';show(0,false);playState();
  }
  let next=false;
- const init=()=>{next=false;document.querySelectorAll(sel).forEach(mount)};
+ const refreshVisitLabels=()=>{
+  const u=new URL(location.href), id=u.searchParams.get('site');
+  if(!['phuc','tth'].includes(id))return;
+  const isEnglish=document.documentElement.lang==='en';
+  const newTitle=isEnglish?'Visits and treatment':'Khám và điều trị';
+  if(document.querySelector('#app .tt-visit')){
+   const h=document.querySelector('#app .pagehead h1,#app h1');
+   if(h&&h.textContent.trim()!==newTitle)h.textContent=newTitle;
+   const crumb=document.querySelector('#app .pagehead .crumb');
+   if(crumb)for(const n of crumb.childNodes)if(n.nodeType===3&&/Dịch vụ và kỹ thuật|Services and procedures/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/Dịch vụ và kỹ thuật|Services and procedures/g,newTitle);
+   if(/^(Dịch vụ và kỹ thuật|Services and procedures)/.test(document.title))document.title=document.title.replace(/^(Dịch vụ và kỹ thuật|Services and procedures)/,newTitle);
+  }
+  for(const a of document.querySelectorAll('a[href="#treatment"],a[data-nav-raw="#treatment"]')){
+   const t=a.textContent.trim();
+   if(!/^(Dịch vụ và kỹ thuật|Services and procedures|Services and treatment)(?:\s*›)?$/i.test(t))continue;
+   const walk=document.createTreeWalker(a,NodeFilter.SHOW_TEXT);
+   while(walk.nextNode()){
+    const n=walk.currentNode;
+    n.nodeValue=n.nodeValue.replace(/Dịch vụ và kỹ thuật/g,'Hướng dẫn khám và điều trị').replace(/Services and (?:procedures|treatment)/gi,'Visit and treatment guide');
+   }
+  }
+ };
+ const init=()=>{next=false;refreshVisitLabels();document.querySelectorAll(sel).forEach(mount)};
  const scan=()=>{if(!next){next=true;queueMicrotask(init)}};
  new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
  init();

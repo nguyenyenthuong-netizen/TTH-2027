@@ -174,22 +174,10 @@ html body[data-specialty-thumbs] #app .sp-article-urgent{border-left:3px solid #
 @media(max-width:650px){html body[data-specialty-thumbs] #app .sp-article-editorial-links{display:grid;gap:3px;}}
 
 @layer tthDirectory {
-/* Flex wrapping keeps the homepage independent of the shared grid balancer. */
-html body.portal-site[data-specialty-thumbs=tth][data-specialty-thumb-route=home] #app#app#app#app .un-topics[data-site-thumb-group=doctor] {
- display:flex!important;flex-wrap:wrap!important;gap:24px!important;
- & > a.tth-doctor-with-photo.site-thumb-card {
-  flex:1 1 calc(33.333% - 16px)!important;min-width:min(100%,300px)!important;
-  display:flex!important;flex-direction:row!important;height:auto!important;align-items:center!important;
-  & > .site-thumb-frame {flex:0 0 36%!important;width:36%!important;max-width:none!important;margin:0!important;align-self:center!important}
-  & > .site-thumb-frame + span {flex:1!important;min-width:0!important}
-  @media(max-width:1150px) {flex-direction:column!important;& > .site-thumb-frame{flex:none!important;width:100%!important}}
-  & > .site-thumb-frame + span {width:100%!important;padding:18px 20px!important;box-sizing:border-box;overflow-wrap:normal!important;word-break:normal!important}
- }
-}
 html body[data-specialty-thumbs=tth] #app#app#app {
  & .tax-directory-group {margin:48px 0!important;display:grid;grid-template-columns:30% 1fr;gap:36px;align-items:start}
  & .tax-group-title {display:flex!important;flex-direction:column;align-items:start;gap:16px;border:none;padding:0}
- & .tt-directory-image {width:100%!important;aspect-ratio:3/2;height:auto!important;object-fit:cover;border-radius:12px;order:-1}
+ & .tt-directory-image {width:100%!important;aspect-ratio:16/9;height:auto!important;object-fit:cover;border-radius:12px;order:-1}
  & .tax-service-grid {gap:28px 32px!important}
  & .tax-service-grid>article {padding:0 0 20px!important;border:0!important;border-bottom:1px solid #e6e1ed!important;background:white!important;border-radius:0!important;gap:8px!important;min-height:0!important}
  & .tax-service-grid>article h3 {min-height:0!important;height:auto!important}
