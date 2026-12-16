@@ -1,0 +1,95 @@
+/* Thái Thượng Hoàng: editorial home panels, scoped to these three sections. */
+html body #app .rt-section{--rt-ink:#2b2034;--rt-purple:#492f63;--rt-muted:#5c5262;--rt-bg:#fbf9f6;--rt-rule:#e0d8e4;--rt-lav:#f4eff6;--rt-gold:#aa804a;color:var(--rt-ink);background:var(--rt-bg);padding:clamp(20px,3vw,44px) 0!important;scroll-margin-top:132px;min-width:0;line-height:1.35}
+html body #app .rt-section *{box-sizing:border-box}
+html body #app .rt-wrap{width:min(1600px,calc(100% - 64px));margin:auto!important;padding:0!important;max-width:none!important}
+html body #app .rt-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 18px;margin:0 0 18px;padding:0;background:none}
+html body #app .rt-head h2{font:500 clamp(25px,3.2vw,51px)/1.06 Georgia,serif!important;letter-spacing:-.03em;color:var(--rt-ink)!important;margin:0!important;padding:0!important}
+html body #app .rt-head h2:before{content:none!important}
+html body #app .rt-more,html body #app .rt-link{color:var(--rt-purple)!important;text-decoration:none!important;font-weight:750;font-size:14px;display:inline-flex;align-items:center;gap:7px;min-height:32px}
+html body #app .rt-more:after,html body #app .rt-link:after{content:'↗';font-size:.95em;color:var(--rt-purple)}
+html body #app .rt-split{display:grid;grid-template-columns:1.03fr 1fr;gap:clamp(10px,2.75vw,45px);align-items:stretch}
+html body #app .rt-feature{position:relative;aspect-ratio:16/9;margin:0!important;overflow:hidden;border-radius:4px;min-width:0;background:#efebef}
+html body #app .rt-feature img,html body #app .rt-read-photo img,html body #app .rt-package figure img{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;display:block!important;margin:0!important}
+html body #app .rt-feature img{object-position:center 42%}
+html body #app .rt-feature figcaption{position:absolute;left:12px;bottom:12px;padding:6px 8px;background:#fffef8;color:var(--rt-purple);font-size:12px;border-radius:2px}
+html body #app .rt-brief{min-width:0;align-content:center;border-block:1px solid var(--rt-rule);padding:14px 0;background:none}
+html body #app .rt-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--rt-rule);gap:4px}
+html body #app .rt-tab{min-height:48px;background:transparent;color:var(--rt-purple);border:0;border-bottom:2px solid transparent;text-align:left;font:650 13px/1.2 system-ui;padding:8px 9px;cursor:pointer}
+html body #app .rt-tab>[aria-hidden]{display:block;font-weight:600;font-size:11px;margin-bottom:4px;color:#77582f}
+html body #app .rt-tab[aria-selected="true"]{border-bottom-color:var(--rt-gold);background:var(--rt-lav)}
+html body #app .rt-panel[hidden]{display:none!important}
+html body #app .rt-panel{padding:17px 8px 4px}
+html body #app .rt-panel h3{font:500 clamp(19px,2.55vw,36px)/1.11 Georgia,serif!important;color:var(--rt-ink)!important;margin:0 0 8px!important}
+html body #app .rt-panel p{font-size:15px!important;color:var(--rt-muted)!important;margin:0 0 10px!important}
+html body #app .rt-panel-links{display:flex;flex-wrap:wrap;gap:5px 16px}
+html body #app .rt-journal{background:#fff!important}
+html body #app .rt-articles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.7vw,24px)}
+html body #app .rt-reading{position:relative;display:flex;flex-direction:column;border-bottom:1px solid var(--rt-rule);min-width:0}
+html body #app .rt-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+html body #app .rt-read-photo{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:#efebef;border-radius:4px}
+html body #app .rt-read-body{padding:9px 2px 5px;flex:1;display:flex;flex-direction:column}
+html body #app .rt-read-body h3{color:var(--rt-ink)!important;font:650 clamp(14px,1.35vw,21px)/1.18 system-ui!important;margin:4px 0 5px!important;letter-spacing:-.015em}
+html body #app .rt-read-body>.rt-link{margin-top:auto}
+html body #app .rt-label{font:700 11px/1.22 system-ui;letter-spacing:.055em;color:#674873}
+html body #app .rt-topics{display:flex;gap:5px 13px;flex-wrap:wrap}
+html body #app .rt-chip{font-size:13px;font-weight:700;color:var(--rt-purple)!important;white-space:nowrap;padding:4px 0;border-bottom:1px solid #c7b4cf}
+html body #app .rt-packages{background:var(--rt-lav)!important}
+html body #app .rt-package-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+html body #app .rt-package{background:#fff;display:grid;grid-template-columns:40% 1fr;gap:0;min-width:0;border:1px solid var(--rt-rule);border-radius:4px;align-items:start;overflow:hidden}
+html body #app .rt-package figure{position:relative;aspect-ratio:16/9;margin:0!important;overflow:hidden;background:#ece5f0;width:100%!important}
+html body #app .rt-package-body{padding:12px 13px;min-width:0;display:flex;flex-direction:column;align-self:stretch}
+html body #app .rt-package-body h3{font:650 clamp(15px,1.42vw,22px)/1.2 system-ui!important;color:var(--rt-ink)!important;margin:4px 0 6px!important}
+html body #app .rt-package-facts{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;color:var(--rt-muted);font-size:13px}
+html body #app .rt-package-facts strong{color:var(--rt-purple);font-size:15px;white-space:nowrap}
+html body #app .rt-package-body details{margin:6px 0 0;border-top:1px solid var(--rt-rule)}
+html body #app .rt-package-body summary{min-height:34px;cursor:pointer;color:var(--rt-purple);font-size:13px;font-weight:750;padding-top:6px}
+html body #app .rt-package-body details p,html body #app .rt-package-body details ul{margin:3px 0 4px!important;font-size:13px!important}
+html body #app .rt-package-body details ul{padding-left:16px}
+html body #app .rt-section :is(button,a,summary):focus-visible{outline:2px solid #805494!important;outline-offset:2px!important}
+@media(max-width:780px){
+ html body #app .rt-section{padding:15px 0!important;scroll-margin-top:158px}
+ html body #app .rt-wrap{width:calc(100% - 24px)}
+ html body #app .rt-head{margin-bottom:9px;gap:5px}
+ html body #app .rt-head h2{font-size:clamp(23px,6.1vw,32px)!important}
+ html body #app .rt-head .rt-more{font-size:12px;min-height:26px}
+ html body #app .rt-split{grid-template-columns:1fr;gap:7px}
+ html body #app .rt-brief{padding:0}
+ html body #app .rt-tab{min-height:43px;padding:5px;font-size:11px}
+ html body #app .rt-tab>[aria-hidden]{display:inline;margin-right:4px}
+ html body #app .rt-panel{padding:8px 1px 3px}
+ html body #app .rt-panel p{font-size:13px!important;margin-bottom:0!important}
+ html body #app .rt-panel-links{gap:2px 10px}
+ html body #app .rt-link{font-size:12px;min-height:28px}
+ html body #app .rt-articles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ html body #app .rt-read-body{padding-top:5px}
+ html body #app .rt-label{font-size:9.5px;letter-spacing:0}
+ html body #app .rt-chip{font-size:12px;white-space:normal;line-height:1.2}
+ html body #app .rt-topics{gap:5px 8px}
+ html body #app .rt-package-grid{gap:7px}
+ html body #app .rt-package{grid-template-columns:1fr}
+ html body #app .rt-package-body{padding:7px}
+ html body #app .rt-package-body h3{font-size:14px!important}
+ html body #app .rt-package-facts{gap:2px 7px;font-size:12px}
+ html body #app .rt-package-facts strong{font-size:13px}
+}
+/* Override the legacy card rules, not merely their spacing. */
+html body #app .rt-more:after,html body #app .rt-link:after{content:'';display:block;width:5px;height:5px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);flex:none}
+html body #app .rt-reading h3,html body #app .rt-package h3{min-height:0!important}
+html body #app .rt-package{display:grid!important;align-content:start!important;grid-template-columns:40% minmax(0,1fr)!important;grid-template-rows:auto!important;padding:0!important}
+html body #app .rt-package>figure{grid-column:1!important;grid-row:1!important;display:block!important;min-height:0!important;height:auto!important;align-self:start!important}
+html body #app .rt-package>.rt-package-body{grid-column:2!important;grid-row:1!important}
+html body #app .rt-package-body{display:flex!important}
+html body #app .rt-package-body details{margin-top:auto}
+@media(min-width:781px){html body #app .rt-wrap{width:min(1600px,calc(100% - 120px))}}
+@media(max-width:780px){
+ html body #app .rt-package{grid-template-columns:1fr!important;grid-template-rows:auto 1fr!important}
+ html body #app .rt-package>.rt-package-body{grid-column:1!important;grid-row:2!important}
+}
+@media(max-width:350px){
+ html body #app .rt-journal .rt-articles{grid-template-columns:1fr;gap:5px}
+ html body #app .rt-journal .rt-reading{display:grid!important;grid-template-columns:86px minmax(0,1fr)!important;gap:8px;align-items:center;padding:3px 0!important}
+ html body #app .rt-journal .rt-read-photo{width:86px}
+ html body #app .rt-journal .rt-read-body{padding:0}
+ html body #app .rt-journal .rt-reading h3{font-size:13px!important;margin:2px 0!important}
+ html body #app .rt-journal .rt-reading .rt-link{font-size:11px;min-height:20px}
+}
