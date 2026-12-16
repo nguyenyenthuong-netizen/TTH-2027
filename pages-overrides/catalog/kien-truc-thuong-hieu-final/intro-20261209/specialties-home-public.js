@@ -63,7 +63,7 @@
   const page=at('med-packages');
   const pics=[...(pkg?.querySelectorAll('.sp-pkg-thumb img')??[])].map(x=>x.getAttribute('src'));
   if(pkg&&page&&pics.length>=2){
-   const phucChecks=id==='phuc'&&at('care-checkup-person')&&at('care-checkup-business');
+   const phucChecks=id==='phuc';
    const checkups=[
     ['care-checkup-person','Khám sức khỏe cá nhân','Individual health check','Kiểm tra sức khỏe chủ động','Preventive health check','./hospital-media/np-consult.webp'],
     ['care-checkup-business','Khám sức khỏe doanh nghiệp','Corporate health checks','Tổ chức khám theo nhu cầu và số lượng nhân viên','Plan a group check by needs and headcount','./hospital-media/phuc-fac.webp'],
@@ -75,8 +75,8 @@
     const dest=traditional?(at('care-clinical-assessment')?'care-clinical-assessment':'treatment'):(at(k)?k:'treatment'),guide=id==='phuc'?'med-book':'guide';
     return '<article class="rt-package"><figure>'+picture(pics[i])+'</figure><div class="rt-package-body"><span class="rt-label">'+bi('Khám và tư vấn','Consultations')+'</span><h3>'+bi(v,e)+'</h3><ul class="rt-package-includes">'+highlights[id][i][0].map((x,j)=>'<li>'+bi(x,highlights[id][i][1][j])+'</li>').join('')+'</ul><div class="rt-package-facts"><span class="rt-duration">'+bi('Thời lượng theo hạng mục','Duration varies by service')+'</span><strong>'+bi('Liên hệ để biết chi phí','Contact the hospital for fees')+'</strong></div><details><summary>'+bi('Xem chi tiết','View details')+'</summary><p>'+bi(intro,introEn)+'</p>'+link(dest,traditional?'Xem nhóm khám và chăm sóc':'Xem dịch vụ',traditional?'Explore assessment and care':'Explore service')+' '+link(guide,id==='phuc'?'Liên hệ bệnh viện':'Hướng dẫn đến khám',id==='phuc'?'Contact the hospital':'Visit guide')+'</details></div></article>';
    }).join('');
-   const view=(main)=>'<section id="'+(main?'rt-home-packages-'+id:'rt-package-page-'+id)+'" '+(main?'data-rt-slider-host ':'')+'class="rt-section rt-packages rt-checkups" '+tone+'><div class="rt-wrap">'+hdr(phucChecks?'Gói khám sức khỏe':'Gói khám và sàng lọc','Health check-ups',main?link('med-packages','Xem tất cả','View all','rt-more'):'')+'<div class="rt-package-grid">'+slides+'</div></div></section>';
-   pkg.replaceWith(node(view(true)));if(id!=='phuc')page.innerHTML=view(false);
+   const view=(main)=>'<section id="'+(main?'rt-home-packages-'+id:'rt-package-page-'+id)+'" '+(main?'data-rt-slider-host ':'')+'class="rt-section rt-packages rt-checkups" '+tone+'><div class="rt-wrap">'+hdr(phucChecks?'Gói khám sức khỏe':'Gói khám và sàng lọc','Health check-ups',main?link('med-packages','Xem tất cả','View all','rt-more'):'')+'<div class="rt-package-grid">'+slides+'</div>'+(phucChecks&&!main?'<nav class="rt-panel-links" aria-label="Dịch vụ khác">'+link('care-clinical-assessment','Khám và chăm sóc','Assessment and care')+' '+link('med-service-1','Phục hồi chức năng','Rehabilitation')+'</nav>':'')+'</div></section>';
+   pkg.replaceWith(node(view(true)));page.innerHTML=view(false);
   }
   d.body=r.innerHTML;
  }
