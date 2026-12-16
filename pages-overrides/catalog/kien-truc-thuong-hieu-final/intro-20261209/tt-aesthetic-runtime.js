@@ -507,6 +507,24 @@ const guidance='<section class="ttloc ttfee ttfinish ttvisit-address">'+feeHero(
  plain('Sau buổi khám','After your visit','Lưu hướng dẫn của bác sĩ và kiểm tra thời điểm cần tái khám.','Keep the clinician’s instructions and confirm the date of your follow-up.',[followInfo,rightsInfo])+
  '</div><div id="tth-contact-info">'+infoNav([contactNav])+'</div></section>';
 insert('guide','Hướng dẫn khám','Visit guide',guidance);
+// Keep current programme access, without promoting sample legacy dates.
+for(const g of home.querySelectorAll('.hc-program-grid')){
+ const stale=[...g.querySelectorAll('.hc-program-card')].filter(card=>[...card.querySelectorAll('a[href]')].some(a=>/^#med-program-[0-6]$/.test(a.getAttribute('href'))));
+ if(!stale.length)continue;
+ for(const card of stale)card.remove();
+ if(g.children.length)continue;
+ const sec=g.closest('section'),head=sec?.querySelector('h2');
+ if(head)head.innerHTML=bi('Chương trình và ưu đãi','Programmes and offers');
+ const sub=sec?.querySelector('.un-head p');
+ if(sub)sub.innerHTML=bi('Xem thông tin bệnh viện đang công bố và điều kiện áp dụng.','See published programmes, offers and their terms.');
+ let more=sec?.querySelector('.un-head a[href="#programs"]');
+ if(more){more.innerHTML=bi('Xem chương trình và ưu đãi ›','See programmes and offers ›');g.remove();}
+ else{
+  const a=document.createElement('a');a.className='med-button';a.href='#programs';
+  a.innerHTML=bi('Xem chương trình và ưu đãi','See programmes and offers');
+  g.replaceWith(a);
+ }
+}
 const programs=page('programs');
 if(programs)programs.content.prepend(document.createRange().createContextualFragment(wrap(promo)));
 const reviewsInside=page('med-reviews');

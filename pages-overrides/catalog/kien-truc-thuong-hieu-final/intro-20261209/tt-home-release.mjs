@@ -16,7 +16,10 @@ export async function applyTtHomepageDesign(input){
  const slot='\nfor(const item of Object.values(DATA)){if(item.contact)';
  put(article,article+'\n'+editorial);
  put(slot,'\n'+pkg+'\n'+specialties+'\n'+polish+'\n'+offers+'\n'+triData+slot);
- put('</head>','<style id="tt-editorial-released">'+layout+slideCss+compact+decoration+triCss+'</style><style id="specialist-home-visual">'+homeVisual+'</style><style id="home-journey">'+journeyCSS+'</style></head>');
+ const mapSource='const data=MAPS[site];';
+ put(mapSource,"const legacyProgram=r=>/^#med-program-[0-6]$/.test(r||'');const original=MAPS[site];const data=site==='tth'?{...original,groups:original.groups.filter(g=>!legacyProgram(g.route)).map(g=>({...g,children:g.children.filter(c=>!legacyProgram(c.route))})),extras:original.extras.filter(c=>!legacyProgram(c.route))}:original;");
+ const oldProgrammeGate="<script id='tth-program-aliases'>(()=>{const u=new URL(location.href);if(u.searchParams.get('site')!=='tth')return;const key=u.searchParams.get('page')||u.hash.slice(1);if(!/^med-program-[0-6]$/.test(key))return;u.searchParams.set('page','programs');u.hash='';history.replaceState(history.state,'',u.href)})();</script>";
+ put('</head>',oldProgrammeGate+'<style id="tt-editorial-released">'+layout+slideCss+compact+decoration+triCss+'</style><style id="specialist-home-visual">'+homeVisual+'</style><style id="home-journey">'+journeyCSS+'</style></head>');
  put('</body>','<script id="tt-editorial-released-js">'+tabs+'\n'+slider+'\n'+triControls+'</script><script id="home-journey-js">'+journeyJS+'</script><script id="specialist-contact-consistency">'+contactConsistency+'</script></body>');
  return Buffer.from(s);
 }
