@@ -1,25 +1,17 @@
 (()=>{
- const pref={doctor:0,day:0,time:''};
- const cacheKey='tth-tri-sample-visit';
  const match=()=>new URL(location.href).searchParams.get('site')==='tri'||(typeof active!=='undefined'&&active==='tri');
- function saveSelection(e){
-  const a=e.target.closest?.('a[data-tri-doctor]');if(!a||!match())return;
-  pref.doctor=Number(a.dataset.triDoctor);pref.day=Number(a.dataset.triDay??0);pref.time=a.dataset.triTime||'';
-  try{sessionStorage.setItem(cacheKey,JSON.stringify({...pref,at:Date.now()}));}catch{}
-  if(e.type==='click'){
-   e.preventDefault();e.stopImmediatePropagation();
-   const target=new URL(location.href), lang=document.documentElement.lang==='en'?'en':'vi';
-   target.hash='';target.search=new URLSearchParams({site:'tri',page:'med-book',lang,sample_doc:String(pref.doctor),sample_day:String(pref.day),sample_slot:pref.time}).toString();
-   location.assign(target.href);
-  }
- }
- window.addEventListener('pointerdown',saveSelection,true);
- window.addEventListener('click',saveSelection,true);
+ document.addEventListener('click',e=>{
+  const b=e.target.closest?.('#app button[data-tri-doctor]');if(!b||!match())return;
+  e.preventDefault();
+  const target=new URL(location.href),lang=document.documentElement.lang==='en'?'en':'vi';
+  target.hash='';target.search=new URLSearchParams({site:'tri',page:'med-book',lang,sample_doc:b.dataset.triDoctor,sample_day:b.dataset.triDay||'0',sample_slot:b.dataset.triTime||''}).toString();
+  location.assign(target.href);
+ },true);
  function restored(){
-  const q=new URLSearchParams(location.search), parse=key=>Number(q.get(key));
-  if(q.has('sample_doc'))return {doctor:parse('sample_doc'),day:parse('sample_day'),time:q.get('sample_slot')||''};
-  try{const v=JSON.parse(sessionStorage.getItem(cacheKey)||'null');if(v&&Date.now()-v.at<300000)return v;}catch{}
-  return pref;
+  const q=new URLSearchParams(location.search);
+  const source=q.get('nav_object')||q.get('nav_field')||'';
+  const clinician=source.match(/^med-doctor-(\d+)$/);
+  return {doctor:Number(q.get('sample_doc')??clinician?.[1]??0),day:Number(q.get('sample_day')||0),time:q.get('sample_slot')||''};
  }
  let queued=false;
  const build=()=>{
