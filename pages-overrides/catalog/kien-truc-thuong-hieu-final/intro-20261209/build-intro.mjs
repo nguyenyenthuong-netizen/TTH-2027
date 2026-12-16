@@ -101,7 +101,19 @@ const priorHtml=Buffer.from(renderBase.replace(insertion,()=> '\n'+spJs+insertio
 const [specialtyInteriorJs,specialtyInteriorCss]=await Promise.all(['specialty-layout-20261215.js','specialty-layout-20261215.css'].map(n=>readFile(new URL(n,import.meta.url),'utf8')));
 const mobileOriginal="if(!g.matches('.tth-directory-grid')&&(n>4||(g.matches('.qc103-required-media')&&innerWidth<=650&&n>1)))";
 const mobileCorrection="const specialtyCardGroup=['tri','chau','thao','phuc','tam','tth'].includes(active)&&g.matches('.pkg-final-grid,.hn-grid,.hc-program-grid');g.classList.toggle('specialty-mobile-cards',specialtyCardGroup);if(!g.matches('.tth-directory-grid')&&!specialtyCardGroup&&(n>4||(g.matches('.qc103-required-media')&&innerWidth<=650&&n>1)))";
-const beforeInterior=priorHtml.toString('utf8');
+// The specialty normalizer also writes 16:9 to these same thumbnails. Align the
+// earlier media pass instead of bouncing between two inline ratios on each frame.
+function alignSpecialtyThumbnailRatios(source) {
+ const start=source.indexOf('<script id="qc103-media-compact-js">');
+ const end=source.indexOf('</script>',start);
+ if(start<0||end<0)throw Error('Expected compact media script');
+ const body=source.slice(start,end);
+ const oldRatio="aspect-ratio':'16 / 10',width:'100%',";
+ const newRatio="aspect-ratio':(['tri','chau','thao','phuc','tam','tth'].includes(active)?'16 / 9':'16 / 10'),width:'100%',";
+ if(body.split(oldRatio).length!==2)throw Error('Expected one compact thumbnail aspect ratio');
+ return source.slice(0,start)+body.replace(oldRatio,()=>newRatio)+source.slice(end);
+}
+const beforeInterior=alignSpecialtyThumbnailRatios(priorHtml.toString('utf8'));
 if(beforeInterior.split(mobileOriginal).length!==2||beforeInterior.split('</head>').length!==2||beforeInterior.split('</body>').length!==2)throw Error('Specialist interior scope marker mismatch');
 const preparedHtml=Buffer.from(beforeInterior.replace(mobileOriginal,()=>mobileCorrection).replace('</head>',()=>'<style id="specialty-layout-20261215">'+specialtyInteriorCss+'</style></head>').replace('</body>',()=>'<script id="specialty-interior-20261215">'+specialtyInteriorJs+'</script></body>'),'utf8');
 const finalHtml=await externalizePhotos(await applyTtHomepageDesign(publishPackageLayouts(preparedHtml)),out);
