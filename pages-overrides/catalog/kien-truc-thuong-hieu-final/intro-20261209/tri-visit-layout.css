@@ -1,0 +1,35 @@
+/* One calendar glyph on the shared side rail. Do not change link targets. */
+html body.portal-site[data-specialty-thumbs] #app#app a.tth-rail-action:has(>svg)::before{
+ content:none!important;display:none!important;
+}
+html body.portal-site[data-specialty-thumbs] #app#app a.tth-rail-action>svg~svg{display:none!important}
+html body.portal-site[data-specialty-thumbs=tri] #app#app .tth-rail-action{background:#21683e!important;color:#fff!important}
+html body.portal-site[data-specialty-thumbs=tri] #app#app#app#app#app#app :is(.tri-roster .doctor-profile-card,.tri-profile .doctor-profile-lead){grid-template-columns:minmax(0,36%) minmax(0,1fr)!important}
+html body.portal-site[data-specialty-thumbs=tri] #app#app#app#app .tri-profile .doctor-profile-lead{grid-template-columns:minmax(0,1fr) minmax(0,36%)!important;gap:28px!important;align-items:center!important}
+html body.portal-site[data-specialty-thumbs=tri] #app#app#app#app#app#app :is(.tri-roster,.tri-profile) figure{width:100%!important;align-self:center!important}
+html body.portal-site[data-specialty-thumbs=tri] #app#app#app#app#app#app :is(.tri-roster,.tri-profile) figure img{
+ display:block;width:100%!important;height:auto!important;aspect-ratio:4/3!important;object-fit:contain!important;object-position:center!important;background:#edf3ef!important
+}
+html body.portal-site[data-specialty-thumbs=tri] #app#app#app#app .tri-roster .tth-showcase-copy{padding:14px!important;gap:5px!important}
+html body.portal-site[data-specialty-thumbs=tri] #app#app#app#app#app#app .tri-roster .loc-doctor-label{display:block!important;color:#394d44}
+.tri-related{display:flex;flex-wrap:wrap;gap:6px 10px;margin:6px 0 8px}
+.tri-related a,.tri-time{display:inline-flex;align-items:center;min-height:36px;border:1px solid #cbded2;border-radius:8px;padding:4px 9px;color:#21563a!important;background:#f5f9f6;text-decoration:none!important;font-size:13px;line-height:1.35}
+.tri-time:hover,.tri-related a:hover{background:#e4f2e7}
+.tri-profile-care,.tri-slots,.tri-book-card{margin:18px 0;border:1px solid #dce7df;border-radius:13px;background:#fff;padding:clamp(12px,2vw,24px);box-sizing:border-box}
+.tri-day{display:grid;grid-template-columns:minmax(72px,100px) minmax(0,1fr);gap:8px;align-items:center;border-top:1px solid #e5eee7;padding:8px 0}
+.tri-day>div{display:flex;flex-wrap:wrap;gap:6px}
+.tri-time{min-height:38px;padding:5px 10px;font-variant-numeric:tabular-nums}
+.tri-book-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+.tri-book-form label{display:grid;gap:6px;color:#274536;font-weight:650;font-size:14px}
+.tri-book-form select{width:100%;min-width:0;box-sizing:border-box;min-height:42px;background:#fff;border:1px solid #c6d7cc;border-radius:7px;padding:5px 8px}
+.tri-book-note,.tri-book-scope,.tri-book-card [role=status],.tri-book-contact{font-size:14px;line-height:1.5}
+.tri-book-scope,.tri-book-form button{grid-column:1/-1;justify-self:start;margin:0}
+.tri-book-card [role=status]:not([hidden]){background:#ecf5ee;border-radius:8px;padding:10px 12px;margin:12px 0 0;color:#153e28}
+.tri-book-contact{display:inline-flex;margin:12px 0 0;color:#21683e!important}
+@media(max-width:640px){
+ html body.portal-site[data-specialty-thumbs=tri] #app#app#app#app#app#app :is(.tri-roster .doctor-profile-card,.tri-profile .doctor-profile-lead){grid-template-columns:minmax(0,1fr)!important}
+ .tri-book-form,.tri-day{grid-template-columns:1fr}
+ .tri-day>div{gap:5px}
+}
+
+.tri-book-need{grid-column:1/-1;max-width:36rem;width:100%}
