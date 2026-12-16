@@ -116,3 +116,5 @@ await writeFile(resolve(out,'mau-goi-kham','index.html'),`<!doctype html><html l
 console.log('TTH Group introduction',hash(finalHtml));
 
 
+
+await writeFile(resolve(out,'qa-doctors.html'),"<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>Kiểm đặt lịch Nguyên Trí</title><label>Chiều rộng <select id=\"width\"><option>1920</option><option>390</option><option>320</option></select></label><iframe title=\"Kiểm Nguyên Trí\" id=\"tri\" style=\"display:block;width:1920px;height:900px;border:0\" src=\"./?site=tri&amp;page=doctors&amp;lang=vi\"></iframe><script>const w=document.querySelector('#width'),f=document.querySelector('#tri');w.onchange=()=>{f.style.width=w.value+'px'};</script>");
