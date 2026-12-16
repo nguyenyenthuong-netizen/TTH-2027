@@ -1,0 +1,116 @@
+/* Reusable specialty-home skin. Only opted-in home routes and the four card families below. */
+:where(body[data-specialty-thumb-route="home"]:is([data-specialty-thumbs="tri"],[data-specialty-thumbs="chau"],[data-specialty-thumbs="thao"],[data-specialty-thumbs="phuc"],[data-specialty-thumbs="tam"],[data-specialty-thumbs="tth"])) #app#app#app#app#app#app#app#app .ck-home {
+  --sh-brand:var(--accent,#236249);
+  --sh-ink:color-mix(in srgb,var(--sh-brand) 27%,#162b34);
+  --sh-text:#354d55;
+  --sh-rule:color-mix(in srgb,var(--sh-brand) 22%,#fff);
+  --sh-tint:color-mix(in srgb,var(--sh-brand) 6%,#fff);
+  --sh-pale:color-mix(in srgb,var(--sh-brand) 11%,#fff);
+  --sh-shell:1160px;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home > :is(.loc-section,.un-section:has(.un-topics),.un-section:has(.tth-front-cards),.un-section:has(.unified-clinical-grid):has(.unified-clinical-card a[href*="med-proof"]),.un-section:has(.unified-clinical-grid):has(.unified-clinical-card a[href*="med-equipment"])) {
+  padding-block:clamp(21px,3vw,43px)!important;position:relative;
+  background:linear-gradient(120deg,#fff 36%,var(--sh-tint) 100%)!important;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home > :is(.loc-section,.un-section:has(.un-topics),.un-section:has(.tth-front-cards),.un-section:has(.unified-clinical-grid):has(.unified-clinical-card a[href*="med-equipment"])) > :is(.wrap,.rt-wrap) {
+  width:min(var(--sh-shell),calc(100% - 48px))!important;max-width:none!important;margin-inline:auto;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home > :is(.loc-section,.un-section:has(.un-topics),.un-section:has(.tth-front-cards),.un-section:has(.unified-clinical-grid):has(.unified-clinical-card a[href*="med-equipment"])) h2 {
+  position:relative;font-size:clamp(23px,3.4vw,39px)!important;line-height:1.12!important;
+  letter-spacing:-.035em;color:var(--sh-ink)!important;overflow-wrap:anywhere;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home > :is(.loc-section,.un-section:has(.un-topics),.un-section:has(.tth-front-cards),.un-section:has(.unified-clinical-grid):has(.unified-clinical-card a[href*="med-equipment"])) h2::before {
+  content:"";display:block;width:34px;height:3px;border-radius:3px;background:var(--sh-brand);margin-bottom:8px;
+}
+/* Facilities: clean longitudinal cards, functional locality control and fixed-ratio uncropped layout. */
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .loc-filter select {
+  border:1px solid var(--sh-rule)!important;border-radius:8px!important;background-color:white!important;color:var(--sh-ink)!important;
+  min-height:44px;max-width:100%;padding:7px 28px 7px 10px!important;font-weight:650;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .loc-grid {
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;align-items:stretch;max-width:none!important;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.loc-card,.doctor-profile-card) {
+  display:flex!important;flex-direction:column!important;min-width:0!important;max-width:none!important;padding:0!important;margin:0!important;
+  border:1px solid var(--sh-rule)!important;border-radius:14px!important;overflow:hidden;background:white!important;
+  box-shadow:0 7px 21px color-mix(in srgb,var(--sh-ink) 8%,transparent)!important;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .loc-card[hidden] {display:none!important}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .loc-card > .site-thumb-frame {
+  position:relative!important;width:100%!important;aspect-ratio:16/9!important;max-width:none!important;min-height:0!important;height:auto!important;overflow:hidden!important;margin:0!important;border:0!important;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .loc-card > .site-thumb-frame img {
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.loc-card,.doctor-profile-card) > .site-thumb-frame figcaption {
+  position:absolute!important;inset:auto 6px 6px auto!important;background:#fff!important;color:#243c43!important;border-radius:5px;padding:2px 5px!important;font-size:10px!important;line-height:1.2;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.loc-copy,.tth-showcase-copy,.np-roster-copy) {
+  display:flex!important;flex:1 1 auto;flex-direction:column!important;align-items:flex-start!important;gap:6px!important;padding:12px 14px!important;min-width:0;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.loc-copy,.tth-showcase-copy,.np-roster-copy) h3 {color:var(--sh-ink)!important;margin:0 0 3px!important;font-size:clamp(17px,2vw,23px)!important;line-height:1.18!important;overflow-wrap:anywhere}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.loc-card,.doctor-profile-card,.np-roster-card) :is(.loc-action,.button,.qc120-book,.final-book) {
+  width:auto!important;min-width:0!important;max-width:100%!important;align-self:flex-start!important;min-height:42px!important;
+  padding:6px 9px!important;font-size:13px!important;white-space:normal!important;line-height:1.24!important;overflow-wrap:anywhere;
+}
+/* Editorial topic/capability tiles: native icon retained, accent stamp and soft line texture. */
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.un-topics,.unified-clinical-grid:has(a[href*="med-equipment"])) {
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important;grid-auto-rows:1fr!important;counter-reset:sh-order;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.un-topics > .un-topic,.unified-clinical-grid:has(a[href*="med-equipment"]) > .unified-clinical-card) {
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;position:relative;min-width:0;min-height:124px!important;
+  counter-increment:sh-order;border:1px solid var(--sh-rule)!important;border-radius:12px!important;padding:12px!important;overflow:hidden;
+  background:repeating-linear-gradient(135deg,transparent 0 10px,color-mix(in srgb,var(--sh-brand) 5%,transparent) 10px 11px) right top/72px 70px no-repeat,linear-gradient(145deg,#fff 38%,var(--sh-tint) 100%)!important;
+  color:var(--sh-ink)!important;text-align:left!important;text-decoration:none!important;box-shadow:none!important;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.un-topics > .un-topic,.unified-clinical-grid:has(a[href*="med-equipment"]) > .unified-clinical-card)::before {
+  content:counter(sh-order,decimal-leading-zero);display:grid;place-items:center;width:34px;height:34px;border-radius:7px;flex:none;
+  background:var(--sh-pale);color:var(--sh-ink);font:800 13px/1 system-ui,sans-serif;letter-spacing:.02em;margin-bottom:7px;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .un-topics > a:hover {border-color:var(--sh-brand)!important;background-color:var(--sh-pale)!important}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.un-topic,.unified-clinical-card) :is(h3,strong) {font-size:clamp(16px,1.6vw,20px)!important;line-height:1.18!important;color:var(--sh-ink)!important;overflow-wrap:anywhere}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.un-topic,.unified-clinical-card) p {font-size:13px!important;line-height:1.35!important;color:var(--sh-text)!important;overflow-wrap:anywhere}
+/* Doctors: one consistent portrait stage; full head visible, no downcrop or synthetic substitution. */
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.tth-front-cards.doctor-profile-grid,.np-roster-grid) {gap:14px!important;align-items:stretch!important}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.doctor-profile-card > .site-thumb-frame,.np-roster-photo) {
+  position:relative!important;width:100%!important;aspect-ratio:4/3!important;min-height:0!important;max-width:none!important;height:auto!important;margin:0!important;overflow:hidden!important;
+  background:repeating-linear-gradient(130deg,transparent 0 13px,color-mix(in srgb,var(--sh-brand) 6%,transparent) 13px 14px),var(--sh-tint)!important;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.doctor-profile-card > .site-thumb-frame,.np-roster-photo) img {
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:100%!important;max-height:100%!important;max-width:none!important;aspect-ratio:auto!important;
+  object-fit:contain!important;object-position:center center!important;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.loc-section,.un-topics,.doctor-profile-grid) :is(a,button,select):focus-visible {outline:3px solid var(--sh-brand);outline-offset:2px}
+@media(max-width:740px){
+  :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home > :is(.loc-section,.un-section:has(.un-topics),.un-section:has(.tth-front-cards),.un-section:has(.unified-clinical-grid):has(.unified-clinical-card a[href*="med-equipment"])) > :is(.wrap,.rt-wrap) {width:calc(100% - 24px)!important}
+  :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.un-topics,.unified-clinical-grid:has(a[href*="med-equipment"])) {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+}
+@media(max-width:480px){
+  :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.loc-grid,.tth-front-cards.doctor-profile-grid,.np-roster-grid){grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.doctor-profile-card > .site-thumb-frame,.np-roster-photo){max-height:235px!important}
+  :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.un-topics > .un-topic,.unified-clinical-grid:has(a[href*="med-equipment"]) > .unified-clinical-card){padding:9px!important;min-height:0!important}
+}
+/* The merged topic links only. Retain original .rt-cap photo, columns, tab layout and order. */
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .rt-cap .rt-cap-topic {
+  display:flex!important;align-items:flex-start!important;gap:8px!important;min-width:0;
+  padding:7px 8px!important;border:1px solid var(--sh-rule)!important;border-radius:7px!important;background:var(--sh-tint)!important;
+  color:var(--sh-ink)!important;line-height:1.25!important;text-decoration:none!important;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .rt-cap .rt-cap-topic:hover {border-color:var(--sh-brand)!important;background:var(--sh-pale)!important}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .rt-cap .rt-cap-topic > svg.unified-symbol {
+  display:block!important;width:27px!important;height:27px!important;min-width:27px!important;flex:none;padding:4px;
+  border-radius:6px;background:var(--sh-pale);color:var(--sh-brand)!important;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .rt-cap .rt-cap-topic-copy {min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .rt-cap .rt-cap-topic-title {font-size:13px;font-weight:800}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .rt-cap .rt-cap-topic-summary {font-size:12px;color:var(--sh-text);font-weight:500}
+/* Existing balanced-card scripts put important grid columns inline; flex reflow deliberately ignores those on this homepage only. */
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .un-topics.un-topics {display:flex!important;flex-wrap:wrap!important;gap:12px!important;justify-content:flex-start!important}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .un-topics > .un-topic {
+  flex:0 0 calc((100% - 36px)/4)!important;width:calc((100% - 36px)/4)!important;max-width:none!important;margin:0!important;
+}
+:where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home :is(.doctor-profile-card > .site-thumb-frame,.np-roster-photo) {max-height:255px!important}
+@media (max-width:740px){
+ :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .un-topics{gap:8px!important}
+ :where(body[data-specialty-thumb-route="home"][data-specialty-thumbs]) #app#app#app#app#app#app#app#app .ck-home .un-topics > .un-topic{flex-basis:calc((100% - 8px)/2)!important;width:calc((100% - 8px)/2)!important}
+}

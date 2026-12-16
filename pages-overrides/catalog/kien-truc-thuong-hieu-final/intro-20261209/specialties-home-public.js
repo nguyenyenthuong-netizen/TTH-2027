@@ -74,3 +74,49 @@
   d.body=r.innerHTML;
  }
 })(DATA);
+
+/* One photo-led clinical capacity section; move the actual legacy details inside its tabs. */
+((sites)=>{
+ const lanes=[
+  {'med-equipment':'Explore equipment and procedures that support diagnosis and treatment.','med-case':'Explore the care journey and health follow-up.'},
+  {'med-quality':'Care pathways, quality management and patient safety.','med-outcomes':'Information and methods for evaluating care outcomes.'},
+  {'med-research':'Continuing professional development.','med-cooperation':'Connections with clinical specialists and partner units.'}
+ ];
+ for(const id of ['tri','chau','thao','phuc','tam','tth']){
+  const d=sites[id];if(!d)continue;
+  const doc=document.createElement('template');doc.innerHTML=d.body;
+  const home=doc.content.querySelector('template[id="tpl-home"]')?.content;if(!home)continue;
+  const primary=home.querySelector('.rt-cap');if(!primary)continue;
+  const panels=[...primary.querySelectorAll('.rt-panel')];
+  const duplicate=[...new Set([...home.querySelectorAll('.unified-clinical-grid')].map(g=>g.closest('section.un-section')).filter(s=>s&&!s.contains(primary)&&s.querySelector('.un-head a[href="#med-proof"]')))];
+  if(!duplicate.length||panels.length!==lanes.length)continue;
+  const entries=new Map();
+  for(const sec of duplicate)for(const card of sec.querySelectorAll('.unified-clinical-grid > .unified-clinical-card')){
+   const key=card.querySelector('h3 a[href^="#"]')?.getAttribute('href')?.slice(1);
+   if(key&&!entries.has(key))entries.set(key,card);
+  }
+  if(entries.size!==6||!lanes.every(group=>Object.keys(group).every(k=>entries.has(k)&&doc.content.querySelector('template[id="tpl-'+k+'"]'))))continue;
+  const bi=(v,e)=>{const f=document.createDocumentFragment();for(const [lang,label] of [['vi',v],['en',e]]){const span=document.createElement('span');span.className='tth-official-bi';span.lang=lang;span.textContent=label;f.append(span)}return f};
+  for(const [index,group] of lanes.entries()){
+   const panel=panels[index], links=panel.querySelector('.rt-panel-links'); if(!links)continue;
+   for(const [key,copy] of Object.entries(group)){
+    const source=entries.get(key),src=source.querySelector('h3 a');
+    const old=links.querySelector('a[href="#'+key+'"]');
+    const a=old||document.createElement('a');a.href='#'+key;a.className='rt-link rt-cap-topic';
+    const icon=source.querySelector('svg.unified-symbol')?.cloneNode(true);
+    if(icon){icon.setAttribute('focusable','false');icon.setAttribute('aria-hidden','true');}
+    const body=document.createElement('span');body.className='rt-cap-topic-copy';
+    const title=document.createElement('strong');title.className='rt-cap-topic-title';
+    if(old)title.append(...old.childNodes);else title.textContent=src.textContent;
+    const detail=document.createElement('span');detail.className='rt-cap-topic-summary';
+    detail.append(bi(source.querySelector(':scope > p')?.textContent?.trim()||'',copy));
+    body.append(title,detail);a.replaceChildren(...(icon?[icon]:[]),body);
+    if(!old)links.append(a);
+   }
+  }
+  if([...entries.keys()].every(k=>primary.querySelector('.rt-cap-topic[href="#'+k+'"]'))){
+    for(const sec of duplicate)sec.remove();
+    primary.dataset.rtCapConsolidated='true';d.body=doc.innerHTML;
+  }
+ }
+})(DATA);
