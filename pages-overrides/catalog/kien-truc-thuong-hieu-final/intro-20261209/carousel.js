@@ -88,6 +88,15 @@
  const refreshVisitLabels=()=>{
   const u=new URL(location.href), id=u.searchParams.get('site');
   if(!['phuc','tth'].includes(id))return;
+  const isEnglish=document.documentElement.lang==='en';
+  const newTitle=isEnglish?'Visits and treatment':'Khám và điều trị';
+  if(document.querySelector('#app .tt-visit')){
+   const h=document.querySelector('#app .pagehead h1,#app h1');
+   if(h&&h.textContent.trim()!==newTitle)h.textContent=newTitle;
+   const crumb=document.querySelector('#app .pagehead .crumb');
+   if(crumb)for(const n of crumb.childNodes)if(n.nodeType===3&&/Dịch vụ và kỹ thuật|Services and procedures/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/Dịch vụ và kỹ thuật|Services and procedures/g,newTitle);
+   if(/^(Dịch vụ và kỹ thuật|Services and procedures)/.test(document.title))document.title=document.title.replace(/^(Dịch vụ và kỹ thuật|Services and procedures)/,newTitle);
+  }
   for(const a of document.querySelectorAll('a[href="#treatment"],a[data-nav-raw="#treatment"]')){
    const t=a.textContent.trim();
    if(!/^(Dịch vụ và kỹ thuật|Services and procedures|Services and treatment)(?:\s*›)?$/i.test(t))continue;
