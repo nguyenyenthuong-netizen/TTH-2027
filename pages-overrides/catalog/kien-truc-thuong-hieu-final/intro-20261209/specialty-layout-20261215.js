@@ -91,7 +91,7 @@
      if(g.style.getPropertyValue('grid-auto-rows')!=='1fr')g.style.setProperty('grid-auto-rows','1fr','important');
      for(const [c,f,im] of cards){
        c.classList.add('site-thumb-card');f.classList.add('site-thumb-frame');im.classList.add('site-thumb-img');
-       const ratio=kind==='doctor'?(b.dataset.specialtyThumbRoute==='home'?'auto':'4 / 3'):'16 / 9';
+       const ratio=kind==='doctor'?(b.dataset.specialtyThumbRoute==='home'?'auto':'4 / 5'):'16 / 9';
        if(im.style.getPropertyValue('aspect-ratio')!==ratio)im.style.setProperty('aspect-ratio',ratio,'important');
        if(im.style.getPropertyValue('height')!=='auto')im.style.setProperty('height','auto','important');
      }
