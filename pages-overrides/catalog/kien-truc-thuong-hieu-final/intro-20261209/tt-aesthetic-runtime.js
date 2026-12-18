@@ -82,7 +82,28 @@ if(doctorPage){
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const dimoActive=today>='2026-09-10'&&today<='2026-12-31';
 const dimoSource='https://congdankhuyenhoc.vn/mien-phi-100-co-hoi-trai-nghiem-cong-nghe-ai-gps-dan-duong-trong-trong-rang-implant-tai-bv-thai-thuong-hoang-179260910132522753.htm';
-if(dimoActive)insert('tt-implant-offer','Ưu đãi phí công nghệ Dimo','Dimo technology fee offer',wrap('<section class="ttas-entry">'+tagline('Răng Hàm Mặt · Đến 31/12/2026','Dentistry · Through 31 December 2026')+headline('Hỗ trợ phí sử dụng công nghệ định vị Dimo','Dimo guidance technology fee offer')+p('Theo thông tin công bố ngày 10/09/2026, ưu đãi áp dụng cho phí sử dụng công nghệ Dimo trong phẫu thuật Implant đến hết 31/12/2026. Không phải miễn phí toàn bộ dịch vụ Implant. Vui lòng liên hệ bệnh viện để xác nhận điều kiện áp dụng.','The 10 September 2026 announcement covers the fee for Dimo technology in implant surgery through 31 December 2026, not the entire implant treatment. Please confirm eligibility with the hospital.')+'<p><a class="ttas-text" rel="noopener noreferrer" href="'+dimoSource+'">'+bi('Nguồn thông tin chương trình','Source for the offer')+'</a></p>'+a('med-book','Liên hệ xác nhận','Contact to confirm')+'</section>'));
+if(dimoActive){
+ const detail=(labelV,labelE,bodyV,bodyE)=>'<div><dt>'+bi(labelV,labelE)+'</dt><dd>'+bi(bodyV,bodyE)+'</dd></div>';
+ const price=(label,vi,en)=>'<tr><th scope="row">'+label+'</th><td>'+bi(vi,en)+'</td></tr>';
+ const photo='<figure class="ttdimo-photo"><img src="'+asset('dental-implant')+'" width="720" height="405" alt="'+(document.documentElement.lang==='en'?'Illustration of a dental implant':'Hình minh họa trụ răng Implant')+'"><figcaption>'+bi('Ảnh minh họa trụ Implant', 'Dental implant illustration')+'</figcaption></figure>';
+ const call='<a class="ttas-cta" href="tel:0949967337">'+bi('Gọi tư vấn: 094 996 7337','Call 094 996 7337')+'</a>';
+ insert('tt-implant-offer','Chi tiết ưu đãi Dimo','Dimo offer details',wrap('<section class="ttdimo-details ttdimo-destination">'+
+ '<div class="ttdimo-cover">'+photo+'<div class="ttdimo-intro"><div class="ttdimo-rate">'+bi('Đến hết 31/12/2026','Through 31 December 2026')+'</div>'+
+ headline('Miễn phí công nghệ Dimo khi trồng Implant','Dimo technology fee waived for implants')+
+ '<div class="ttdimo-price-tag"><strong>'+bi('0 đ','0 VND')+'</strong><span>'+bi('Phí dẫn đường Dimo trong thời gian ưu đãi','Dimo guidance fee during the offer')+'</span></div>'+
+ '<p class="ttdimo-lead">'+bi('Dimo hỗ trợ bác sĩ định vị khi đặt trụ Implant. Mức 0 đ chỉ áp dụng cho công nghệ Dimo, không phải tổng chi phí trồng răng.','Dimo helps clinicians navigate implant placement. The 0 VND price covers Dimo technology only, not your total treatment.')+'</p><div class="ttdimo-actions">'+call+'</div></div></div>'+
+ '<section class="ttdimo-block ttdimo-price-block">'+headline('Giá trồng Implant tham khảo','Published implant price examples','h3')+
+ '<p>'+bi('Giá trích từ bảng công bố lưu trữ của bệnh viện cho phẫu thuật cấy ghép 1 đơn vị, chưa gồm răng sứ. Đây không phải báo giá hiện hành; vui lòng xác nhận trước khi đặt lịch.','Archived examples for single-unit implant surgery. Crowns are excluded. These are not current quotations; please confirm the applicable fees before booking.')+'</p>'+
+ '<table><thead><tr><th scope="col">'+bi('Loại trụ','Implant type')+'</th><th scope="col">'+bi('Giá theo bảng công bố','Published price')+'</th></tr></thead><tbody>'+
+ price('M3/M2 Fixture','8.000.000 đ','8,000,000 VND')+price('Alef','17.000.000 đ','17,000,000 VND')+price('Conix','25.000.000 đ','25,000,000 VND')+'</tbody></table>'+
+ '<a class="ttas-text" href="./hospital-media/tth-dental.pdf#page=18">'+bi('Xem bảng giá Răng Hàm Mặt (PDF, trang 18)','Open dental fee schedule (PDF, page 18)')+'</a></section>'+
+ '<section class="ttdimo-block">'+headline('Cách áp dụng ưu đãi','How to use the offer','h3')+'<dl>'+
+ detail('Ai có thể hỏi áp dụng','Who can ask about the offer','Khách hàng có nhu cầu trồng Implant tại Bệnh viện Thái Thượng Hoàng. Bác sĩ xác định công nghệ phù hợp sau khi thăm khám.','Patients seeking implants at Thai Thuong Hoang Hospital can ask. A clinician will assess suitability.')+
+ detail('Thời hạn','Offer period','Đến hết 31/12/2026. Từ năm 2027, phí công nghệ áp dụng theo biểu giá niêm yết của bệnh viện.','Through 31 December 2026. The hospital’s published Dimo fees apply from 2027.')+
+ detail('Đặt lịch và xác nhận chi phí','Book and confirm costs','Gọi hotline đặt lịch tư vấn Implant. Khi khám, hỏi rõ chi phí trụ, răng sứ và các hạng mục khác nếu có trước khi quyết định.','Call to arrange a consultation. Ask about the implant, crown and any other costs before deciding.')+
+ detail('Địa điểm','Location','28 Nguyễn Sỹ Sách, phường Thành Vinh, Nghệ An.','28 Nguyen Sy Sach, Thanh Vinh Ward, Nghe An.')+
+ '</dl></section><p class="ttdimo-source"><a class="ttas-text" rel="noopener noreferrer" href="'+dimoSource+'">'+bi('Xem thông tin công bố ưu đãi ngày 10/09/2026','Read the 10 September 2026 offer announcement')+'</a> · '+a('programs','Xem các ưu đãi','View all offers','ttas-text')+'</p></section>'));
+}
 const promo='<section class="ttas-promos ttprogram"><header class="ttprogram-head">'+headline('Chương trình & ưu đãi','Programmes and offers')+
  p('Xem thời hạn và phạm vi áp dụng trước khi đặt lịch.','Check dates and what is covered before booking.')+'</header>'+
  '<div class="ttas-promo-grid ttprogram-grid"><article class="ttprogram-offer">'+tagline('Răng Hàm Mặt','Dentistry')+

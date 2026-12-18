@@ -1,0 +1,20 @@
+#app .spoffer-frame{box-sizing:border-box;min-width:0;max-width:100%;padding:clamp(16px,3vw,30px);margin:0 0 22px;border:1px solid #e5deeb;border-radius:16px;background:#fff;color:#2d263c;overflow-wrap:anywhere}
+#app .spoffer-frame h2{margin:0 0 10px;line-height:1.2;font-size:clamp(21px,3vw,30px);color:#302340}
+#app .spoffer-frame p{line-height:1.5}
+#app .spoffer-empty p{max-width:65ch;color:#51465c;margin:0 0 13px}
+#app .spoffer-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#app .spoffer-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #ded4e6;border-radius:9px;background:#faf7fc;color:#4b3569;text-decoration:none;font-size:14px;font-weight:700}
+#app .spoffer-primary{background:#583c77;color:#fff!important}
+#app .spoffer-link:focus-visible{outline:2px solid #62428a;outline-offset:2px}
+#app .spoffer-main{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1fr);gap:clamp(13px,2vw,24px);align-items:center;padding:clamp(12px,2vw,18px);border:1px solid #ede4f0;border-radius:14px;background:#faf7fc}
+#app .spoffer-main>div{min-width:0}
+#app .spoffer-main figure{min-width:0;margin:0;background:#f5eff7;border-radius:10px;overflow:hidden}
+#app .spoffer-main img{display:block;width:100%;max-width:none;aspect-ratio:16/9;object-fit:cover}
+#app .spoffer-main figcaption{padding:7px 10px;color:#625169;font-size:12px}
+#app .spoffer-main h3{margin:8px 0;font-size:clamp(17px,2vw,23px);line-height:1.25}
+#app .spoffer-meta{margin:0;color:#654781;font-weight:700;font-size:13px}
+#app .spoffer-price{margin:0;color:#553772;font-weight:750}
+#app .spoffer-main ul{padding-inline-start:1.1em;margin-block:9px;font-size:14px;line-height:1.4}
+@media(max-width:740px){#app .spoffer-main{grid-template-columns:minmax(0,1fr)}}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app .spoffer-main>figure{display:block!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important}
+#app#app#app#app#app#app#app#app#app#app#app#app#app#app .spoffer-main>figure>img{display:block!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:16/9!important;object-fit:cover!important;border-radius:0!important}
