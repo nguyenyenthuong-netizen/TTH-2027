@@ -76,8 +76,26 @@
   }
  }
  let pending=false;
+ function syncHealthMenu(){
+  if(typeof active==='undefined'||!['bach','tri','chau','thao','phuc','tam','tth'].includes(active)||!document.getElementById('tpl-health-programs'))return;
+  const linkToEvents=a=>{const h=a.getAttribute('href')||'';return h==='#health-programs'||/([?&])page=health-programs(?:&|$)/.test(h)};
+  for(const details of document.querySelectorAll('header details')){
+   if(!/sống khỏe|kiến thức sức khỏe|health\s*(and|&|news|knowledge)|tin tức/i.test(details.querySelector('summary')?.textContent||''))continue;
+   if([...details.querySelectorAll('a')].some(linkToEvents))continue;
+   const drop=details.querySelector('.ck-drop,.g-drop,.ttas-drop,.tt-nav-drop');if(!drop)continue;
+   const a=document.createElement('a');a.href='#health-programs';a.dataset.nav='health-programs';
+   a.innerHTML=bi('Chương trình sức khỏe','Health programmes')+'<span aria-hidden="true">›</span>';drop.append(a);
+  }
+  for(const a of document.querySelectorAll('footer a[href]')){
+   if(linkToEvents(a))continue;
+   if(/^(Chương trình sức khỏe|Chương trình cộng đồng|Health programmes|Community programmes)$/i.test(a.textContent.trim())){
+    a.href='#health-programs';if(a.hasAttribute('data-nav'))a.dataset.nav='health-programs';
+   }
+  }
+ }
  function update(){
   pending=false;
+  syncHealthMenu();
   if(typeof active==='undefined'||active!=='tth')return;
   fixFooter();
   const home=app.querySelector('.ck-home,.un-home');

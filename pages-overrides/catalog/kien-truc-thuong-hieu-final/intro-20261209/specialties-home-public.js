@@ -138,7 +138,7 @@
   chau:files(...Array.from({length:8},(_,i)=>'topic-chau-'+i)),
   thao:['./hospital-media/tt-dental-general.webp','@@PHOTO7@@','@@PHOTO128@@',...files('tt-dental-ortho','tt-dental-restoration','tt-dental-implant','tt-dental-kids','tt-dental-consult')],
   phuc:['./hospital-media/np-neck-editorial.webp','./hospital-media/np-rehab-editorial.webp','./hospital-media/np-rehab.webp','@@PHOTO105@@','@@PHOTO105@@','./hospital-media/np-rehab-editorial.webp','@@PHOTO156@@','@@PHOTO155@@'],
-  tam:[...files('tt-consult','tt-skin'),'@@PHOTO136@@',...files('tt-nose','tt-eyes','tt-nose','tt-body'),'@@PHOTO143@@'],
+  tam:[...files('tt-consult','tt-skin'),'@@PHOTO136@@',...files('tt-home-two-clinical','tt-eyes','tt-nose','tt-body'),'@@PHOTO143@@'],
   tth:files('tt-dental-general','tt-dental-consult','tt-dental-ortho','tt-dental-implant','tt-dental-consult','tt-nose','tt-skin','tt-consult')
  };
  for(const [id,images] of Object.entries(map)){
@@ -152,7 +152,7 @@
    const img=document.createElement('img');img.src=url;img.alt='';img.width=384;img.height=216;img.loading='lazy';img.decoding='async';
    const credit=document.createElement('span');credit.className='un-topic-credit';
    for(const [lang,label] of [['vi','Ảnh minh họa AI'],['en','AI illustration']]){const mark=document.createElement('span');mark.className='tth-official-bi';mark.lang=lang;mark.textContent=label;credit.append(mark)}
-   media.append(img,credit);card.classList.add('un-topic-illustrated');card.prepend(media);
+   media.append(img,credit);card.classList.add('un-topic-illustrated');card.dataset.qc92Curated='1';card.prepend(media);
   }
   d.body=doc.innerHTML;
  }

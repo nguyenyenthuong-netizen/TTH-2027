@@ -4,11 +4,11 @@
  const allowed=new Set(['tri','chau','thao','phuc','tam']);
  const feature={
    services:'directory',treatment:'directory',doctors:'directory',facilities:'directory','med-packages':'directory','med-equipment':'directory',
-   news:'editorial',community:'editorial',gallery:'editorial',programs:'editorial','med-reviews':'editorial',
+   news:'editorial',community:'editorial',gallery:'editorial',programs:'editorial','health-programs':'editorial','med-reviews':'editorial',
    guide:'visit',care:'visit','med-book':'visit','med-insurance':'visit','med-rights':'visit','med-prices':'visit','med-case':'visit','med-followup':'visit','med-program-register':'visit',
    safety:'institution',about:'institution','med-quality':'institution','med-proof':'institution','med-research':'institution','med-cooperation':'institution',
  };
- const family=k=>feature[k]||(/^health-article-|^tt-health-|^article-|^news-|^wellness-|^np-read-/.test(k)?'article':/^med-doctor-/.test(k)?'profile':/^med-(service|package|program|facility)-|^care-/.test(k)?'detail':'institution');
+ const family=k=>feature[k]||(/^health-article-|^tt-health-|^article-|^news-|^wellness-|^np-read-/.test(k)?'article':/^med-doctor-/.test(k)?'profile':/^med-(service|package|program|facility)-|^health-event-|^care-/.test(k)?'detail':'institution');
  const gridSelectors=[
    '.pkg-final-grid','.hc-program-grid','.hn-grid','.doctor-profile-grid','.np-roster-grid','.loc-grid','.un-topics','.unified-clinical-grid','.med-grid',
    '.tax-directory-grid','.accepted-grid','.qc111-detail-grid','.qc121-rich-grid','.qc124p-grid','.tth-med-list'

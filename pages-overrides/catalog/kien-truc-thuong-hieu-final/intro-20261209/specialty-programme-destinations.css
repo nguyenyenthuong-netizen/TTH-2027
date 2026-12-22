@@ -18,3 +18,28 @@
 @media(max-width:740px){#app .spoffer-main{grid-template-columns:minmax(0,1fr)}}
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app .spoffer-main>figure{display:block!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important}
 #app#app#app#app#app#app#app#app#app#app#app#app#app#app .spoffer-main>figure>img{display:block!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:16/9!important;object-fit:cover!important;border-radius:0!important}
+
+/* One content width across all specialty homepage blocks: match the already approved 1600px programme frame, not nested 1160/1200px caps. */
+html body.portal-site #app .ck-home,html body.portal-site #app .un-home{--all-specialty-frame:min(1600px,86vw)}
+@media(max-width:740px){html body.portal-site #app .ck-home,html body.portal-site #app .un-home{--all-specialty-frame:calc(100% - 32px)}}
+html body.portal-site #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(.ck-home,.un-home) > :is(section,.sp26-entry,.rt-section){
+ box-sizing:border-box!important;max-width:none!important;width:100%!important;margin-inline:auto!important;padding-inline:0!important
+}
+html body.portal-site #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app :is(.ck-home,.un-home) > :is(section,.sp26-entry,.rt-section) > :is(.wrap,.rt-wrap,.sp26-entry-wrap,.ttas-wrap,.tt-home-wrap,.ttprogram-wrap,.ttclarity-wrap){
+ box-sizing:border-box!important;width:var(--all-specialty-frame)!important;max-width:none!important;margin-inline:auto!important;padding-inline:0!important;translate:none!important
+}
+/* Unique nose and face photos: the face card uses the lower consultation panel of an existing approved illustration. */
+html body.portal-site[data-specialty-thumbs="tam"] #app#app#app#app#app#app#app#app#app#app#app#app .home-journey-specialty .un-topic[href="#clinical-3"] .un-topic-media img[src*="tt-home-two-clinical"]{
+ transform:scale(1.7)!important;transform-origin:50% 100%!important;object-position:50% 100%!important;
+}
+#app .health-program-notice{border-left:4px solid var(--accent,#0837a1);padding:12px 16px;background:#f1f5f9;color:#24384f;margin:0 0 20px}
+#app .health-program-group{margin:0 0 32px;min-width:0}
+#app .health-program-group h2{margin:0 0 16px;font-size:clamp(22px,2.3vw,34px);color:var(--accent,#0837a1)}
+#app .health-program-group .hc-program-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+#app .health-program-empty{padding:14px 18px;border:1px solid #dce3ec;border-radius:8px;background:#f7f9fc;color:#526176;line-height:1.5}
+#app .health-event-state{background:#eef2f7;color:#31445a}
+#app [data-health-event-state="current"] .health-event-state{background:#e1f2e7;color:#196244}
+#app [data-health-event-state="upcoming"] .health-event-state{background:#e6eefc;color:#174c96}
+#app .health-program-demo{display:inline-block;color:#526176;font-size:14px}
+@media(max-width:900px){#app .health-program-group .hc-program-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#app .health-program-group .hc-program-grid{grid-template-columns:minmax(0,1fr)}}
