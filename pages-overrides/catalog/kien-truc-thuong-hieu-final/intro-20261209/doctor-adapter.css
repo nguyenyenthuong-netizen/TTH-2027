@@ -1,0 +1,28 @@
+/* Scope only to doctor views. No home, hero, other route or shared brand rules. */
+html body[data-dr-route="directory"] #app#app#app .dr-grid:not(.dr-archive){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:auto!important;grid-template-rows:none!important;gap:20px!important;align-items:stretch!important}
+html body[data-dr-route="directory"] #app#app#app .dr-grid .dr-card{display:grid!important;grid-template-columns:minmax(105px,39%) minmax(0,1fr)!important;grid-auto-rows:auto!important;align-items:start!important;gap:12px!important;min-width:0!important;padding:16px!important;border:1px solid var(--line,#d9e3eb)!important;border-radius:12px!important;box-sizing:border-box!important;overflow:hidden!important}
+html body[data-dr-route="directory"] #app#app#app .dr-card[hidden],html body[data-dr-route="directory"] #app#app#app .dr-card.loc-doctor-hidden{display:none!important}
+html body[data-dr-route="directory"] #app#app#app .dr-card > :not(.dr-photo-frame):not(.dr-actions){min-width:0;overflow-wrap:break-word;word-break:normal}
+html body[data-dr-route="directory"] #app#app#app .dr-card > .qc-icon{display:none!important}
+html body[data-dr-route] #app#app#app .dr-photo-frame{display:block!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;aspect-ratio:4 / 5!important;margin:0!important;padding:0!important;border-radius:8px!important;overflow:hidden!important;background:#eff3f7!important;position:relative!important;box-shadow:none!important}
+html body[data-dr-route] #app#app#app .dr-photo-frame .dr-photo,html body[data-dr-route] #app#app#app .dr-photo-frame>img{display:block!important;aspect-ratio:4 / 5!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center!important;border-radius:0!important;margin:0!important;}
+html body[data-dr-route] #app#app#app .dr-placeholder{aspect-ratio:4 / 5;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;text-align:center;color:#677887;box-sizing:border-box;font-size:12px}
+.dr-placeholder svg{width:55%;max-width:100px}
+html body[data-dr-route] #app#app#app .dr-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:stretch!important;min-width:0}
+html body[data-dr-route="directory"] #app#app#app .dr-card>.dr-actions{grid-column:1/-1;margin-top:auto}
+html body[data-dr-route] #app#app#app .dr-link{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:10px 13px!important;min-height:42px;white-space:normal!important;overflow-wrap:break-word!important;border:1px solid var(--accent,#315779);border-radius:6px;color:var(--accent,#315779);font-weight:650;text-decoration:none;background:#fff;box-sizing:border-box;text-align:center}
+html body[data-dr-route] #app#app#app .dr-link.dr-book{background:var(--accent,#315779);color:white}
+html body[data-dr-route] #app#app#app .dr-panel{margin:24px 0!important;padding:20px!important;border:1px solid var(--line,#d9e3eb);border-radius:12px;min-width:0;background:#fff;box-sizing:border-box}
+html body[data-dr-route="profile"] #app#app#app .dr-profile-lead:not(.med-wrap){display:grid!important;grid-template-columns:minmax(215px,36%) minmax(0,1fr)!important;align-items:start!important;gap:24px!important}
+html body[data-dr-route] #app#app#app .dr-profile-lead>.dr-photo-frame{grid-column:1!important;grid-row:1!important;max-width:330px!important}
+html body[data-dr-route] #app#app#app .dr-profile-lead>:not(.dr-photo-frame){min-width:0}
+html body[data-dr-route] #app#app#app .dr-facts dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 0}
+.dr-facts dl>div{border-bottom:1px solid #dde5ec;padding:8px 0;min-width:0}.dr-facts dt{font-weight:650;color:#44566a}.dr-facts dd{margin:4px 0 0;overflow-wrap:break-word}
+.dr-note{padding:10px 12px;border-left:3px solid var(--accent,#315779);background:#f2f5f8;font-size:14px}
+.dr-days,.dr-slots{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.dr-schedule .dr-slots[hidden]{display:none!important}
+.dr-days button,.dr-slots button{background:#fff;color:var(--accent,#315779);border:1px solid currentColor;border-radius:7px;padding:10px 15px;min-height:42px;font:inherit;cursor:pointer}
+.dr-days button[aria-pressed=true],.dr-slots button[aria-pressed=true]{background:var(--accent,#315779);color:#fff}
+.dr-link:focus-visible,.dr-days button:focus-visible,.dr-slots button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:820px){html body[data-dr-route="directory"] #app#app#app .dr-grid{grid-template-columns:minmax(0,1fr)!important;}html body[data-dr-route="profile"] #app#app#app .dr-profile-lead:not(.med-wrap){grid-template-columns:minmax(0,1fr)!important;}html body[data-dr-route] #app#app#app .dr-profile-lead>.dr-photo-frame{max-width:min(100%,280px)!important}}
+@media(max-width:480px){html body[data-dr-route="directory"] #app#app#app .dr-card{grid-template-columns:minmax(95px,38%) minmax(0,1fr)!important;gap:10px!important;padding:12px!important;}html body[data-dr-route] #app#app#app .dr-facts dl{grid-template-columns:1fr}}
