@@ -13,6 +13,41 @@
   const set=(k,html)=>{let t=get(k);if(!t){t=document.createElement('template');t.id='tpl-'+k;box.content.append(t)}t.innerHTML=html};
   const titles=((window.tthMigrationTitles??={})[id]??={});
   const treatment=get('treatment'),packages=get('med-packages');if(!treatment||!packages)throw Error('Missing catalogue inputs '+id);
+  // Every visible package card has a stable detail URL, carrying only existing approved card content.
+  const titleOf=(card)=>{const h=card.querySelector('h3');return [h?.querySelector('[lang="vi"]')?.textContent.trim()||h?.textContent.trim()||'',h?.querySelector('[lang="en"]')?.textContent.trim()||'']};
+  const sourceCards=[...packages.content.querySelectorAll('.rt-package')];
+  if(['tri','chau','thao','tam','tth'].includes(id)){
+   if(sourceCards.length!==2)throw Error('Approved package consultation cards missing '+id);
+   const targets=new Map();
+   for(const [i,card] of sourceCards.entries()){
+    const name=titleOf(card);if(!name[0]||!name[1])throw Error('Package title missing '+id+' '+i);
+    const route='med-package-'+i;targets.set(name[0],route);
+    const clone=card.cloneNode(true),body=clone.querySelector('.rt-package-body'),details=body?.querySelector(':scope > details');
+    if(!body||!details)throw Error('Package content missing '+id+' '+i);
+    const detail=document.createElement('div');detail.className='svc-package-detail-copy';
+    detail.append(...[...details.children].filter(x=>x.tagName!=='SUMMARY').map(x=>x.cloneNode(true)));
+    details.replaceWith(detail);body.querySelector('h3')?.remove();
+    clone.dataset.packageDetail=route;
+    const wrap=document.createElement('div');wrap.className='med-wrap';
+    wrap.innerHTML='<p class="health-program-notice">'+bi('Thông tin tư vấn tham khảo; đây chưa phải danh mục gói khám hoặc giá đã công bố. Vui lòng xác nhận nội dung và chi phí trước khi đến.','Consultation information only; this is not a published package or fee. Confirm the scope and cost before visiting.')+'</p>';
+    const section=document.createElement('section');section.className='rt-section rt-packages svc-detail-section';section.style.setProperty('--rt-accent',colors[id]);section.append(clone);wrap.append(section);
+    wrap.insertAdjacentHTML('beforeend','<p><a class="rt-link" href="#med-packages">'+bi('Về Dịch vụ & Gói khám','Back to services and health packages')+' ›</a></p>');
+    set(route,wrap.outerHTML);titles[route]=name;
+   }
+   const wire=(card)=>{
+    const route=targets.get(titleOf(card)[0]);if(!route)return;
+    const body=card.querySelector('.rt-package-body');if(!body||body.querySelector('[data-package-detail-link]'))return;
+    const details=body.querySelector(':scope > details');
+    if(details){details.hidden=true;details.dataset.svcHiddenDetails='1';}
+    const a=document.createElement('a');a.href='#'+route;a.className='rt-link svc-package-details-link';a.dataset.packageDetailLink=route;a.innerHTML=bi('Xem chi tiết','View details')+' ›';body.append(a);
+   };
+   for(const c of sourceCards)wire(c);
+   const home=get('home');for(const c of home?.content.querySelectorAll('.rt-checkups .rt-package')||[])wire(c);
+  }else if(id==='phuc'){
+   const aliases=['care-checkup-person','care-checkup-business'];
+   for(const [i,route] of aliases.entries()){const t=get(route),name=titleOf(sourceCards[i]);if(!t||!name[0])throw Error('Verified Phuc package missing '+route);
+    set('med-package-'+i,t.innerHTML);titles['med-package-'+i]=name;}
+  }
   const originalTreatment=treatment.innerHTML,originalPackages=packages.innerHTML,originalTherapy=id==='phuc'?(get('care-treatment-list')?.innerHTML||''):'';
   const medical=document.createElement('div');
   const seen=new Set();
@@ -55,6 +90,18 @@
   if(id!=='tth'&&id!=='phuc'){set('treatment',makePage('medical'));titles.treatment=title}
   set('med-packages',makePage('packages'));titles['med-packages']=title;
   if(originalTherapy){set('care-treatment-list',makePage('therapy'));titles['care-treatment-list']=title}
+  // Numbered legacy event URLs retain their matching canonical programme detail content.
+  for(const t of [...box.content.querySelectorAll('template[id^="tpl-health-event-"]')]){
+    const route=t.id.slice(4),legacy=route.replace('health-event-','med-program-');
+    set(legacy,t.innerHTML);if(titles[route])titles[legacy]=titles[route];
+  }
+  for(const root of [box.content,...[...box.content.querySelectorAll('template')].map(t=>t.content)]){
+   for(const a of root.querySelectorAll('a[href]')){
+    const h=a.getAttribute('href'),m=h.match(/^#med-program-([0-6])$/);
+    if(m&&get('health-event-'+m[1])){a.href='#health-event-'+m[1];if(a.hasAttribute('data-nav'))a.dataset.nav='health-event-'+m[1];}
+    else if(h==='#med-program-register'){a.href='#health-programs';a.removeAttribute('onclick');if(a.hasAttribute('data-nav'))a.dataset.nav='health-programs';a.innerHTML=bi('Xem chương trình sức khỏe','View health programmes')+' ›';}
+   }
+  }
   // Rename the one existing top-level item, retaining separate fee and offer destinations.
   const menu=[...box.content.querySelectorAll('details')].find(d=>d.querySelector('summary a[href="#treatment"]')||d.querySelector('a[data-nav="treatment"]'));
   if(!menu)throw Error('Treatment menu not found '+id);
