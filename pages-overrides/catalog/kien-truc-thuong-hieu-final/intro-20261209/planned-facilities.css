@@ -33,3 +33,19 @@ body[data-planned-facility-page] #app a[href*="google.com/maps"],
 body[data-planned-facility-page] #app button[onclick*="medContact"]{display:none!important}
 @media(max-width:900px){#app .planned-network .planned-grid,#app .planned-network .planned-legacy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){#app .planned-network .planned-grid,#app .planned-network .planned-legacy-grid{grid-template-columns:minmax(0,1fr)}#app .planned-filter label{flex-basis:100%}}
+/* Explicit visibility prevents legacy carousel rules from hiding the canonical registry. */
+#app .planned-network .planned-grid > .planned-card:not([hidden]){display:flex!important;visibility:visible!important;opacity:1!important;transform:none!important}
+#app .planned-network .planned-card:not([hidden]) .loc-action{display:flex!important;align-items:center;justify-content:center;visibility:visible!important;opacity:1!important}
+body[data-planned-facility-page] footer .final-footer-contact,
+body[data-planned-facility-page] footer .contact-compact,
+body[data-planned-facility-page] footer .footer-contact-link,
+body[data-planned-facility-page] footer iframe,
+body[data-planned-facility-page] footer a[href*="maps"],
+body[data-planned-facility-page] footer [class*="map"],
+body[data-planned-facility-page] header a[href*="med-book"],
+body[data-planned-facility-page] header a[data-nav-raw*="med-book"],
+body[data-planned-facility-page] header a[data-nav*="med-book"],
+body[data-planned-facility-page] header [data-nav-url*="med-book"],
+body[data-planned-facility-page] header [onclick*="medContact"],
+body[data-planned-facility-page] header a[href^="tel:"]{display:none!important}
+body[data-planned-facility-page] .planned-contact-notice{display:block!important;max-width:100%;padding:8px 0;font-weight:650}
