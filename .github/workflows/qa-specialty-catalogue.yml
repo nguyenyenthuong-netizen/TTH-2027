@@ -1,0 +1,18 @@
+name: Specialist service catalogue QA - no deployment
+on:
+  push:
+    branches: ['qa/specialty-service-catalogue-20261222']
+permissions:
+  contents: read
+jobs:
+  browser-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build exact website catalogue without publication
+        run: node pages-overrides/catalog/kien-truc-thuong-hieu-final/build.mjs _site/kien-truc-thuong-hieu
+      - name: Install browser test dependency
+        run: python3 -m pip install --user --break-system-packages --disable-pip-version-check playwright==1.55.0 Pillow
+      - name: Verify previous TTH layout and new 7-brand catalogue
+        run: python3 pages-overrides/catalog/kien-truc-thuong-hieu-final/intro-20261209/catalog-capacity-gate.py _site/kien-truc-thuong-hieu
