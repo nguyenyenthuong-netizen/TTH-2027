@@ -12,6 +12,7 @@ function tick(){queued=false;const r=route();const b=typeof active==='string'?ac
 }
 const q=()=>{if(!queued){queued=true;requestAnimationFrame(tick)}};
 document.addEventListener('click',e=>{
+ const local=e.target.closest('[data-dr-local-book]');if(local){e.preventDefault();e.stopPropagation();const s=document.querySelector('#app .dr-schedule');if(s){s.scrollIntoView({block:'start',behavior:'smooth'});s.querySelector('button')?.focus({preventScroll:true});}return;}
  const booking=e.target.closest('[data-dr-book]');if(booking){focusBook=booking.dataset.drBook.slice(1);q();return}
  const d=e.target.closest('[data-dr-day]'),t=e.target.closest('[data-dr-time]');if(!d&&!t)return;
  const s=(d||t).closest('.dr-schedule');if(!s)return;
