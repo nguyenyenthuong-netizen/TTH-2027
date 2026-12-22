@@ -19,6 +19,8 @@ document.addEventListener('click',event=>{
   // The late taxonomy render sometimes reinserts an old submenu item.
   for(const details of document.querySelectorAll('header details')){
    const a=details.querySelector('summary a');if(!a)continue;
+   const guideLabel=/^(Hướng dẫn|Patient guide|Patient guidance|Guide)$/i.test(a.textContent.trim());
+   if(route(a)==='guide'||guideLabel)continue;
    const oldLabel=/^(Khám\s*(?:&|và)\s*điều trị|Examination\s*(?:&|and)\s*treatment|Care\s*(?:&|and)\s*treatment|Consultation\s*(?:&|and)\s*treatment)$/i.test(a.textContent.trim());
    const categoryRoute=['treatment','med-packages','care-treatment-list',key].includes(route(a));const destinations=[...details.querySelectorAll('div a')].map(route);
    if(!categoryRoute&&!oldLabel&&!(destinations.includes('med-prices')&&(destinations.includes('offer-programs')||destinations.includes(key))))continue;
