@@ -1,8 +1,7 @@
 /* Specialty homepage: one horizontal row, no duplicate programme CTA or address. */
 (()=>{
  'use strict';
- const app=document.getElementById('app');
- if(!app)return;
+ let app=document.getElementById('app');
  const lang=()=>document.documentElement.lang==='en';
  const bi=(v,e)=>'<span class="tth-official-bi" lang="vi">'+v+'</span><span class="tth-official-bi" lang="en">'+e+'</span>';
  const nameFor=(label)=>lang()?label[1]:label[0];
@@ -54,7 +53,7 @@
   const removal=new MutationObserver(()=>{if(!shell.isConnected)close()});
   function close(){clearInterval(timer);resize.disconnect();visible.disconnect();langWatch.disconnect();removal.disconnect();document.removeEventListener('visibilitychange',clock);motion.removeEventListener('change',reduced)}
   resize.observe(track);visible.observe(track);langWatch.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  removal.observe(app,{childList:true,subtree:true});
+  removal.observe(document.body,{childList:true,subtree:true});
   track.setAttribute('tabindex','0');track.setAttribute('aria-label',nameFor(kind==='doctors'?['Danh sách bác sĩ','Clinicians']:['Ưu đãi','Offers']));
   track.addEventListener('keydown',e=>{if(e.target!==track||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();move(e.key==='ArrowRight'?1:-1)});
   track.addEventListener('scroll',refresh,{passive:true});
@@ -95,7 +94,16 @@
  }
  function update(){
   pending=false;
+  app=document.getElementById('app');if(!app)return;
   syncHealthMenu();
+  if(typeof active!=='undefined'&&document.getElementById('tpl-offer-programs')){
+   for(const details of document.querySelectorAll('header details')){
+    if(!/khám\s*&\s*điều trị|khám và điều trị|examination.*treatment|care.*treatment/i.test(details.querySelector('summary')?.textContent||''))continue;
+    const drop=details.querySelector('.ck-drop,.g-drop,.ttas-drop,.tt-nav-drop');if(!drop||drop.querySelector('a[href="#offer-programs"],a[href*="page=offer-programs"]'))continue;
+    const a=document.createElement('a');a.href='#offer-programs';a.innerHTML=bi('Chương trình ưu đãi','Special offers')+'<span aria-hidden="true">›</span>';drop.prepend(a);
+   }
+   for(const track of app.querySelectorAll('.sp-offers-home .sp-offer-grid'))carousel(track,'offers');
+  }
   if(typeof active==='undefined'||active!=='tth')return;
   fixFooter();
   const home=app.querySelector('.ck-home,.un-home');
@@ -157,6 +165,7 @@
   }
  }
  function align(){
+  if(!app)return;
   const viewport=document.documentElement.clientWidth;
   for(const frame of app.querySelectorAll('.tth-aligned-frame,#tt-offer-view.tth-one-offer-section>.rt-wrap')){
    const rect=frame.getBoundingClientRect(),prior=Number(frame.dataset.tthShift)||0;
