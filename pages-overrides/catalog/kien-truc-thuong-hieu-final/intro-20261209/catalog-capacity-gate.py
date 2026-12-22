@@ -239,6 +239,8 @@ with sync_playwright() as p:
                 assert_booking_icons(site,profile)
                 assert "Thông tin chuyên môn" not in page.locator("main h1,main h2,main h3").all_inner_texts(),(site,width,profile,"retired heading remains")
                 assert facts.get_by_role("heading",name="Chuyên môn và kinh nghiệm",exact=True).count()==1,(site,width,profile,"facts heading")
+                related_paths=page.locator("main .dr-resource-card a.dr-link").evaluate_all("(els)=>els.map(e=>e.getAttribute('href'))")
+                assert len(related_paths)==len(set(related_paths)) and all(related_paths),(site,width,profile,"repeated related destination",related_paths)
                 assert page.locator("main .dr-resource-card").count()>=3 and page.locator("main .dr-resource-card img").count()==page.locator("main .dr-resource-card").count(),(site,width,profile,"illustrated related content missing")
                 assert page.locator("main .dr-photo-frame").count()==1 and page.locator("main .dr-related").count()==1,(site,width,profile,"profile missing content")
                 photo=page.locator("main .dr-photo-frame").evaluate("(e)=>({ratio:e.offsetWidth/e.offsetHeight,img:e.querySelector('img')?getComputedStyle(e.querySelector('img')).objectFit:null})")
