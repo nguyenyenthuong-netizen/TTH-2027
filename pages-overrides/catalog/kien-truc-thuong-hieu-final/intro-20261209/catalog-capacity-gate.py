@@ -15,9 +15,15 @@ with sync_playwright() as p:
     browser=p.chromium.launch(channel="chrome",headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
     for width in [1440,390]:
         page=browser.new_page(viewport={"width":width,"height":900})
+        page.on("pageerror",lambda e: print("SP_RUNTIME_ERROR",str(e),flush=True))
         for site in ["bach","tri","chau","thao","phuc","tam","tth"]:
+            print("SP_QA_SITE",site,width,flush=True)
             page.goto(base+f"?site={site}&page=home&lang=vi",wait_until="domcontentloaded",timeout=90000)
-            page.locator("main .sp-offers-home").wait_for(state="visible",timeout=25000)
+            try:
+                page.locator("main .sp-offers-home").wait_for(state="visible",timeout=25000)
+            except Exception:
+                print("SP_LOAD_DIAG",page.title(),page.url,page.locator("body").inner_text()[:1500],flush=True)
+                raise
             # Wait for the runtime transformation, not just source HTML.
             page.wait_for_timeout(400)
             home=page.evaluate("""()=>{const offer=document.querySelector('main .sp-offers-home');
