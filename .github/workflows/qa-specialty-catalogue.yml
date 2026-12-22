@@ -4,15 +4,35 @@ on:
     branches: ['qa/specialty-service-catalogue-20261222']
 permissions:
   contents: read
+concurrency:
+  group: qa-specialty-catalogue
+  cancel-in-progress: true
 jobs:
   browser-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - name: Build exact website catalogue without publication
         run: node pages-overrides/catalog/kien-truc-thuong-hieu-final/build.mjs _site/kien-truc-thuong-hieu
       - name: Install browser test dependency
         run: python3 -m pip install --user --break-system-packages --disable-pip-version-check playwright==1.55.0 Pillow
-      - name: Verify previous TTH layout and new 7-brand catalogue
+      - name: Compare runtime stack with exact current production source
+        run: python3 .github/qa-specialty-runtime-diagnostics.py _site/kien-truc-thuong-hieu candidate
+      - uses: actions/checkout@v4
+        with:
+          ref: 33f738c57cf22619facd7216c93c79426c981cff
+          path: baseline
+      - name: Build immutable production baseline without publication
+        run: node baseline/pages-overrides/catalog/kien-truc-thuong-hieu-final/build.mjs _baseline/kien-truc-thuong-hieu
+      - name: Record production baseline runtime stack
+        run: python3 .github/qa-specialty-runtime-diagnostics.py _baseline/kien-truc-thuong-hieu baseline-33f738c
+      - name: Verify all previous and new specialty routes
         run: python3 pages-overrides/catalog/kien-truc-thuong-hieu-final/intro-20261209/catalog-capacity-gate.py _site/kien-truc-thuong-hieu
+      - name: Save private visual QA screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: specialty-catalogue-preview
+          path: artifacts/specialty-catalogue-qa/
+          if-no-files-found: ignore
