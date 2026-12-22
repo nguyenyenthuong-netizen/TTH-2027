@@ -42,7 +42,7 @@ export async function applyTtHomepageDesign(input){
  const mapAddress = "p.append(node('p','',fixed?fixed:(en?";
  put(mapAddress,"if(site!=='tth')"+mapAddress);
  // Exact named source replacement covers doctor roster, route/sitemap titles and same portrait map key.
- const oldDoctor="BS.CKII Hoàng Tiến Hải",newDoctor="BS.CKI Hoàng Tiến Hải";
+ const oldDoctor="BS.CKII Hoàng Tiến Hải",newDoctor="BS. Hoàng Tiến Hải";
  if(s.split(oldDoctor).length!==5)throw Error('Named doctor credential source count changed');
  s=s.replaceAll(oldDoctor,newDoctor);
  const oldProgrammeGate="<script id='tth-program-aliases'>(()=>{const u=new URL(location.href);const site=u.searchParams.get('site');if(!['bach','tri','chau','thao','phuc','tam','tth'].includes(site))return;const key=u.searchParams.get('page')||u.hash.slice(1);const match=/^med-program-([0-6])$/.exec(key);if(key==='med-program-register')u.searchParams.set('page','health-programs');else if(match&&(site!=='bach'||Number(match[1])<3))u.searchParams.set('page','health-event-'+match[1]);else return;u.hash='';history.replaceState(history.state,'',u.href)})();</script>";
