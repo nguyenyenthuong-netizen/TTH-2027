@@ -10,6 +10,7 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f"http://127.0.0.1:{server.server_port}/"
 records=[]
 dossier_records=[]
+service_records=[]
 with sync_playwright() as p:
     browser=p.chromium.launch(channel="chrome",headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
     for width in [1440,390]:
@@ -56,6 +57,50 @@ with sync_playwright() as p:
             page.locator("main [data-about-clinical]").wait_for(state="visible",timeout=25000)
             page.locator("main [data-about-hospital]").wait_for(state="visible",timeout=25000)
             records.append({"site":site,"width":width,"home_capacity":0,"about_both":True,"offers_before_package":True})
+            # A single service catalogue contains exactly three filters; old list bookmarks
+            # open the same catalogue at their relevant filter without changing the detail URLs.
+            page.goto(base+f"?site={site}&page=home&lang=vi",wait_until="domcontentloaded",timeout=90000)
+            mainmenu=page.locator('header summary a').filter(has_text="Dịch vụ & Gói khám")
+            assert mainmenu.count()==1,(site,width,"single catalogue menu missing")
+            assert "service-catalogue" in (mainmenu.get_attribute("href") or ""),(site,width,"menu route")
+            if width==1440:
+                mainmenu.click()
+            else:
+                page.goto(base+f"?site={site}&page=service-catalogue&lang=vi",wait_until="domcontentloaded",timeout=90000)
+            svc=page.locator("main [data-service-catalogue]")
+            svc.wait_for(state="visible",timeout=25000)
+            assert svc.count()==1 and svc.locator("[data-svc-filter]").count()==3,(site,width,"catalogue/filter duplicate")
+            assert svc.get_attribute("data-active-filter")=="medical",(site,width,"wrong initial filter")
+            assert svc.locator("[data-svc-panel]:visible").count()==1,(site,width,"multiple visible panels")
+            if site=="tth":
+                targets=svc.locator("[data-svc-target]").evaluate_all("(els)=>els.map(e=>e.dataset.svcTarget)")
+                assert len(targets)==15 and len(targets)==len(set(targets)),(site,width,"medical service duplicates",targets)
+                assert page.evaluate("(items)=>items.every(x=>document.getElementById('tpl-'+x))",targets),(site,width,"medical detail route missing")
+            elif site=="phuc":
+                assert svc.locator("[data-svc-panel=medical] .tth-content-table tbody tr").count()>=4,(site,width,"published fee table lost")
+            else:
+                assert svc.locator("[data-svc-panel=medical] .unified-clinical-card").count()>0,(site,width,"medical service cards lost")
+            svc.locator("[data-svc-filter=packages]").click()
+            assert svc.get_attribute("data-active-filter")=="packages" and svc.locator("[data-svc-panel]:visible").count()==1,(site,width,"packages filter ineffective")
+            package_cards=svc.locator("[data-svc-panel=packages] .rt-package,[data-svc-panel=packages] .pkg-final-card")
+            assert package_cards.count()>=2 and package_cards.first.is_visible(),(site,width,"package cards lost")
+            svc.locator("[data-svc-filter=therapy]").click()
+            assert svc.get_attribute("data-active-filter")=="therapy" and svc.locator("[data-svc-panel]:visible").count()==1,(site,width,"therapy filter ineffective")
+            if site=="phuc":
+                assert svc.locator("[data-svc-panel=therapy] a[href='#care-neck-package']").count()==1,(site,width,"confirmed rehabilitation lost")
+            else:
+                assert svc.locator("[data-svc-panel=therapy] .svc-empty").count()==1,(site,width,"unconfirmed therapy content")
+            svc.locator("[data-svc-filter=medical]").click()
+            assert svc.locator("[data-svc-panel=medical]").is_visible(),(site,width,"medical filter cannot return")
+            page.goto(base+f"?site={site}&page=med-packages&lang=vi",wait_until="domcontentloaded",timeout=90000)
+            alias=page.locator("main [data-service-catalogue]")
+            alias.wait_for(state="visible",timeout=25000)
+            assert alias.get_attribute("data-active-filter")=="packages",(site,width,"legacy package alias broken")
+            if site in ["tth","phuc"]:
+                page.goto(base+f"?site={site}&page=treatment&lang=vi",wait_until="domcontentloaded",timeout=90000)
+                page.locator("main h2").filter(has_text="Hồ sơ cần mang theo").wait_for(state="visible",timeout=20000)
+                assert page.locator("main [data-service-catalogue]").count()==0,(site,width,"patient guidance replaced")
+            service_records.append({"site":site,"width":width,"filters":3,"package_alias":True,"distinct_content":True})
         # The three dossier cards must be tested through actual clicks, not just matching hrefs.
         for label,route in [("Kiến trúc & hành trình","home"),("Dữ liệu & vận hành","data"),("Kiểm soát y khoa & pháp lý","legal")]:
             page.goto(base+"?site=catalog&page=home&lang=vi",wait_until="domcontentloaded",timeout=90000)
@@ -70,3 +115,5 @@ with sync_playwright() as p:
     browser.close()
 print("CATALOG_CAPACITY_GATE",json.dumps(records,ensure_ascii=False))
 print("CATALOG_DOSSIER_LINK_GATE",json.dumps(dossier_records,ensure_ascii=False))
+
+print("SPECIALTY_SERVICE_FILTER_GATE",json.dumps(service_records,ensure_ascii=False))
