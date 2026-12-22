@@ -1,0 +1,35 @@
+/* Preserve the approved location-card shell and brand style; scope only canonical registry content. */
+#app .planned-network .planned-grid,#app .planned-network .planned-legacy-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.5vw,24px);align-items:stretch;overflow:visible!important}
+#app .planned-network .planned-grid > [hidden],#app .planned-network .planned-empty[hidden]{display:none!important}
+#app .planned-network .loc-card{min-width:0;max-width:none;width:100%;display:flex;flex-direction:column;overflow:hidden}
+#app .planned-network .loc-card .loc-copy{display:flex;flex-direction:column;flex:1;min-width:0}
+#app .planned-network .loc-card .loc-action{margin-top:auto;align-self:stretch;text-align:center}
+#app .planned-network .loc-card figure{margin:0;overflow:hidden}
+#app .planned-network .loc-card figure img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+#app .planned-network .loc-card figcaption{display:block;font-size:.75rem;line-height:1.35}
+#app .planned-network .planned-filter{align-items:flex-end;display:flex;flex-wrap:wrap;gap:12px}
+#app .planned-filter label{display:flex;flex-direction:column;gap:6px;min-width:min(160px,100%);flex:1}
+#app .planned-filter select{width:100%;max-width:100%;min-height:42px}
+#app .planned-result-count{align-self:center;white-space:nowrap;font-weight:650}
+#app .planned-scope{margin:12px 0 18px;min-width:0}
+#app .planned-scope .loc-chips,#app .planned-network .loc-chips{display:flex;flex-wrap:wrap;gap:6px 8px}
+#app .planned-chip{display:inline-flex;align-items:center;min-height:32px;padding:6px 10px;line-height:1.25;border:1px solid #cbd8e3;border-radius:5px;background:#f5f8fb;color:inherit;max-width:100%;overflow-wrap:anywhere}
+#app a.planned-chip{font-weight:650;text-decoration:none}
+#app a.planned-chip:hover,#app a.planned-chip:focus-visible{text-decoration:underline;outline:2px solid currentColor;outline-offset:2px}
+#app .planned-state{display:inline-flex;align-self:flex-start;width:fit-content;background:#fff4dc;border:1px solid #dfc07e;color:#755017;padding:4px 9px;border-radius:4px;font-size:.85rem;font-weight:700}
+#app .planned-legacy{margin:24px 0 0;border:1px solid #d2dae3;border-radius:7px;padding:12px}
+#app .planned-legacy summary{font-weight:700;cursor:pointer}
+#app .planned-legacy[open] summary{margin-bottom:10px}
+#app .planned-facility-detail .planned-no-booking{border-left:4px solid #a87526;padding:12px;background:#fff8e7}
+#app .planned-detail-nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+body[data-planned-facility-page] #app nav[data-tth-rail-owned="1"] .tth-rail-action,
+body[data-planned-facility-page] .clinical-book,
+body[data-planned-facility-page] .med-float,
+body[data-planned-facility-page] #app a[href*="med-book"],
+body[data-planned-facility-page] #app a[data-nav-raw*="med-book"],
+body[data-planned-facility-page] #app a[href^="tel:"],
+body[data-planned-facility-page] #app a[href^="mailto:"],
+body[data-planned-facility-page] #app a[href*="google.com/maps"],
+body[data-planned-facility-page] #app button[onclick*="medContact"]{display:none!important}
+@media(max-width:900px){#app .planned-network .planned-grid,#app .planned-network .planned-legacy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#app .planned-network .planned-grid,#app .planned-network .planned-legacy-grid{grid-template-columns:minmax(0,1fr)}#app .planned-filter label{flex-basis:100%}}
