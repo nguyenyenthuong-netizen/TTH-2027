@@ -90,14 +90,15 @@ for(const id of BRANDS){
   if(lead===main)main.append(facts);else lead.after(facts);
   if(!archive){const training=element('section','dr-panel dr-training','<h2>'+bi('Quá trình đào tạo','Education and training')+'</h2><p>'+bi('Thông tin chi tiết về quá trình đào tạo chưa được xác nhận.','Detailed education and training information has not been confirmed.')+'</p>');facts.after(training);training.insertAdjacentHTML('afterend',slotHTML());}
   for(const a of main.querySelectorAll('a[href="#med-book"],a[href*="page=med-book"]')){if(archive){a.remove();continue}const c=element('button','dr-link dr-local-book',bi('Chọn giờ khám minh họa','Choose sample appointment time'));c.type='button';c.setAttribute('data-dr-local-book','1');a.replaceWith(c);}
+  const relatedRoutes=new Set();
   const relatedCard=(key,vi,en,pattern)=>{
     const list=get(key);if(!list)return '';
-    const candidates=[...list.querySelectorAll('a[href^="#"]')].map(a=>({a,k:a.getAttribute('href').slice(1),card:a.closest('article,li,.un-topic,.tax-service-card,.tax-package-card,.hn-card,.hc-program-card,.med-card,.ttas-card')||a})).filter(x=>pattern.test(x.k)&&get(x.k));
-    let chosen=candidates.find(x=>x.card.querySelector('img'))||candidates[0];if(!chosen){const fallback=[...box.content.querySelectorAll('template[id^=tpl-]')].map(x=>x.id.slice(4)).find(k=>pattern.test(k)&&get(k)?.querySelector('h2,h3,h4'));if(fallback)chosen={k:fallback,card:get(fallback)};}
+    const candidates=[...list.querySelectorAll('a[href^="#"]')].map(a=>({a,k:a.getAttribute('href').slice(1),card:a.closest('article,li,.un-topic,.tax-service-card,.tax-package-card,.hn-card,.hc-program-card,.med-card,.ttas-card')||a})).filter(x=>pattern.test(x.k)&&get(x.k)&&!relatedRoutes.has(x.k));
+    let chosen=candidates.find(x=>x.card.querySelector('img'))||candidates[0];if(!chosen){const fallback=[...box.content.querySelectorAll('template[id^=tpl-]')].map(x=>x.id.slice(4)).find(k=>pattern.test(k)&&!relatedRoutes.has(k)&&get(k)?.querySelector('h2,h3,h4'));if(fallback)chosen={k:fallback,card:get(fallback)};}
     const target=chosen?get(chosen.k):list;
     const title=chosen?.card.querySelector('h2,h3,h4,strong')||target.querySelector('h2,h3,h4');
     const validImg=e=>e&&e.getAttribute('src')&&!/doctor|bác sĩ|portrait|avatar/i.test((e.getAttribute('alt')||'')+' '+(e.getAttribute('src')||''));const direct=[...chosen?.card.querySelectorAll('img')||[],...target.querySelectorAll('figure img,.page-visual img,.tth-page-media img')].find(validImg);const alternate=[...list.querySelectorAll('img'),...(get('home')?.querySelectorAll('img')||[])].find(e=>validImg(e)&&!e.getAttribute('src').startsWith('data:'));const img=direct||alternate;
-    const route=chosen?.k||key;
+    const route=chosen?.k||key;if(relatedRoutes.has(route))return "";relatedRoutes.add(route);
     const image=img?.getAttribute('src');
     const text=title?.textContent.trim();
     const figure=image?'<figure><img src="'+esc(image)+'" alt="'+esc(img.getAttribute('alt')||vi)+'" loading="lazy" decoding="async">'+(!direct?'<figcaption>'+bi('Ảnh minh họa','Illustrative image')+'</figcaption>':'')+'</figure>':'';
@@ -108,7 +109,7 @@ for(const id of BRANDS){
   };
   const related=element('section','dr-panel dr-related','<h2>'+bi('Nội dung liên quan','Related information')+'</h2><p>'+bi('Nội dung tham khảo tại bệnh viện. Thông tin liên quan trực tiếp đến từng bác sĩ cần được xác nhận.','Hospital resources; individual clinician associations require confirmation.')+'</p><div class="dr-resource-grid">'+[
     relatedCard('services','Dịch vụ chuyên môn','Clinical services',/^(med-service-|specialty-|care-)/),
-    relatedCard('med-packages','Gói khám','Check-up options',/^(med-package-|care-)/),
+    relatedCard('med-packages','Gói khám','Check-up options',/^(med-package-|care-checkup-(?:person|business)$)/),
     relatedCard('news','Kiến thức sức khỏe','Health articles',/^(article-|news-|tt-health-|np-read-|health-article-)/),
     relatedCard('gallery','Hình ảnh, video','Gallery and videos',/^(gallery-|video-|article-|news-)/)
   ].join('')+'</div>');
