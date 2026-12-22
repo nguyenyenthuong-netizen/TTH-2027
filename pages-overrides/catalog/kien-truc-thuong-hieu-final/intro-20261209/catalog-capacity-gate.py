@@ -80,6 +80,8 @@ with sync_playwright() as p:
                 assert page.locator('main a[href="#health-programs"],main a[href*="page=health-programs"]').count()>0,(site,width,"health route missing")
 
             page.goto(base+f"?site={site}&page=about&lang=vi",wait_until="domcontentloaded",timeout=90000)
+            early=page.evaluate("""()=>({route:document.documentElement.dataset.aboutRoute,wrong:[...document.querySelectorAll('header .tth-official-bi[lang=en]')].filter(e=>e.offsetWidth&&e.offsetHeight).length})""")
+            assert early["route"]==site and not early["wrong"],(site,width,"early About language/route flash",early)
             page.locator("main [data-about-clinical]").wait_for(state="visible",timeout=25000)
             page.locator("main [data-about-hospital]").wait_for(state="visible",timeout=25000)
             page.locator("body[data-about-route]").wait_for(state="visible",timeout=25000)
@@ -89,8 +91,13 @@ with sync_playwright() as p:
             assert all(abs(x-about["mainX"])<=8 for x in about["capX"]),(site,width,"uneven About margins",about)
             if width==1440:
                 assert about["railRight"] and about["sticky"] and abs(about["railW"]-240)<=3,(site,width,"About utility rail width/alignment",about)
+            if site in ["tth","phuc"]:
+                rail_label=page.locator('#app [data-tth-rail-owned] a').filter(has_text="Thông tin bệnh viện")
+                assert rail_label.count()==1,(site,width,"single hospital rail label missing")
+                assert page.locator('#app [data-tth-rail-owned] a').filter(has_text="Bệnh viện theo địa phương").count()==0,(site,width,"single hospital listed as chain")
             if site not in ["tth","phuc"]:
                 assert about["intro"] and about["introImage"],(site,width,"About illustration",about)
+                assert page.locator("main .about-intro-footer .about-intro-actions a").count()==2,(site,width,"intro CTA structure")
             if site=="tth" and about["photoBox"]:
                 assert about["photoBox"]["height"]-about["photoBox"]["img"]<=90,(site,width,"TTH photo panel extra whitespace",about)
             page.screenshot(path=str(artifacts/f"{site}-{width}-about.png"),animations="disabled")

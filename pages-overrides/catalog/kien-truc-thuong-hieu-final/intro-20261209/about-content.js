@@ -39,7 +39,7 @@
    // Replace outdated lead only, retaining useful original clinical examples and evidence sections below.
    if(id==='bach'&&ab.firstElementChild?.matches('.med-wrap'))ab.firstElementChild.remove();
    else {const lead=ab.firstElementChild;if(lead?.tagName==='H2'&&lead.nextElementSibling?.tagName==='P'){lead.nextElementSibling.remove();lead.remove();}}
-   const intro=mk('<div class="about-intro-grid"><div><p class="about-kicker">'+bi(kicker,enKicker)+'</p><h2>'+bi(title,enTitle)+'</h2><p>'+bi(note,enNote)+'</p><div class="about-intro-actions">'+link('services','Danh mục chuyên khoa','Specialty directory')+link('facilities',r.length?'Danh mục dự án cơ sở':'Thông tin cơ sở minh họa',r.length?'Project locations':'Illustrative locations')+'</div><p class="about-scope-note">'+bi(r.length?'Thông tin dự kiến; chưa phải danh mục hoạt động và dịch vụ tiếp nhận.':'Mẫu giao diện; thông tin thực tế chưa xác nhận.',r.length?'Planned information; not an operating service or booking directory.':'Interface sample; actual information is not verified.')+'</p></div>'+image(primary.getAttribute('src'),primary.alt||title)+'</div>','about-brand-intro');
+   const intro=mk('<div class="about-intro-grid"><div class="about-intro-copy"><p class="about-kicker">'+bi(kicker,enKicker)+'</p><h2>'+bi(title,enTitle)+'</h2><p>'+bi(note,enNote)+'</p></div>'+image(primary.getAttribute('src'),primary.alt||title)+'<div class="about-intro-footer"><div class="about-intro-actions">'+link('services','Danh mục chuyên khoa','Specialty directory')+link('facilities',r.length?'Danh mục dự án cơ sở':'Thông tin cơ sở minh họa',r.length?'Project locations':'Illustrative locations')+'</div><p class="about-scope-note">'+bi(r.length?'Thông tin dự kiến; chưa phải danh mục hoạt động và dịch vụ tiếp nhận.':'Mẫu giao diện; thông tin thực tế chưa xác nhận.',r.length?'Planned information; not an operating service or booking directory.':'Interface sample; actual information is not verified.')+'</p></div></div>','about-brand-intro');
    intro.dataset.aboutContentAdapter=id;ab.prepend(intro);
    // Use registry's own scope cards, images and routes, not invented independent specialty entries.
    const cards=keys.map(k=>{
@@ -68,6 +68,8 @@
    const intro=root&&[...root.children].find(x=>x.matches('.med-wrap.tth-verified-brand-local')&&x.querySelector('h2')?.textContent.includes('Giới thiệu bệnh viện'));
    if(!intro)throw Error('Verified About hospital introduction missing '+id);
    root.prepend(intro);intro.dataset.aboutContentAdapter=id;
+   if(id==='tth'){const first=intro.querySelector('h2')?.nextElementSibling;if(first?.tagName==='P'&&/2002|2012/.test(first.textContent)){first.innerHTML=bi('Bệnh viện Răng hàm mặt và Phẫu thuật tạo hình thẩm mỹ Thái Thượng Hoàng tại Nghệ An tập trung vào hai nhóm chuyên môn Răng Hàm Mặt và Phẫu thuật Tạo hình Thẩm mỹ.','Thai Thuong Hoang Hospital in Nghe An focuses on dentistry and aesthetic plastic surgery.');}}
+   
    for(const im of ab.querySelectorAll('img[src]'))if(!im.alt.trim())im.alt=id==='tth'?'Ảnh tư liệu bệnh viện Thái Thượng Hoàng':'Ảnh tư liệu bệnh viện Nguyên Phúc';
   }
   // Keep each original capacity module; enrich the existing evidence link cards with matching source imagery where available.
