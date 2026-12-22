@@ -91,10 +91,10 @@ for(const id of BRANDS){
   if(!archive){const training=element('section','dr-panel dr-training','<h2>'+bi('Quá trình đào tạo','Education and training')+'</h2><p>'+bi('Thông tin chi tiết về quá trình đào tạo chưa được xác nhận.','Detailed education and training information has not been confirmed.')+'</p>');facts.after(training);training.insertAdjacentHTML('afterend',slotHTML());}
   for(const a of main.querySelectorAll('a[href="#med-book"],a[href*="page=med-book"]')){if(archive){a.remove();continue}const c=element('button','dr-link dr-local-book',bi('Chọn giờ khám minh họa','Choose sample appointment time'));c.type='button';c.setAttribute('data-dr-local-book','1');a.replaceWith(c);}
   const relatedRoutes=new Set();
-  const relatedCard=(key,vi,en,pattern)=>{
+  const relatedCard=(key,vi,en,pattern,preferred)=>{
     const list=get(key);if(!list)return '';
     const candidates=[...list.querySelectorAll('a[href^="#"]')].map(a=>({a,k:a.getAttribute('href').slice(1),card:a.closest('article,li,.un-topic,.tax-service-card,.tax-package-card,.hn-card,.hc-program-card,.med-card,.ttas-card')||a})).filter(x=>pattern.test(x.k)&&get(x.k)&&!relatedRoutes.has(x.k));
-    let chosen=candidates.find(x=>x.card.querySelector('img'))||candidates[0];if(!chosen){const fallback=[...box.content.querySelectorAll('template[id^=tpl-]')].map(x=>x.id.slice(4)).find(k=>pattern.test(k)&&!relatedRoutes.has(k)&&get(k)?.querySelector('h2,h3,h4'));if(fallback)chosen={k:fallback,card:get(fallback)};}
+    let chosen=preferred&&get(preferred)&&!relatedRoutes.has(preferred)?(candidates.find(x=>x.k===preferred)||{k:preferred,card:get(preferred)}):(candidates.find(x=>x.card.querySelector('img'))||candidates[0]);if(!chosen){const fallback=[...box.content.querySelectorAll('template[id^=tpl-]')].map(x=>x.id.slice(4)).find(k=>pattern.test(k)&&!relatedRoutes.has(k)&&get(k)?.querySelector('h2,h3,h4'));if(fallback)chosen={k:fallback,card:get(fallback)};}
     const target=chosen?get(chosen.k):list;
     const title=chosen?.card.querySelector('h2,h3,h4,strong')||target.querySelector('h2,h3,h4');
     const validImg=e=>e&&e.getAttribute('src')&&!/doctor|bác sĩ|portrait|avatar/i.test((e.getAttribute('alt')||'')+' '+(e.getAttribute('src')||''));const direct=[...chosen?.card.querySelectorAll('img')||[],...target.querySelectorAll('figure img,.page-visual img,.tth-page-media img')].find(validImg);const alternate=[...list.querySelectorAll('img'),...(get('home')?.querySelectorAll('img')||[])].find(e=>validImg(e)&&!e.getAttribute('src').startsWith('data:'));const img=direct||alternate;
@@ -104,12 +104,14 @@ for(const id of BRANDS){
     const figure=image?'<figure><img src="'+esc(image)+'" alt="'+esc(img.getAttribute('alt')||vi)+'" loading="lazy" decoding="async">'+(!direct?'<figcaption>'+bi('Ảnh minh họa','Illustrative image')+'</figcaption>':'')+'</figure>':'';
     const desc=chosen?.card.querySelector('p');
     // Copy actual title/summary/asset only; never imply an individual doctor authored or provides it.
-    const heading=title?title.innerHTML:bi(vi,en);
-    return '<article class="dr-resource-card">'+figure+'<div class="dr-resource-copy"><p class="dr-resource-label">'+bi(vi,en)+'</p><h3>'+heading+'</h3>'+(desc?'<p class="dr-resource-desc">'+esc(desc.textContent.trim().slice(0,130))+'</p>':'')+link(route,'Xem chi tiết','View details')+'</div></article>';
+    const localText=(node,fallbackVi,fallbackEn,limit)=>{if(!node)return bi(esc(fallbackVi),esc(fallbackEn));const v=node.querySelector('[lang="vi"],[data-lang="vi"],.vi')?.textContent?.trim();const e=node.querySelector('[lang="en"],[data-lang="en"],.en')?.textContent?.trim();if(v||e)return bi(esc((v||fallbackVi).slice(0,limit)),esc((e||fallbackEn).slice(0,limit)));return esc((node.textContent||fallbackVi).trim().slice(0,limit));};
+    const clean=localText(title,vi,en,160);
+    return '<article class="dr-resource-card">'+figure+'<div class="dr-resource-copy"><p class="dr-resource-label">'+bi(vi,en)+'</p><h3>'+clean+'</h3>'+(desc?'<p class="dr-resource-desc">'+localText(desc,'Thông tin tham khảo','Reference information',130)+'</p>':'')+link(route,'Xem chi tiết','View details')+'</div></article>';
   };
+  const tthResource=id==='tth'?(n===0||n===4?['care-aesthetics','med-package-1']:n===3?['care-dermatology','med-package-1']:['care-dentistry','med-package-0']):[];
   const related=element('section','dr-panel dr-related','<h2>'+bi('Nội dung liên quan','Related information')+'</h2><p>'+bi('Nội dung tham khảo tại bệnh viện. Thông tin liên quan trực tiếp đến từng bác sĩ cần được xác nhận.','Hospital resources; individual clinician associations require confirmation.')+'</p><div class="dr-resource-grid">'+[
-    relatedCard('services','Dịch vụ chuyên môn','Clinical services',/^(med-service-|specialty-|care-)/),
-    relatedCard('med-packages','Gói khám','Check-up options',/^(med-package-|care-checkup-(?:person|business)$)/),
+    relatedCard('services','Dịch vụ chuyên môn','Clinical services',/^(med-service-|specialty-|care-)/,tthResource[0]),
+    relatedCard('med-packages','Gói khám tham khảo','Hospital check-up options',/^(med-package-|care-checkup-(?:person|business)$)/,tthResource[1]),
     relatedCard('news','Kiến thức sức khỏe','Health articles',/^(article-|news-|tt-health-|np-read-|health-article-)/),
     relatedCard('gallery','Hình ảnh, video','Gallery and videos',/^(gallery-|video-|article-|news-)/)
   ].join('')+'</div>');
