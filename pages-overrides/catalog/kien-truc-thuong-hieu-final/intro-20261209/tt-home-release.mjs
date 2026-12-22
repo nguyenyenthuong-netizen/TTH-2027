@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises';
 export async function applyTtHomepageDesign(input){
- const names=['editorial-home.js','package-home-public.js','editorial.css','interaction.js','carousel.css','carousel.js','specialties-home-public.js','polish-home.js','polish.css','offers-home.js','package-decoration.css','tri-visit-data.js','tri-visit-controls.js','tri-visit-layout.css','specialist-home-visual.css','home-journey.js','home-journey.css','site-contact-consistency.js','home-one-row.js','home-one-row.css','specialty-programme-destinations.js','specialty-programme-destinations.css','health-programmes.js'];
- const [editorial,pkg,layout,tabs,slideCss,slider,specialties,polish,compact,offers,decoration,triData,triControls,triCss,homeVisual,journeyJS,journeyCSS,contactConsistency,oneRowJS,oneRowCSS,programmeJS,programmeCSS,healthProgrammeJS]=await Promise.all(names.map(n=>readFile(new URL(n,import.meta.url),'utf8')));
+ const names=['editorial-home.js','package-home-public.js','editorial.css','interaction.js','carousel.css','carousel.js','specialties-home-public.js','polish-home.js','polish.css','offers-home.js','package-decoration.css','tri-visit-data.js','tri-visit-controls.js','tri-visit-layout.css','specialist-home-visual.css','home-journey.js','home-journey.css','site-contact-consistency.js','home-one-row.js','home-one-row.css','specialty-programme-destinations.js','specialty-programme-destinations.css','health-programmes.js','catalog-audit-20261222.js','capacity-about-20261222.js'];
+ const [editorial,pkg,layout,tabs,slideCss,slider,specialties,polish,compact,offers,decoration,triData,triControls,triCss,homeVisual,journeyJS,journeyCSS,contactConsistency,oneRowJS,oneRowCSS,programmeJS,programmeCSS,healthProgrammeJS,catalogAuditJS,capacityAboutJS]=await Promise.all(names.map(n=>readFile(new URL(n,import.meta.url),'utf8')));
  let s=input.toString('utf8');
  const put=(k,v)=>{
   if(s.split(k).length!==2)throw Error('TTTH homepage marker changed: '+k.slice(0,105));
@@ -18,7 +18,7 @@ export async function applyTtHomepageDesign(input){
  const article='if(homeReading){(homeReading.querySelector(\'.wrap\')||homeReading).innerHTML=readMarkup;}';
  const slot='\nfor(const item of Object.values(DATA)){if(item.contact)';
  put(article,article+'\n'+editorial);
- put(slot,'\n'+pkg+'\n'+specialties+'\n'+polish+'\n'+offers+'\n'+triData+'\n'+programmeJS+'\n'+healthProgrammeJS+slot);
+ put(slot,'\n'+pkg+'\n'+specialties+'\n'+polish+'\n'+offers+'\n'+triData+'\n'+programmeJS+'\n'+healthProgrammeJS+'\n'+catalogAuditJS+'\n'+capacityAboutJS+slot);
  const mapSource='const data=MAPS[site];';
  put(mapSource,"const legacyProgram=r=>/^#med-program-[0-6]$/.test(r||'');const original=MAPS[site];const data=site==='tth'?{...original,groups:original.groups.filter(g=>!legacyProgram(g.route)).map(g=>({...g,children:g.children.filter(c=>!legacyProgram(c.route))})),extras:original.extras.filter(c=>!legacyProgram(c.route))}:original;");
  // The address already appears in the contact row above this map.
