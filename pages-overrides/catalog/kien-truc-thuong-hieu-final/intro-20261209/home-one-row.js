@@ -100,7 +100,7 @@
    for(const details of document.querySelectorAll('header details')){
     if(!/khám\s*&\s*điều trị|khám và điều trị|examination.*treatment|care.*treatment/i.test(details.querySelector('summary')?.textContent||''))continue;
     const drop=details.querySelector('.ck-drop,.g-drop,.ttas-drop,.tt-nav-drop');if(!drop||drop.querySelector('a[href="#offer-programs"],a[href*="page=offer-programs"]'))continue;
-    const a=document.createElement('a');a.href='#offer-programs';a.innerHTML=bi('Chương trình ưu đãi','Special offers')+'<span aria-hidden="true">›</span>';drop.prepend(a);
+    const a=document.createElement('a');a.href='#offer-programs';a.innerHTML=bi('Chương trình ưu đãi','Special offers')+'<span aria-hidden="true">›</span>';drop.append(a);
    }
    for(const track of app.querySelectorAll('.sp-offers-home .sp-offer-grid'))carousel(track,'offers');
   }
