@@ -26,7 +26,13 @@ jobs:
       - name: Verify runtime stack on integrated candidate
         run: python3 .github/qa-specialty-runtime-diagnostics.py _site/kien-truc-thuong-hieu candidate
       - name: Verify all previous and new specialty routes
-        run: python3 pages-overrides/catalog/kien-truc-thuong-hieu-final/intro-20261209/catalog-capacity-gate.py _site/kien-truc-thuong-hieu
+        run: |
+          set +e
+          SP_QA_WIDTHS=1440 python3 -u pages-overrides/catalog/kien-truc-thuong-hieu-final/intro-20261209/catalog-capacity-gate.py _site/kien-truc-thuong-hieu & desktop=$!
+          SP_QA_WIDTHS=390 python3 -u pages-overrides/catalog/kien-truc-thuong-hieu-final/intro-20261209/catalog-capacity-gate.py _site/kien-truc-thuong-hieu & mobile=$!
+          wait "$desktop"; d=$?
+          wait "$mobile"; m=$?
+          test "$d" -eq 0 && test "$m" -eq 0
       - name: Save private visual QA screenshots
         if: always()
         uses: actions/upload-artifact@v4
