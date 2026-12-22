@@ -18,10 +18,15 @@ document.addEventListener('click',event=>{
   const q=new URLSearchParams(location.search),site=q.get('site'),page=q.get('page')||'home',en=q.get('lang')==='en';if(!ids.has(site))return;
   // The late taxonomy render sometimes reinserts an old submenu item.
   for(const details of document.querySelectorAll('header details')){
-   const a=details.querySelector('summary a');if(!a||!['treatment',key].includes(route(a)))continue;
+   const a=details.querySelector('summary a');if(!a)continue;
+   const oldLabel=/^(Khám\s*(?:&|và)\s*điều trị|Examination\s*(?:&|and)\s*treatment|Care\s*(?:&|and)\s*treatment|Consultation\s*(?:&|and)\s*treatment)$/i.test(a.textContent.trim());
+   const categoryRoute=['treatment','med-packages','care-treatment-list',key].includes(route(a));const destinations=[...details.querySelectorAll('div a')].map(route);
+   if(!categoryRoute&&!oldLabel&&!(destinations.includes('med-prices')&&(destinations.includes('offer-programs')||destinations.includes(key))))continue;
    if(route(a)!==key){a.href='#'+key;a.dataset.navRaw='#'+key;a.dataset.nav=key;const u=new URL(location.href);u.searchParams.set('page',key);u.hash='';a.dataset.navUrl=u.href;}
    if(a.textContent.trim()!==title(en))a.textContent=title(en);
    for(const child of details.querySelectorAll('div a'))if(['treatment','med-packages','care-treatment-list','programs'].includes(route(child)))child.remove();
+   const drop=details.querySelector('.ck-drop,.g-drop,.ttas-drop,.tt-nav-drop')||details.querySelector('div');
+   if(drop&&document.getElementById('tpl-offer-programs')&&![...drop.querySelectorAll('a')].some(x=>route(x)==='offer-programs')){const offer=document.createElement('a');offer.href='#offer-programs';offer.dataset.nav='offer-programs';offer.textContent=en?'Special offers':'Chương trình ưu đãi';drop.append(offer)}
   }
   const rail=document.querySelector('nav[data-tth-rail-owned="1"]');if(!rail)return;
   const heading=rail.querySelector('#tth-rail-title');
@@ -38,7 +43,8 @@ document.addEventListener('click',event=>{
  };
  document.addEventListener('DOMContentLoaded',normalize,{once:true});
  window.addEventListener('popstate',normalize);
- const observer=new MutationObserver(normalize);
- observer.observe(document.body||document.documentElement,{childList:true,subtree:true});
+ let scheduled=false;const later=()=>{if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;normalize()})}};
+ const observer=new MutationObserver(later);
+ observer.observe(document.body||document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['href']});
  normalize();
 })();
