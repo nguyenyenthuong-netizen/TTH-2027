@@ -13,7 +13,7 @@
     if(reg()?.byRoute?.[r]?.brand===b)return 'planned';
     if(/^project-specialty-/.test(r)&&r.startsWith('project-specialty-'+b+'-'))return 'planned';
     if(/^med-facility-/.test(r))return 'sample';
-    if(b==='bach'&&/^(?:specialty-[34]|med-service-[34]|med-package-2)$/.test(r))return 'sample';
+    if(b==='bach'&&/^(?:specialty-[34]|clinical-[34]|med-service-[34]|med-package-2)$/.test(r))return 'sample';
     return '';
  };
  function applyFilters(section){
@@ -39,6 +39,17 @@
     const state=current(),el=document.body;
     if(state){if(el.dataset.plannedFacilityPage!==state)el.dataset.plannedFacilityPage=state}
     else if(el.hasAttribute('data-planned-facility-page'))el.removeAttribute('data-planned-facility-page');
+    // Footer builders are legacy global writers: hide contact blocks on unverified routes,
+    // retaining brand navigation and legal footer. Noninteractive status explains why.
+    const footer=document.querySelector('footer');
+    if(footer){
+      let note=footer.querySelector('.planned-contact-notice');
+      if(state){
+        if(!note){note=document.createElement('p');note.className='planned-contact-notice';footer.append(note);}
+        const message=en()?'Appointments are not accepted at this location.':'Cơ sở chưa tiếp nhận đặt khám.';
+        if(note.textContent!==message)note.textContent=message;
+      }else if(note)note.remove();
+    }
     if(!reg()?.brands?.[brand()])return;
     const app=document.getElementById('app');if(!app)return;
     for(const section of app.querySelectorAll('.planned-network:has([data-project-filter])'))applyFilters(section);
