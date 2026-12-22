@@ -28,7 +28,7 @@ const slotHTML=()=>'<section class="dr-panel dr-schedule" id="doctor-demo-schedu
  ['Thứ Hai','Monday'],['Thứ Tư','Wednesday'],['Thứ Sáu','Friday']].map((d,i)=>'<button type="button" data-dr-day="'+i+'" aria-pressed="false">'+bi(...d)+'</button>').join('')+'</div><div class="dr-slots" role="group" aria-label="Chọn giờ / Select time" hidden></div><p class="dr-choice" aria-live="polite">'+bi('Chọn ngày trước để xem các khung giờ mẫu.','Select a day first to see sample times.')+'</p></section>';
 function link(key,v,e,cls='dr-link'){return '<a class="'+cls+'" href="#'+key+'">'+bi(v,e)+'</a>'}
 const placeholder=()=>element('div','dr-placeholder','<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="24" r="12" fill="currentColor" opacity=".18"/><path d="M17 63c2-16 13-24 23-24s21 8 23 24" fill="currentColor" opacity=".18"/></svg><span>'+bi('Chưa có ảnh xác nhận','No verified portrait')+'</span>');
-const photoFrame=(node)=>{const img=node.querySelector('img'); if(!img||/minh họa|illustrat|AI-generated|fictional|sample portrait/i.test(img.alt||'')){node.replaceChildren(placeholder());}else{img.removeAttribute('style');img.classList.add('dr-photo');img.setAttribute('loading','eager');}node.classList.add('dr-photo-frame');};
+const photoFrame=(node)=>{const img=node.querySelector('img'); if(!img){node.replaceChildren(placeholder());}else{img.removeAttribute('style');img.classList.add('dr-photo');img.setAttribute('loading','eager');if(/minh họa|illustrat|AI-generated|fictional|sample portrait/i.test(img.alt||'')){node.classList.add('dr-sample-photo');if(!node.querySelector('.dr-sample-caption'))node.append(element('span','dr-sample-caption',bi('Ảnh minh họa','Illustrative portrait')));}}node.classList.add('dr-photo-frame');};
 for(const id of BRANDS){
  const site=sites[id];if(!site)continue;
  const box=document.createElement('template');box.innerHTML=site.body;
@@ -89,6 +89,7 @@ for(const id of BRANDS){
   for(const h of lead.querySelectorAll('h1,h2,h3'))if(exact&&h.textContent.includes(exact))h.innerHTML=bi('Hồ sơ chuyên môn','Professional profile');
   if(lead===main)main.append(facts);else lead.after(facts);
   if(!archive)facts.insertAdjacentHTML('afterend',slotHTML());
+  for(const a of main.querySelectorAll('a[href="#med-book"],a[href*="page=med-book"]')){if(archive){a.remove();continue}const c=element('button','dr-link dr-local-book',bi('Chọn giờ khám minh họa','Choose sample appointment time'));c.type='button';c.setAttribute('data-dr-local-book','1');a.replaceWith(c);}
   const related=element('section','dr-panel dr-related','<h2>'+bi('Dịch vụ, gói khám và kiến thức sức khỏe','Services, check-up options and health information')+'</h2><div class="dr-actions">'+[['services','Danh mục chuyên môn','Service directory'],['med-packages','Danh mục gói khám','Check-up options'],['news','Bài viết sức khỏe','Health articles'],['gallery','Hình ảnh, video','Gallery and videos']].filter(([k])=>get(k)).map(([k,v,e])=>link(k,v,e)).join('')+'</div><p>'+bi('Danh mục của bệnh viện; thông tin liên quan trực tiếp đến từng bác sĩ cần được xác nhận.','Hospital directory; individual clinician associations require confirmation.')+'</p>');
   main.append(related);
  }
