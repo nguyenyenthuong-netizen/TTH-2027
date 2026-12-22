@@ -73,7 +73,7 @@
   if(id==='tth'||id==='phuc'){
    const guides=[...box.content.querySelectorAll('details')].find(d=>d.querySelector('summary a[href="#guide"]')||d.querySelector('a[data-nav="guide"]'));
    const g=guides?.querySelector('.ck-drop,.g-drop,.ttas-drop,.tt-nav-drop')||guides?.querySelector('div');
-   if(g&&!g.querySelector('a[href="#treatment"]')){const a=document.createElement('a');a.href='#treatment';a.dataset.nav='treatment';a.innerHTML=bi('Hướng dẫn khám và điều trị','Consultation and treatment guidance')+'<span aria-hidden="true">›</span>';g.prepend(a)}
+   if(g&&!g.querySelector('a[href="#treatment"]')){const a=document.createElement('a');a.href='#treatment';a.dataset.nav='treatment';a.innerHTML=bi('Hướng dẫn khám và điều trị','Consultation and treatment guidance')+'<span aria-hidden="true">›</span>';g.append(a)}
   }
   // The current footer lists page links under one corresponding section; package/guide
   // links keep their original routes (filter alias/guide), while the group title follows the header.
