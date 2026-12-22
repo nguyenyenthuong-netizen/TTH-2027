@@ -16,6 +16,7 @@ health_records=[]
 architecture_records=[]
 registry_records=[]
 doctor_records=[]
+icon_records=[]
 errors=[]
 artifacts=Path("artifacts/specialty-catalogue-qa")
 artifacts.mkdir(parents=True,exist_ok=True)
@@ -24,6 +25,11 @@ with sync_playwright() as p:
     for width in [1440,390]:
         page=browser.new_page(viewport={"width":width,"height":900})
         page.on("pageerror",lambda e: (errors.append((page.url,str(e))),print("SP_RUNTIME_ERROR",str(e),flush=True)))
+        def assert_booking_icons(site,route):
+            page.wait_for_timeout(200)
+            icons=page.evaluate("""()=>[...document.querySelectorAll('[data-specialty-book-icon]')].filter(e=>e.offsetWidth&&e.offsetHeight).map(e=>{const b=getComputedStyle(e,'::before'),a=getComputedStyle(e,'::after');const explicit=[...e.querySelectorAll('svg,img,.icon-calendar,.calendar-icon,[data-lucide=calendar]')].filter(x=>!x.parentElement?.closest('svg,img,.icon-calendar,.calendar-icon,[data-lucide=calendar]')&&getComputedStyle(x).display!=='none'&&x.getClientRects().length).length;return {text:e.innerText.trim().slice(0,80),count:(b.content!=='none'&&b.display!=='none'?1:0)+explicit+(/[📅📆🗓]/u.test(e.innerText)?1:0),arrow:a.content!=='none'&&a.display!=='none'}})""")
+            assert icons and all(x["count"]==1 and not x["arrow"] for x in icons),(site,width,route,"duplicate booking icon",icons)
+            icon_records.append({"site":site,"width":width,"route":route,"count":len(icons)})
         for site in ["bach","tri","chau","thao","phuc","tam","tth"]:
             print("SP_QA_SITE",site,width,flush=True)
             page.goto(base+f"?site={site}&page=home&lang=vi",wait_until="domcontentloaded",timeout=90000)
@@ -34,6 +40,7 @@ with sync_playwright() as p:
                 raise
             # Wait for the runtime transformation, not just source HTML.
             page.wait_for_timeout(400)
+            assert_booking_icons(site,"home")
             home=page.evaluate("""()=>{const offer=document.querySelector('main .sp-offers-home');
               return {titles:[...document.querySelectorAll('main h2,main h3')].map(e=>e.innerText.trim()),
               capacity:document.querySelectorAll('main [data-about-clinical],main [data-about-hospital],main .sp26-caplinks').length,
@@ -165,6 +172,11 @@ with sync_playwright() as p:
                 network=page.locator("main .planned-network").first
                 network.wait_for(state="visible",timeout=25000)
                 cards=network.locator(".planned-grid>.planned-card")
+                page.wait_for_timeout(400)
+                assert cards.count()==len(planned[site]) and network.locator(".planned-grid>.planned-card:visible").count()==len(planned[site]),(site,width,"unfiltered planned cards missing")
+                bounds=cards.evaluate_all("""(els)=>els.map(e=>({w:e.getBoundingClientRect().width,cta:e.querySelector("a.loc-action")?.getBoundingClientRect().width||0}))""")
+                assert all(b["w"]>=100 and b["cta"]>=50 for b in bounds),(site,width,"zero-width facility card/action",bounds)
+                assert not network.locator(".planned-grid").evaluate("e=>e.scrollWidth>e.clientWidth+3"),(site,width,"facility grid overflow")
                 rows=cards.evaluate_all("(els)=>els.map(e=>[e.dataset.projectId,e.dataset.projectScope])")
                 assert {k:set(v.split(",")) for k,v in rows}=={k:set(v.split(",")) for k,v in planned[site].items()},(site,width,"wrong project rows",rows)
                 page.locator("main .planned-network").first.screenshot(path=str(artifacts/f"{site}-{width}-facilities.png"),animations="disabled")
@@ -173,6 +185,8 @@ with sync_playwright() as p:
                     assert network.locator(".planned-card:visible").count()==1,(site,width,"facility filter")
                     network.locator('[data-project-filter=specialty]').select_option("all")
                 for key,scope in planned[site].items():
+                    network.locator("[data-project-filter=area]").select_option(key)
+                    assert network.locator(".planned-grid>.planned-card:visible").count()==1,(site,width,key,"area filter")
                     card=network.locator(f'.planned-card[data-project-id="{key}"]')
                     path="project-facility-"+site+"-"+key
                     # Actual route from registry, avoid invented link.
@@ -181,10 +195,12 @@ with sync_playwright() as p:
                     card.locator("a[href='"+target+"']").click()
                     detail=page.locator("main [data-project-facility-detail]")
                     detail.wait_for(state="visible",timeout=25000)
+                    page.locator("body[data-planned-facility-page=planned]").wait_for(state="visible",timeout=25000)
                     assert detail.get_attribute("data-project-state")=="planned",(site,key,"project status")
                     assert set(detail.locator("[data-project-specialty]").evaluate_all("(els)=>els.map(e=>e.dataset.projectSpecialty)"))==set(scope.split(",")),(site,key,"project scope")
                     assert "page="+target[1:] in page.url,(site,key,"wrong project destination",page.url)
                     assert page.locator("body").get_attribute("data-planned-facility-page")=="planned",(site,key,"booking safety absent")
+                    assert page.locator('a[href^="tel:"]:visible,a[href*="med-book"]:visible,a[href*="google.com/maps"]:visible').count()==0,(site,key,"inherited contact/booking visible")
                     assert detail.locator('a[href^="tel:"],a[href*="med-book"]').count()==0,(site,key,"unverified real booking")
                     registry_records.append({"site":site,"width":width,"project":key,"scope":scope})
                     page.goto(base+f"?site={site}&page=facilities&lang=vi",wait_until="domcontentloaded",timeout=90000)
@@ -195,8 +211,12 @@ with sync_playwright() as p:
             page.locator("body[data-dr-route=directory]").wait_for(state="visible",timeout=25000)
             roster=page.locator("main .dr-grid:not(.dr-archive)").first
             roster.wait_for(state="visible",timeout=25000)
+            page.wait_for_timeout(350)
             cols=roster.evaluate("(e)=>getComputedStyle(e).gridTemplateColumns.split(' ').length")
             assert cols==(2 if width==1440 else 1),(site,width,"doctor grid columns",cols)
+            geom=page.evaluate("""()=>{const g=document.querySelector(".dr-grid:not(.dr-archive)"),rail=document.querySelector("[data-tth-rail-owned],.tth-rail-content,.sp-rail");return {rail:!!rail&&!!rail.getClientRects().length,right:!!rail&&rail.getBoundingClientRect().left>=g.getBoundingClientRect().right-3,overflow:document.documentElement.scrollWidth>innerWidth+3}}""")
+            assert not geom["overflow"] and (width!=1440 or geom["rail"] and geom["right"]),(site,width,"doctor utility/overflow",geom)
+            assert_booking_icons(site,"doctors")
             photos=page.locator("main .dr-card:visible .dr-photo-frame").evaluate_all("(els)=>els.map(e=>({ratio:e.offsetWidth/e.offsetHeight,w:e.offsetWidth,img:e.querySelector('img')?getComputedStyle(e.querySelector('img')).objectFit:null}))")
             assert photos and all(abs(x["ratio"]-.8)<.04 and x["w"]>=90 and (x["img"] in [None,"contain"]) for x in photos),(site,width,"doctor portrait geometry",photos)
             page.screenshot(path=str(artifacts/f"{site}-{width}-doctors.png"),animations="disabled")
@@ -207,6 +227,7 @@ with sync_playwright() as p:
                 page.goto(base+f"?site={site}&page={profile[1:]}&lang=vi",wait_until="domcontentloaded",timeout=90000)
                 facts=page.locator("main .dr-facts")
                 facts.wait_for(state="visible",timeout=25000)
+                assert_booking_icons(site,profile)
                 assert page.locator("main .dr-photo-frame").count()==1 and page.locator("main .dr-related").count()==1,(site,width,profile,"profile missing content")
                 photo=page.locator("main .dr-photo-frame").evaluate("(e)=>({ratio:e.offsetWidth/e.offsetHeight,img:e.querySelector('img')?getComputedStyle(e.querySelector('img')).objectFit:null})")
                 assert abs(photo["ratio"]-.8)<.04 and photo["img"] in [None,"contain"],(site,width,profile,"profile deformed photo",photo)
@@ -217,6 +238,7 @@ with sync_playwright() as p:
                     schedule.locator("[data-dr-day]").first.click()
                     assert schedule.locator("[data-dr-time]").count()==3,(site,width,profile,"time selector")
                     schedule.locator("[data-dr-time]").first.click()
+                    assert schedule.locator("form,input,[type=submit]").count()==0,(site,width,profile,"demo must not collect data")
                     assert "Chưa gửi yêu cầu" in schedule.locator(".dr-choice").inner_text(),(site,width,profile,"demo schedule safety")
                 doctor_records.append({"site":site,"width":width,"route":profile,"archive":archive})
                 if profile==profiles[0]:
@@ -255,3 +277,4 @@ print("SPECIALTY_ARCHITECTURE_GATE",json.dumps(architecture_records,ensure_ascii
 
 print("SPECIALTY_REGISTRY_GATE",json.dumps(registry_records,ensure_ascii=False))
 print("SPECIALTY_DOCTOR_GATE",json.dumps(doctor_records,ensure_ascii=False))
+print("SPECIALTY_BOOKING_ICON_GATE",json.dumps(icon_records,ensure_ascii=False))
