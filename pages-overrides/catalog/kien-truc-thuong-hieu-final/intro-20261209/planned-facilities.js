@@ -131,11 +131,11 @@
    // Preserve legitimate card visuals and routes 0–2, remove 3–4 from active directory/menus.
    if(id==='bach'){
      const map={'specialty-0':'ent','specialty-1':'eye','specialty-2':'dental'};
-     const oldExtra=h=>/^#specialty-[34]$/.test(h||'');
+     const oldExtra=h=>/^#?(?:specialty|clinical)-[34]$/.test(h||'');
      for(const root of [home,get('services')?.content,box.content].filter(Boolean)){
        for(const card of root.querySelectorAll('.nb-specialties .tth-showcase-card')){
          const key=(card.getAttribute('data-final-route')||card.querySelector('a[href]')?.getAttribute('href')||'').replace(/^#/,'');
-         if(['specialty-3','specialty-4'].includes(key)){card.remove();continue;}
+         if(oldExtra(key)){card.remove();continue;}
          const spec=map[key];
          if(!spec)continue;
          const title=card.querySelector('h3');
@@ -153,14 +153,17 @@
      }
      // Some navigation resides inside other nested templates.
      for(const t of box.content.querySelectorAll('template')){
-       for(const a of t.content.querySelectorAll('nav a[href],header a[href],details a[href],.ck-drop a[href]'))
-         if(oldExtra(a.getAttribute('href')))a.remove();
+       for(const el of [...t.content.querySelectorAll('[href],[data-final-route],[data-svc-target]')]){
+         if(![el.getAttribute('href'),el.getAttribute('data-final-route'),el.getAttribute('data-svc-target')].some(oldExtra))continue;
+         const card=el.closest('article,.tth-directory-card,.tth-showcase-card,.service-card,.catalogue-card,.sc-card');
+         if(card&&card.querySelectorAll('a[href]').length<=1)card.remove();else el.remove();
+       }
      }
      for(const [key,k] of Object.entries(map)){
        const tpl=get(key);
        if(tpl)tpl.content.prepend(mk('section','loc-section planned-service-scope','<div class="wrap"><header class="loc-heading"><h2>'+bi(specs[k].vi+' theo phạm vi dự án',specs[k].en+' in project scope')+'</h2><p>'+bi(...plannedNotice)+'</p></header>'+anchor(specRoute(id,k),'Xem các dự án có chuyên khoa này','See projects with this specialty')+'</div>'));
      }
-     for(const key of ['specialty-3','specialty-4'])if(get(key))set(key,
+     for(const key of ['specialty-3','specialty-4','clinical-3','clinical-4'])if(get(key))set(key,
        '<section class="loc-section planned-facility-detail" data-project-state="sample"><div class="wrap"><div class="loc-heading"><h2>'+bi('Trang mẫu ngoài phạm vi dự án đã xác nhận','Sample page outside confirmed project scope')+'</h2><p>'+bi('Chuyên khoa này không nằm trong phạm vi các dự án Nguyên Bách hiện hiển thị. Không tiếp nhận đặt khám.','This specialty is not in the current Nguyen Bach project scope. No appointments are accepted.')+'</p></div>'+anchor('services','Về danh mục chuyên khoa','Back to specialties')+'</div></section>',
        'Trang mẫu chuyên khoa','Sample specialty page');
    }
@@ -168,12 +171,13 @@
    // Keep historical routes as safe sample destinations; preserve other legitimate mock service/package cards.
    if(id==='bach'){
       const unsupported=new Set(['med-service-3','med-service-4','med-package-2']);
-      const routeKey=a=>(a.getAttribute('href')||a.getAttribute('data-final-route')||'').replace(/^#/,'');
+      const routeKeys=a=>['href','data-final-route','data-svc-target'].map(k=>(a.getAttribute(k)||'').replace(/^#/,'')).filter(Boolean);
+      const routeKey=a=>routeKeys(a).find(k=>/^med-(service|package)-/.test(k))||'';
       for(const k of ['home','service-catalogue','med-packages','treatment','services']){
         const tpl=get(k);if(!tpl)continue;
         const root=tpl.content;
-        for(const card of [...root.querySelectorAll('[data-final-route]')]){
-          if(unsupported.has(routeKey(card)))card.remove();
+        for(const card of [...root.querySelectorAll('[data-final-route],[data-svc-target]')]){
+          if(routeKeys(card).some(r=>unsupported.has(r))){const owner=card.closest('article,.rt-package,.tth-showcase-card,.pkg-card,.tth-directory-card,.service-card,.catalogue-card,.sc-card');if(owner)owner.remove();else card.remove();}
         }
         for(const a of [...root.querySelectorAll('a[href]')]){
            if(!unsupported.has(routeKey(a)))continue;
