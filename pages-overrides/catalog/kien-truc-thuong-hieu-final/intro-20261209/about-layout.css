@@ -1,0 +1,47 @@
+/* About: the same content lane and an independent 240px utility rail; no home-page selectors. */
+html body[data-about-route] #app#app#app#app#app#app .sp-inner.sp-editorial{display:grid!important;grid-template-columns:minmax(0,1fr) 240px!important;gap:30px!important;align-items:start!important}
+html body[data-about-route] #app#app#app#app#app#app .pagebody:has(>main):has(>[data-tth-rail-owned]){grid-template-columns:minmax(0,1fr) 240px!important;gap:30px!important;align-items:start!important}
+html body[data-about-route] #app#app#app#app#app#app :is(.sp-copy,.pagebody>main){min-width:0!important;max-width:100%!important}
+html body[data-about-route] #app#app#app#app#app#app :is(.sp-rail,[data-tth-rail-owned]){min-width:0!important;max-width:100%!important;align-self:start!important}
+html body[data-about-route] #app#app#app#app#app#app [data-tth-rail-owned]{padding:16px!important}
+html body[data-about-route] #app#app#app#app#app#app :is(main,.sp-copy)>.med-wrap{width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:0!important}
+html body[data-about-route] #app#app#app#app#app#app :is(.ttas-module,[data-about-clinical],[data-about-hospital],.about-brand-intro){width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:0!important;box-sizing:border-box!important}
+html body[data-about-route] #app#app#app#app#app#app :is([data-about-clinical],[data-about-hospital]) :is(.rt-wrap,.wrap){width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:0!important}
+html body[data-about-route] #app#app#app#app#app#app .ttcapacity-identity{grid-template-columns:minmax(0,42%) minmax(0,1fr)!important;align-items:start!important;gap:0!important;min-width:0!important}
+html body[data-about-route] #app#app#app#app#app#app .ttcapacity-photo{height:auto!important;align-self:start!important;justify-content:flex-start!important;min-height:0!important;background:transparent!important}
+html body[data-about-route] #app#app#app#app#app#app .ttcapacity-photo img{height:auto!important;min-height:0!important;max-height:none!important;width:100%!important;aspect-ratio:4/3!important;object-fit:contain!important;object-position:top center!important}
+html body[data-about-route] #app#app#app#app#app#app .ttcapacity-copy{padding:clamp(16px,2vw,26px)!important;align-self:start!important}
+html body[data-about-route] #app#app#app#app#app#app .ttcapacity h2{font-size:clamp(24px,2.7vw,34px)!important;line-height:1.15!important;letter-spacing:-.02em!important}
+html body[data-about-route] #app#app#app#app#app#app .ttcapacity h3{font-size:clamp(18px,1.9vw,24px)!important}
+html body[data-about-route] #app#app#app#app#app#app .ttcapacity-facts{margin:12px 0!important;gap:10px!important}
+html body[data-about-route] #app#app#app#app#app#app .ttcapacity-proof article{padding:20px!important}
+html body[data-about-route] #app#app#app#app#app#app .about-brand-intro{margin:0 0 28px!important;padding:0!important}
+html body[data-about-route] #app#app#app#app#app#app .about-brand-intro .about-intro-grid{display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,1fr)!important;align-items:start!important;gap:24px!important;border:1px solid #dce3e5;border-radius:14px;background:linear-gradient(120deg,var(--sp-paper,#f5f7f9),#fff);overflow:hidden;padding:20px!important}
+html body[data-about-route] #app#app#app#app#app#app .about-brand-intro figure{margin:0!important;width:100%!important;min-width:0!important}
+html body[data-about-route] #app#app#app#app#app#app .about-brand-intro figure img{display:block;width:100%!important;height:auto!important;aspect-ratio:16/9!important;object-fit:contain!important;background:#f6f7f8}
+html body[data-about-route] #app#app#app#app#app#app .about-brand-intro figcaption{padding:6px 8px;font-size:12px;line-height:1.45}
+html body[data-about-route] #app#app#app#app#app#app .about-brand-intro h2{font-size:clamp(24px,3vw,34px)!important;line-height:1.18!important;margin:0 0 10px!important}
+html body[data-about-route] #app#app#app#app#app#app .about-brand-intro p{font-size:15px;line-height:1.55}
+html body[data-about-route] #app#app#app#app#app#app .tth-official-bi[lang="en"]{display:none!important}
+html[lang="en"] body[data-about-route] #app#app#app#app#app#app .tth-official-bi[lang="vi"]{display:none!important}
+html[lang="en"] body[data-about-route] #app#app#app#app#app#app .tth-official-bi[lang="en"]{display:revert!important}
+@media(max-width:900px){
+html body[data-about-route] #app#app#app#app#app#app :is(.sp-inner.sp-editorial,.pagebody){grid-template-columns:minmax(0,1fr)!important;gap:18px!important}
+html body[data-about-route] #app#app#app#app#app#app .sp-inner.sp-editorial > .sp-rail{grid-column:1!important;grid-row:auto!important}
+html body[data-about-route] #app#app#app#app#app#app :is(.ttcapacity-identity,.about-brand-intro .about-intro-grid){grid-template-columns:minmax(0,1fr)!important}
+html body[data-about-route] #app#app#app#app#app#app .about-brand-intro .about-intro-grid{padding:14px!important;gap:14px!important}
+html body[data-about-route] #app#app#app#app#app#app .ttcapacity-photo img{aspect-ratio:16/9!important}
+}
+
+html body[data-about-route] #app#app#app#app#app#app :is(.about-scope-section,.about-network-summary){margin:28px 0!important;padding:0!important;max-width:none!important;width:100%!important}
+html body[data-about-route] #app#app#app#app#app#app :is(.about-scope-grid,.about-project-grid){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important;align-items:stretch!important}
+html body[data-about-route] #app#app#app#app#app#app :is(.about-scope-card,.about-project-item){display:flex!important;flex-direction:column!important;min-width:0!important;border:1px solid #dce3e5;border-radius:12px;overflow:hidden;background:#fff;box-sizing:border-box}
+html body[data-about-route] #app#app#app#app#app#app .about-scope-card>div{display:flex;flex-direction:column;gap:8px;padding:14px;flex:1}
+html body[data-about-route] #app#app#app#app#app#app .about-project-item{padding:16px;gap:6px}
+html body[data-about-route] #app#app#app#app#app#app :is(.about-scope-card,.about-project-item) a{margin-top:auto;align-self:start}
+html body[data-about-route] #app#app#app#app#app#app :is(.about-scope-card,.about-evidence-photo) figure{margin:0!important;width:100%!important}
+html body[data-about-route] #app#app#app#app#app#app :is(.about-scope-card,.about-evidence-photo) img{display:block!important;width:100%!important;height:auto!important;aspect-ratio:16/9!important;object-fit:contain!important;background:#f7f8f9!important}
+html body[data-about-route] #app#app#app#app#app#app .about-source-photo figcaption{font-size:12px;line-height:1.4;padding:6px 8px;color:#526176;background:#f5f7f8}
+html body[data-about-route] #app#app#app#app#app#app .about-intro-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+html body[data-about-route] #app#app#app#app#app#app .about-scope-note{border-left:3px solid var(--sp-brand,#315779);background:var(--sp-paper,#f5f7f8);padding:10px 12px;font-size:13px!important}
+@media(max-width:600px){html body[data-about-route] #app#app#app#app#app#app :is(.about-scope-grid,.about-project-grid){grid-template-columns:minmax(0,1fr)!important}}

@@ -82,7 +82,19 @@ with sync_playwright() as p:
             page.goto(base+f"?site={site}&page=about&lang=vi",wait_until="domcontentloaded",timeout=90000)
             page.locator("main [data-about-clinical]").wait_for(state="visible",timeout=25000)
             page.locator("main [data-about-hospital]").wait_for(state="visible",timeout=25000)
-            records.append({"site":site,"width":width,"home_capacity":0,"about_both":True,"offers_before_package":True})
+            page.locator("body[data-about-route]").wait_for(state="visible",timeout=25000)
+            page.wait_for_timeout(300)
+            about=page.evaluate("""()=>{const a=document.querySelector('main [data-about-hospital]'),b=document.querySelector('main [data-about-clinical]'),lane=a?.closest('.sp-copy')||a?.closest('main'),rail=document.querySelector('#app [data-tth-rail-owned]');const rect=e=>e?.getBoundingClientRect();const l=rect(lane),r=rect(rail);const intro=document.querySelector('main .about-brand-intro');const ph=a?.querySelector('.ttcapacity-photo');return {hospital:document.querySelectorAll('main [data-about-hospital]').length,clinical:document.querySelectorAll('main [data-about-clinical]').length,mainX:l?.left,capX:[rect(a)?.left,rect(b)?.left],railW:r?.width,railRight:r?.left>=l?.right-3,sticky:!!rail&&[rail,rail.parentElement,rail.parentElement?.parentElement].some(e=>e&&getComputedStyle(e).position==='sticky'),overflow:document.documentElement.scrollWidth>innerWidth+3,photos:document.querySelectorAll('main img').length,intro:!!intro,introImage:!!intro?.querySelector('img'),photoBox:ph?{height:rect(ph).height,img:rect(ph.querySelector('img')).height}:null}}""")
+            assert about["hospital"]==1 and about["clinical"]==1 and about["photos"]>=1 and not about["overflow"],(site,width,"about structure",about)
+            assert all(abs(x-about["mainX"])<=8 for x in about["capX"]),(site,width,"uneven About margins",about)
+            if width==1440:
+                assert about["railRight"] and about["sticky"] and abs(about["railW"]-240)<=3,(site,width,"About utility rail width/alignment",about)
+            if site not in ["tth","phuc"]:
+                assert about["intro"] and about["introImage"],(site,width,"About illustration",about)
+            if site=="tth" and about["photoBox"]:
+                assert about["photoBox"]["height"]-about["photoBox"]["img"]<=90,(site,width,"TTH photo panel extra whitespace",about)
+            page.screenshot(path=str(artifacts/f"{site}-{width}-about.png"),animations="disabled")
+            records.append({"site":site,"width":width,"home_capacity":0,"about_both":True,"offers_before_package":True,"about":about})
             # A single service catalogue contains exactly three filters; old list bookmarks
             # open the same catalogue at their relevant filter without changing the detail URLs.
             page.goto(base+f"?site={site}&page=home&lang=vi",wait_until="domcontentloaded",timeout=90000)
