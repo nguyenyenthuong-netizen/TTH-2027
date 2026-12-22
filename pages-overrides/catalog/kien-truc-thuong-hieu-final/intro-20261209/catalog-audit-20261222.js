@@ -66,5 +66,13 @@
    link.setAttribute('onclick',"event.preventDefault();this.closest('.view').scrollIntoView({block:'start'});");
  }
  const hero=get('home').querySelector('.hero');if(hero){const d=document.createElement('p');d.textContent='Đối chiếu danh mục dự án và quy chuẩn kỹ thuật: 22/12/2026 · bản rà soát, chưa thay thế phê duyệt kiến trúc.';hero.append(d);}
+ // Dossier summary cards must land on the matching section, not the clinical-only subset.
+ const dossierRoutes=[['Kiến trúc & hành trình','home'],['Dữ liệu & vận hành','data'],['Kiểm soát y khoa & pháp lý','legal']];
+ for(const [label,target] of dossierRoutes){
+   const card=[...cd.querySelectorAll('.cat-card')].find(x=>x.querySelector('h3')?.textContent.trim()===label);
+   const button=card?.querySelector('button');
+   if(!button||!get(target))throw Error('Missing catalog dossier destination: '+label);
+   button.setAttribute('onclick',"openProfile('"+target+"')");
+ }
  sites.architecture.body=a.innerHTML;sites.catalog.body=c.innerHTML;
 })(DATA);
