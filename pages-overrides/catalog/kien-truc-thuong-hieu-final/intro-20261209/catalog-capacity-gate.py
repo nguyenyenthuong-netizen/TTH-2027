@@ -263,7 +263,11 @@ with sync_playwright() as p:
                 visible_desc=page.locator("main .dr-resource-desc").all_inner_texts()
                 assert not any("Ảnh minh họa AI" in x and "AI-generated illustration" in x for x in visible_desc),(site,width,profile,"mixed language caption",visible_desc)
                 if site=="tth":
-                    n=int(profile.split("-")[-1]); expected=("#care-aesthetics","#med-package-1") if n in [0,4] else (("#care-dermatology","#med-package-1") if n==3 else ("#care-dentistry","#med-package-0"))
+                    n=int(profile.split("-")[-1])
+                    if n==0:
+                        assert "Bác sĩ chuyên khoa I" in facts.inner_text() and "Bác sĩ chuyên khoa II" not in facts.inner_text(),(site,width,"Hoàng Tiến Hải credential not verified CKI")
+                        assert "BS.CKII Hoàng Tiến Hải" not in page.locator("main").inner_text(),(site,width,"old doctor heading remains")
+                    expected=("#care-aesthetics","#med-package-1") if n in [0,4] else (("#care-dermatology","#med-package-1") if n==3 else ("#care-dentistry","#med-package-0"))
                     assert related_paths[:2]==list(expected),(site,width,profile,"wrong specialty resource",related_paths)
                 assert page.locator("main .dr-resource-card").count()>=3 and page.locator("main .dr-resource-card img").count()==page.locator("main .dr-resource-card").count(),(site,width,profile,"illustrated related content missing")
                 assert page.locator("main .dr-photo-frame").count()==1 and page.locator("main .dr-related").count()==1,(site,width,profile,"profile missing content")

@@ -5,9 +5,12 @@ const BRANDS=['bach','tri','chau','thao','tam','phuc','tth'];
 const bi=(v,e)=>'<span class="tth-official-bi" lang="vi">'+v+'</span><span class="tth-official-bi" lang="en">'+e+'</span>';
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const element=(tag,cls,html='')=>{const n=document.createElement(tag);n.className=cls;n.innerHTML=html;return n;};
+// Hoàng Tiến Hải: official TTH Hospital profile (current listing, BSCKI), TTH Group appointment 15/01/2024.
+// https://www.tthhospital.vn/bac-si/11/bscki-hoang-tien-hai
+// https://tthgroup.vn/tin-tuc-su-kien/bo-nhiem-giam-doc-chuyen-mon-benh-vien-rhm-ptthtm-thai-thuong-hoang
 const known={
  tth:[
- ['BS.CKII','Bác sĩ chuyên khoa II','Specialist doctor level II','Ngoại khoa và Phẫu thuật tạo hình thẩm mỹ','Surgery and aesthetic plastic surgery','Giám đốc chuyên môn','Medical director'],
+ ['BS.CKI','Bác sĩ chuyên khoa I','Specialist doctor level I','Ngoại khoa và Phẫu thuật tạo hình thẩm mỹ','Surgery and aesthetic plastic surgery','Giám đốc chuyên môn','Medical director'],
  ['ThS.BS.','Thạc sĩ, Bác sĩ','Master of Science, Doctor','Răng Hàm Mặt, chuyên sâu Implant','Dentistry; implants'],
  ['ThS.BS.','Thạc sĩ, Bác sĩ','Master of Science, Doctor','Chỉnh nha','Orthodontics','Trưởng khoa Chỉnh nha','Head of Orthodontics'],
  ['BS.CKI','Bác sĩ chuyên khoa I','Specialist doctor level I','Da liễu','Dermatology'],
