@@ -14,13 +14,16 @@ service_records=[]
 package_records=[]
 health_records=[]
 architecture_records=[]
+registry_records=[]
+doctor_records=[]
+errors=[]
 artifacts=Path("artifacts/specialty-catalogue-qa")
 artifacts.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as p:
     browser=p.chromium.launch(channel="chrome",headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
     for width in [1440,390]:
         page=browser.new_page(viewport={"width":width,"height":900})
-        page.on("pageerror",lambda e: print("SP_RUNTIME_ERROR",str(e),flush=True))
+        page.on("pageerror",lambda e: (errors.append((page.url,str(e))),print("SP_RUNTIME_ERROR",str(e),flush=True)))
         for site in ["bach","tri","chau","thao","phuc","tam","tth"]:
             print("SP_QA_SITE",site,width,flush=True)
             page.goto(base+f"?site={site}&page=home&lang=vi",wait_until="domcontentloaded",timeout=90000)
@@ -154,6 +157,71 @@ with sync_playwright() as p:
                 page.goto(base+f"?site={site}&page=treatment&lang=vi",wait_until="domcontentloaded",timeout=90000)
                 page.locator("main h2").filter(has_text="Hồ sơ cần mang theo").wait_for(state="visible",timeout=20000)
                 assert page.locator("main [data-service-catalogue]").count()==0,(site,width,"patient guidance replaced")
+
+            # Planned project registry: 13 actual branch routes, scope and no intake.
+            planned={"bach": {"quang-ngai":"dental,eye,ent","kon-tum":"dental,eye,ent","binh-phuoc":"dental,eye,ent","nam-dinh":"dental,eye,ent","ha-nam":"dental,eye,ent","uong-bi":"dental,eye,ent","tra-vinh":"dental,eye,ent","cao-bang":"dental,eye,ent","binh-thuan":"dental,eye,ent","soc-trang":"dental,eye,ent"},"thao":{"thanh-hoa":"dental,ent","dong-ha":"dental,ent,derm,aesthetic"},"chau":{"dong-ha":"eye,endocrine"}}
+            if site in planned:
+                page.goto(base+f"?site={site}&page=facilities&lang=vi",wait_until="domcontentloaded",timeout=90000)
+                network=page.locator("main .planned-network").first
+                network.wait_for(state="visible",timeout=25000)
+                cards=network.locator(".planned-grid>.planned-card")
+                rows=cards.evaluate_all("(els)=>els.map(e=>[e.dataset.projectId,e.dataset.projectScope])")
+                assert {k:set(v.split(",")) for k,v in rows}=={k:set(v.split(",")) for k,v in planned[site].items()},(site,width,"wrong project rows",rows)
+                page.locator("main .planned-network").first.screenshot(path=str(artifacts/f"{site}-{width}-facilities.png"),animations="disabled")
+                if site=="thao":
+                    network.locator('[data-project-filter=specialty]').select_option("derm")
+                    assert network.locator(".planned-card:visible").count()==1,(site,width,"facility filter")
+                    network.locator('[data-project-filter=specialty]').select_option("all")
+                for key,scope in planned[site].items():
+                    card=network.locator(f'.planned-card[data-project-id="{key}"]')
+                    path="project-facility-"+site+"-"+key
+                    # Actual route from registry, avoid invented link.
+                    target=card.locator("a[href^='#project-facility-']").get_attribute("href")
+                    assert target,(site,key,"missing project link")
+                    card.locator("a[href='"+target+"']").click()
+                    detail=page.locator("main [data-project-facility-detail]")
+                    detail.wait_for(state="visible",timeout=25000)
+                    assert detail.get_attribute("data-project-state")=="planned",(site,key,"project status")
+                    assert set(detail.locator("[data-project-specialty]").evaluate_all("(els)=>els.map(e=>e.dataset.projectSpecialty)"))==set(scope.split(",")),(site,key,"project scope")
+                    assert "page="+target[1:] in page.url,(site,key,"wrong project destination",page.url)
+                    assert page.locator("body").get_attribute("data-planned-facility-page")=="planned",(site,key,"booking safety absent")
+                    assert detail.locator('a[href^="tel:"],a[href*="med-book"]').count()==0,(site,key,"unverified real booking")
+                    registry_records.append({"site":site,"width":width,"project":key,"scope":scope})
+                    page.goto(base+f"?site={site}&page=facilities&lang=vi",wait_until="domcontentloaded",timeout=90000)
+                    network.wait_for(state="visible",timeout=25000)
+
+            # Restore every doctor's directory and detail profile, not only a first sample.
+            page.goto(base+f"?site={site}&page=doctors&lang=vi",wait_until="domcontentloaded",timeout=90000)
+            page.locator("body[data-dr-route=directory]").wait_for(state="visible",timeout=25000)
+            roster=page.locator("main .dr-grid:not(.dr-archive)").first
+            roster.wait_for(state="visible",timeout=25000)
+            cols=roster.evaluate("(e)=>getComputedStyle(e).gridTemplateColumns.split(' ').length")
+            assert cols==(2 if width==1440 else 1),(site,width,"doctor grid columns",cols)
+            photos=page.locator("main .dr-card:visible .dr-photo-frame").evaluate_all("(els)=>els.map(e=>({ratio:e.offsetWidth/e.offsetHeight,w:e.offsetWidth,img:e.querySelector('img')?getComputedStyle(e.querySelector('img')).objectFit:null}))")
+            assert photos and all(abs(x["ratio"]-.8)<.04 and x["w"]>=90 and (x["img"] in [None,"contain"]) for x in photos),(site,width,"doctor portrait geometry",photos)
+            page.screenshot(path=str(artifacts/f"{site}-{width}-doctors.png"),animations="disabled")
+            profiles=page.locator("main .dr-card .dr-actions a[href^='#med-doctor-']").evaluate_all("(els)=>[...new Set(els.map(e=>e.getAttribute('href')))]")
+            count={"bach":3,"tri":2,"chau":2,"thao":2,"phuc":5,"tam":2,"tth":6}[site]
+            assert len(profiles)==count,(site,width,"lost doctor profiles",profiles)
+            for profile in profiles:
+                page.goto(base+f"?site={site}&page={profile[1:]}&lang=vi",wait_until="domcontentloaded",timeout=90000)
+                facts=page.locator("main .dr-facts")
+                facts.wait_for(state="visible",timeout=25000)
+                assert page.locator("main .dr-photo-frame").count()==1 and page.locator("main .dr-related").count()==1,(site,width,profile,"profile missing content")
+                photo=page.locator("main .dr-photo-frame").evaluate("(e)=>({ratio:e.offsetWidth/e.offsetHeight,img:e.querySelector('img')?getComputedStyle(e.querySelector('img')).objectFit:null})")
+                assert abs(photo["ratio"]-.8)<.04 and photo["img"] in [None,"contain"],(site,width,profile,"profile deformed photo",photo)
+                archive=site=="phuc" and profile=="#med-doctor-1"
+                schedule=page.locator("main .dr-schedule")
+                assert schedule.count()==(0 if archive else 1),(site,width,profile,"duplicate or missing schedule")
+                if not archive:
+                    schedule.locator("[data-dr-day]").first.click()
+                    assert schedule.locator("[data-dr-time]").count()==3,(site,width,profile,"time selector")
+                    schedule.locator("[data-dr-time]").first.click()
+                    assert "Chưa gửi yêu cầu" in schedule.locator(".dr-choice").inner_text(),(site,width,profile,"demo schedule safety")
+                doctor_records.append({"site":site,"width":width,"route":profile,"archive":archive})
+                if profile==profiles[0]:
+                    page.screenshot(path=str(artifacts/f"{site}-{width}-doctor-profile.png"),animations="disabled")
+
             service_records.append({"site":site,"width":width,"filters":3,"package_alias":True,"distinct_content":True})
         # The three dossier cards must be tested through actual clicks, not just matching hrefs.
         for label,route in [("Kiến trúc & hành trình","home"),("Dữ liệu & vận hành","data"),("Kiểm soát y khoa & pháp lý","legal")]:
@@ -175,6 +243,7 @@ with sync_playwright() as p:
                 architecture_records.append(brand)
         page.close()
     browser.close()
+assert not errors,("browser runtime errors",errors)
 print("CATALOG_CAPACITY_GATE",json.dumps(records,ensure_ascii=False))
 print("CATALOG_DOSSIER_LINK_GATE",json.dumps(dossier_records,ensure_ascii=False))
 
@@ -183,3 +252,6 @@ print("SPECIALTY_SERVICE_FILTER_GATE",json.dumps(service_records,ensure_ascii=Fa
 print("SPECIALTY_PACKAGE_DETAIL_GATE",json.dumps(package_records,ensure_ascii=False))
 print("SPECIALTY_HEALTH_ALIAS_GATE",json.dumps(health_records,ensure_ascii=False))
 print("SPECIALTY_ARCHITECTURE_GATE",json.dumps(architecture_records,ensure_ascii=False))
+
+print("SPECIALTY_REGISTRY_GATE",json.dumps(registry_records,ensure_ascii=False))
+print("SPECIALTY_DOCTOR_GATE",json.dumps(doctor_records,ensure_ascii=False))
