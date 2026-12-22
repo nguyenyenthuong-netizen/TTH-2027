@@ -127,6 +127,17 @@ delete window.tthHealthProgrammeSource;
    const anchor=ordered.find(el=>el!==pack&&el.matches('section')&&
       [...el.querySelectorAll('h2')].some(h=>/đội ngũ bác sĩ|đội ngũ chuyên gia|về bệnh viện|giới thiệu bệnh viện|clinicians|our doctors|about the hospital/i.test(h.textContent)));
    if(anchor&&ordered.indexOf(anchor)<ordered.indexOf(pack)){anchor.before(section,pack)}else pack.before(section);
+   if(id==='tth'){
+     // The previous editorial Dimo banner is nested inside ttlux-below instead of a direct child.
+     // Its confirmed detail route is retained by this single offer carousel.
+     for(const old of shell.querySelectorAll('#tt-offer-view,.ttas-promos.ttprogram'))if(!section.contains(old))old.remove();
+     for(const wrapper of shell.querySelectorAll('.ttlux-below'))if(!wrapper.querySelector('h1,h2,h3,p,img,video,a,button,form'))wrapper.remove();
+     // Retain the independent health-event catalogue and its home section.
+     for(const stale of [...shell.children])if(stale!==section&&stale.matches('section.un-section')){
+       const heading=stale.querySelector('h2')?.textContent.replace(/\s+/g,' ').trim()||'';
+       if(/^Chương trình và ưu đãi\s*(?:Programmes and offers)?$/i.test(heading)&&!stale.querySelector('a[href="#health-programs"]'))stale.remove();
+     }
+   }
    set('offer-programs','<div class="med-wrap"><p class="health-program-notice">'+notice+'</p><section class="rt-section rt-packages sp-offers-directory"'+tone+'><div class="rt-package-grid sp-offer-grid">'+items.join('')+'</div></section>'+link('programs','Xem thông tin ưu đãi đã công bố','View confirmed programme information','spoffer-link')+'</div>','Chương trình ưu đãi','Special offers');
    for(const menu of box.content.querySelectorAll('details')){const sum=menu.querySelector('summary')?.textContent||'';if(!/khám\s*&\s*điều trị|khám và điều trị|examination.*treatment|care.*treatment/i.test(sum))continue;const drop=menu.querySelector('.ck-drop,.g-drop,.ttas-drop,.tt-nav-drop')||menu.querySelector('div');if(drop&&!drop.querySelector('a[href="#offer-programs"]'))drop.insertAdjacentHTML('beforeend',link('offer-programs','Chương trình ưu đãi','Special offers'));}
    d.body=box.innerHTML;

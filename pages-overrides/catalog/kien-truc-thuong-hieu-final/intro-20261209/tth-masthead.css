@@ -1,0 +1,21 @@
+#app .tth-mast-v3{background:linear-gradient(110deg,#f8f5ef 0%,#f8f5f3 52%,#f1eaf2 100%);border-bottom:1px solid #e0d5e1;color:#35233d}
+#app .tth-mast-v3-wrap{width:min(1600px,calc(100% - 8vw));margin:0 auto;padding:clamp(20px,3.1vw,54px) 0;display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);align-items:center;gap:clamp(20px,3.2vw,55px)}
+html body.portal-site #app#app .tth-mast-v3 .tth-mast-v3-brand{margin:0 0 16px!important;padding-left:11px;border-left:3px solid #ae8650;color:#7a5633!important;font:700 clamp(11px,.9vw,14px)/1.35 system-ui!important;letter-spacing:.10em}
+html body.portal-site #app#app #tth-mast-v3-title{color:#452950!important;font:600 clamp(32px,3.35vw,64px)/1.05 Georgia,'Times New Roman',serif!important;letter-spacing:-.04em;margin:0 0 16px!important;text-wrap:balance}
+html body.portal-site #app#app .tth-mast-v3 .tth-mast-v3-desc{color:#54465a!important;font:400 clamp(15px,1.18vw,19px)/1.5 system-ui!important;margin:0 0 20px!important;max-width:53ch}
+html body.portal-site #app#app .tth-mast-v3 .tth-mast-v3-search{display:flex;align-items:center;gap:9px;background:#fff!important;border:1px solid #d4c3d7!important;border-radius:7px;width:min(100%,680px);margin:0 0 13px;padding:11px 14px;color:#4a3256!important;font:500 clamp(13px,1vw,16px)/1.3 system-ui!important;text-align:left;cursor:pointer}
+#app .tth-mast-v3-search svg{flex:none}
+#app .tth-mast-v3-search strong{margin-left:auto;white-space:nowrap}
+html body.portal-site #app#app .tth-mast-v3 .tth-mast-v3-book{display:inline-flex;align-items:center;gap:10px;background:#4b2a60!important;color:#fff!important;border:1px solid #4b2a60;text-decoration:none!important;border-radius:6px;padding:11px 17px;font:650 15px/1.35 system-ui!important}
+#app .tth-mast-v3-figure{min-width:0;margin:0}
+#app .tth-mast-v3-frame{aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:9px;background:#e7dfe9;isolation:isolate;touch-action:pan-y pinch-zoom}
+html body.portal-site #app#app .tth-mast-v3-frame>img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover!important;opacity:0;transition:opacity .35s ease;pointer-events:none}
+html body.portal-site #app#app .tth-mast-v3-frame>img.shown{opacity:1}
+html body.portal-site #app#app .tth-mast-v3-figure>figcaption{margin:6px 0 0!important;color:#53465a!important;font:400 12px/1.35 system-ui!important;min-height:2.7em}
+#app .tth-mast-v3-control{position:absolute;z-index:1;right:11px;bottom:11px;display:flex;align-items:center;gap:4px;padding:4px 6px;border:1px solid #fff9;border-radius:999px;background:#ffffffe9;color:#3f264d;box-shadow:0 1px 7px #0003}
+html body.portal-site #app#app .tth-mast-v3-control>button{width:34px;height:34px;border:0!important;margin:0;padding:0!important;border-radius:50%;background:transparent!important;color:#3f264d!important;font:700 18px/1 system-ui!important;cursor:pointer}
+#app .tth-mast-v3-control>output{font:650 12px/1 system-ui;min-width:32px;text-align:center}
+#app .tth-mast-v3 :is(a,button):focus-visible{outline:2px solid #674073;outline-offset:3px}
+@media(max-width:760px){#app .tth-mast-v3-wrap{width:calc(100% - 32px);grid-template-columns:minmax(0,1fr);gap:17px;padding:23px 0 8px}}
+@media(max-width:370px){#app .tth-mast-v3-search strong{display:none}}
+@media(prefers-reduced-motion:reduce){html body.portal-site #app#app .tth-mast-v3-frame>img{transition:none}}
