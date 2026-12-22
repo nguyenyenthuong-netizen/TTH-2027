@@ -34,7 +34,9 @@
        const value=en()?opt.dataset.en:opt.dataset.vi;if(opt.textContent!==value)opt.textContent=value;
     }
  }
+ let lastRoute='';
  function sync(){
+
     queued=false;
     const state=current(),el=document.body;
     if(state){if(el.dataset.plannedFacilityPage!==state)el.dataset.plannedFacilityPage=state}
@@ -50,9 +52,28 @@
         if(note.textContent!==message)note.textContent=message;
       }else if(note)note.remove();
     }
-    if(!reg()?.brands?.[brand()])return;
+    if(!reg()?.brands?.[brand()]){for(const rail of document.querySelectorAll('nav[data-planned-rail]')){rail.removeAttribute('data-planned-rail');rail.querySelector('.planned-rail-content')?.remove();}lastRoute=brand()+'/'+route();return;}
     const app=document.getElementById('app');if(!app)return;
     for(const section of app.querySelectorAll('.planned-network:has([data-project-filter])'))applyFilters(section);
+    const signature=brand()+'/'+route();
+    const detail=state&&app.querySelector('.planned-facility-detail');
+    if(signature!==lastRoute){
+       lastRoute=signature;
+       if(detail&&/^project-facility-/.test(route()))window.scrollTo({top:0,left:0,behavior:'instant'});
+    }
+    for(const rail of document.querySelectorAll('nav[data-tth-rail-owned]')){
+      let block=rail.querySelector(':scope > .planned-rail-content');
+      if(!detail){if(block)block.remove();rail.removeAttribute('data-planned-rail');continue;}
+      rail.dataset.plannedRail='1';
+      const sig=signature+'/'+(en()?'en':'vi');
+      if(block?.dataset.plannedRailSig===sig)continue;
+      if(!block){block=document.createElement('div');block.className='planned-rail-content';rail.append(block);}
+      block.dataset.plannedRailSig=sig;block.replaceChildren();
+      const title=document.createElement('h3');title.textContent=en()?'Project scope':'Phạm vi dự án';block.append(title);
+      const chips=detail.querySelector('.planned-scope .loc-chips');
+      if(chips)block.append(chips.cloneNode(true));
+      const back=document.createElement('a');back.href='#facilities';back.className='planned-rail-back';back.textContent=en()?'Back to locations':'Về hệ thống cơ sở';block.append(back);
+    }
  }
  let queued=false;const later=()=>{if(!queued){queued=true;requestAnimationFrame(sync)}};
  document.addEventListener('change',e=>{
