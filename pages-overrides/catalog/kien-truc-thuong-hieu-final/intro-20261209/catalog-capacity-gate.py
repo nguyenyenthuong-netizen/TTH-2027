@@ -249,7 +249,7 @@ with sync_playwright() as p:
                 if not archive:
                     assert schedule.locator("[data-dr-time]").count()==3 and schedule.locator("[data-dr-time]").first.is_visible(),(site,width,profile,"initial demo day not visible")
                     before=schedule.locator("[data-dr-time]").all_inner_texts()
-                    schedule.locator("[data-dr-day]").nth(1).click()
+                    schedule.locator("button[data-dr-day]").nth(1).click()
                     assert schedule.locator("[data-dr-time]").count()==3 and schedule.locator("[data-dr-time]").all_inner_texts()!=before,(site,width,profile,"time selector does not change")
                     schedule.locator("[data-dr-time]").first.click()
                     assert schedule.locator("form,input,[type=submit]").count()==0,(site,width,profile,"demo must not collect data")
