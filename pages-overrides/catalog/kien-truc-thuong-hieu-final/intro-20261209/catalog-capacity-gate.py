@@ -1,5 +1,5 @@
 """Browser release gate for the approved section placement and dossier."""
-import functools, http.server, json, sys, threading
+import functools, http.server, json, os, sys, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root=Path(sys.argv[1]).resolve()
@@ -22,7 +22,7 @@ artifacts=Path("artifacts/specialty-catalogue-qa")
 artifacts.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as p:
     browser=p.chromium.launch(channel="chrome",headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
-    for width in [1440,390]:
+    for width in [int(x) for x in os.getenv('SP_QA_WIDTHS','1440,390').split(',')]:
         page=browser.new_page(viewport={"width":width,"height":900})
         page.on("pageerror",lambda e: (errors.append((page.url,str(e))),print("SP_RUNTIME_ERROR",str(e),flush=True)))
         def assert_booking_icons(site,route):
@@ -241,6 +241,11 @@ with sync_playwright() as p:
                 assert facts.get_by_role("heading",name="Chuyên môn và kinh nghiệm",exact=True).count()==1,(site,width,profile,"facts heading")
                 related_paths=page.locator("main .dr-resource-card a.dr-link").evaluate_all("(els)=>els.map(e=>e.getAttribute('href'))")
                 assert len(related_paths)==len(set(related_paths)) and all(related_paths),(site,width,profile,"repeated related destination",related_paths)
+                visible_desc=page.locator("main .dr-resource-desc").all_inner_texts()
+                assert not any("Ảnh minh họa AI" in x and "AI-generated illustration" in x for x in visible_desc),(site,width,profile,"mixed language caption",visible_desc)
+                if site=="tth":
+                    n=int(profile.split("-")[-1]); expected=("#care-aesthetics","#med-package-1") if n in [0,4] else (("#care-dermatology","#med-package-1") if n==3 else ("#care-dentistry","#med-package-0"))
+                    assert related_paths[:2]==list(expected),(site,width,profile,"wrong specialty resource",related_paths)
                 assert page.locator("main .dr-resource-card").count()>=3 and page.locator("main .dr-resource-card img").count()==page.locator("main .dr-resource-card").count(),(site,width,profile,"illustrated related content missing")
                 assert page.locator("main .dr-photo-frame").count()==1 and page.locator("main .dr-related").count()==1,(site,width,profile,"profile missing content")
                 photo=page.locator("main .dr-photo-frame").evaluate("(e)=>({ratio:e.offsetWidth/e.offsetHeight,img:e.querySelector('img')?getComputedStyle(e.querySelector('img')).objectFit:null})")
