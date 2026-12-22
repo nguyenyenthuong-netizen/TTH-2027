@@ -67,7 +67,12 @@ with sync_playwright() as p:
             # open the same catalogue at their relevant filter without changing the detail URLs.
             page.goto(base+f"?site={site}&page=home&lang=vi",wait_until="domcontentloaded",timeout=90000)
             mainmenu=page.locator('header summary a').filter(has_text="Dịch vụ & Gói khám")
-            assert mainmenu.count()==1,(site,width,"single catalogue menu missing")
+            try:
+                mainmenu.wait_for(state="attached",timeout=10000)
+            except Exception:
+                print("SP_MENU_DIAG",site,width,page.locator("header summary a").evaluate_all("(els)=>els.map(a=>[a.innerText,a.textContent,a.getAttribute('href')])"),flush=True)
+                raise
+            assert mainmenu.count()==1,(site,width,"single catalogue menu missing",mainmenu.count())
             assert "service-catalogue" in (mainmenu.get_attribute("href") or ""),(site,width,"menu route")
             if width==1440:
                 mainmenu.click()
