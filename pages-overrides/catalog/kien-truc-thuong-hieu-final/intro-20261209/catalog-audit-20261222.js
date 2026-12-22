@@ -45,7 +45,7 @@
    const clinical=id!=='elder';
    add(get(id),'<h3>Hồ sơ Marketing và yêu cầu website</h3>'+table(['Hạng mục','Nội dung cần có'],[
       ['Vai trò trong kiến trúc',p[0]],['Đối tượng mục tiêu',p[1]],['Trụ cột nội dung',p[2]],['Hành trình người dùng',p[3]],
-      ['Danh mục trang',clinical?'Trang chủ; Về chúng tôi; '+(id==='bach'||id==='tam'?'Hệ thống cơ sở; ':'')+'Chuyên khoa; Dịch vụ; Bác sĩ; Ưu đãi; Gói khám; Chương trình; Kiến thức sức khỏe; Hướng dẫn; Liên hệ.':'Trang chủ; Giới thiệu; Chăm sóc; Dinh dưỡng; Vận động; Phòng ở; Đội ngũ; An toàn; Mức phí; Quyền lợi; Tin tức; Liên hệ.'],
+      ['Danh mục trang',clinical?'Trang chủ; Về chúng tôi; '+(id==='bach'||id==='tam'?'Hệ thống cơ sở; ':'')+'Chuyên khoa; Dịch vụ & Gói khám (Dịch vụ, kỹ thuật y khoa; Gói khám, tầm soát; Liệu trình điều trị, chăm sóc); Bác sĩ; Ưu đãi; Chương trình; Kiến thức sức khỏe; Hướng dẫn; Liên hệ.':'Trang chủ; Giới thiệu; Chăm sóc; Dinh dưỡng; Vận động; Phòng ở; Đội ngũ; An toàn; Mức phí; Quyền lợi; Tin tức; Liên hệ.'],
       ['Dữ liệu và liên thông',clinical?'Mã thương hiệu, cơ sở, chuyên khoa, dịch vụ, bác sĩ và lịch khám; CMS duyệt y khoa; HIS/CRM chỉ tích hợp sau nghiệm thu.':'Mã cơ sở, hình thức chăm sóc, loại phòng, quy trình tư vấn, phân quyền và đồng ý xử lý dữ liệu.'],
       ['Đo lường','Lượt truy cập theo nguồn, tỷ lệ chuyển đổi hợp lệ, phản hồi và tình trạng xử lý; không dùng số liệu mô phỏng làm kết quả thật.'],
       ['Nghiệm thu','Đúng nhận diện, nội dung và ngôn ngữ; trang đích không sai thương hiệu; không thiếu hình ảnh, chồng lấn hoặc méo hình; kiểm thử bằng thiết bị thật và biên bản nghiệp vụ.']
@@ -54,11 +54,18 @@
  add(get('data'),'<h3>Quy chuẩn dữ liệu nội dung và điều hướng</h3>'+table(['Đối tượng','Nguồn chuẩn và liên kết'],[
   ['Cơ sở – chuyên khoa','Mã cơ sở và mã chuyên khoa duy nhất; quan hệ nhiều–nhiều. Mastersite tổng hợp; microsite lọc theo cơ sở. Trạng thái dự kiến không cho đặt khám.'],
   ['Bác sĩ – lịch khám','Học hàm/học vị, chuyên khoa, cơ sở, bài viết/video/dịch vụ liên quan; thời gian khả dụng theo ngày và giờ; dữ liệu minh họa không nhận đặt lịch.'],
+  ['Dịch vụ & Gói khám','Một danh mục; ba bộ lọc: Dịch vụ, kỹ thuật y khoa; Gói khám, tầm soát; Liệu trình điều trị, chăm sóc. Mỗi nội dung có mã và trang đích; không lặp mục điều hướng.'],
   ['Ưu đãi – gói khám','Mỗi ưu đãi có trang chi tiết, phạm vi áp dụng, giá và điều kiện được duyệt. Ưu đãi nằm trên gói khám; giá minh họa tách khỏi công bố chính thức.'],
   ['Chương trình sức khỏe – cộng đồng','Danh mục và trang chi tiết; trạng thái đã/đang/sắp diễn ra theo thời điểm Việt Nam. Không trộn với ưu đãi. Nội dung trang chủ phải dẫn tới trang đích tương ứng.'],
   ['Điều hướng và ngôn ngữ','Mỗi liên kết giữ thương hiệu và ngữ cảnh cơ sở; URL ổn định, breadcrumb, quay lại danh mục; nhãn VN/EN không lẫn nội dung. Không truyền thông tin nhạy cảm qua URL.'],
   ['Phát hành','Phiên bản mockup để duyệt bố cục, chưa phải vận hành khám chữa bệnh. Đối chiếu pháp lý, y khoa, dữ liệu thật, bảo mật và tích hợp trước phát hành chính thức.']
  ]));
+ // Keep the one category and three filters consistent across each specialty's technical profile.
+ for(const id of ['bach','tri','chau','thao','phuc','tam','tth']){
+   const view=get(id);if(!view)continue;
+   change(view,'Chuyên khoa; Dịch vụ; Bác sĩ; Ưu đãi; Gói khám;','Chuyên khoa; Dịch vụ & Gói khám (Dịch vụ, kỹ thuật y khoa; Gói khám, tầm soát; Liệu trình điều trị, chăm sóc); Bác sĩ; Ưu đãi;');
+   add(view,'<h3>Kiến trúc danh mục Dịch vụ &amp; Gói khám</h3><p>Một danh mục chung, gồm ba bộ lọc: Dịch vụ, kỹ thuật y khoa; Gói khám, tầm soát; Liệu trình điều trị, chăm sóc. Mỗi nội dung có trang chi tiết tương ứng; đường dẫn chi tiết đã có được giữ hoặc chuyển tiếp đến trang tương ứng. Chương trình ưu đãi, chương trình sức khỏe, chuyên khoa và hướng dẫn thăm khám vẫn là các nội dung độc lập.</p>');
+ }
  // The six previous #top links had no anchor. Keep the current dossier section.
  for(const link of ad.querySelectorAll('a[href="#top"]')){
    const view=link.closest('.view');if(!view?.id)continue;
