@@ -24,8 +24,8 @@ const known={
 };
 const names={tth:['Hoàng Tiến Hải','Thái Doãn Mạnh','Hoàng Lệ Giang','Ngũ Thị Thắm','Nguyễn Văn Châu','Nguyễn Huy Dũng'],phuc:['Nguyễn Văn Bảo','Đinh Thanh Thường','Nguyễn Đức Toàn','Dương Thị Khánh Linh','Nguyễn Thị Liên']};
 const unknown=['Chưa xác nhận','Not yet confirmed'];
-const slotHTML=()=>'<section class="dr-panel dr-schedule" id="doctor-demo-schedule"><h2>'+bi('Lịch khám minh họa','Illustrative appointment schedule')+'</h2><p class="dr-note">'+bi('Chỉ dùng để xem thử quy trình; không phải lịch trống thực tế và không gửi yêu cầu đặt lịch.','Demonstration only; these are not real available slots and nothing is submitted.')+'</p><div class="dr-days" role="group" aria-label="Chọn ngày / Select day">'+[
- ['Thứ Hai','Monday'],['Thứ Tư','Wednesday'],['Thứ Sáu','Friday']].map((d,i)=>'<button type="button" data-dr-day="'+i+'" aria-pressed="false">'+bi(...d)+'</button>').join('')+'</div><div class="dr-slots" role="group" aria-label="Chọn giờ / Select time" hidden></div><p class="dr-choice" aria-live="polite">'+bi('Chọn ngày trước để xem các khung giờ mẫu.','Select a day first to see sample times.')+'</p></section>';
+const slotHTML=()=>'<section class="dr-panel dr-schedule" id="doctor-demo-schedule" data-dr-day="0"><h2>'+bi('Lịch khám','Appointment schedule')+'</h2><p class="dr-note">'+bi('Chỉ dùng để xem thử quy trình; không phải lịch trống thực tế và không gửi yêu cầu đặt lịch.','Demonstration only; these are not real available slots and nothing is submitted.')+'</p><div class="dr-days" role="group" aria-label="Chọn ngày / Select day">'+[
+ ['Thứ Hai','Monday'],['Thứ Tư','Wednesday'],['Thứ Sáu','Friday']].map((d,i)=>'<button type="button" data-dr-day="'+i+'" aria-pressed="'+(i===0?'true':'false')+'">'+bi(...d)+'</button>').join('')+'</div><div class="dr-slots" role="group" aria-label="Chọn giờ / Select time"><button type="button" data-dr-time="08:00" aria-pressed="false">08:00</button><button type="button" data-dr-time="09:30" aria-pressed="false">09:30</button><button type="button" data-dr-time="14:00" aria-pressed="false">14:00</button></div><p class="dr-choice" aria-live="polite">'+bi('Chọn khung giờ minh họa.','Choose an illustrative time.')+'</p></section>';
 function link(key,v,e,cls='dr-link'){return '<a class="'+cls+'" href="#'+key+'">'+bi(v,e)+'</a>'}
 const placeholder=()=>element('div','dr-placeholder','<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="24" r="12" fill="currentColor" opacity=".18"/><path d="M17 63c2-16 13-24 23-24s21 8 23 24" fill="currentColor" opacity=".18"/></svg><span>'+bi('Chưa có ảnh xác nhận','No verified portrait')+'</span>');
 const photoFrame=(node)=>{const img=node.querySelector('img'); if(!img){node.replaceChildren(placeholder());}else{img.removeAttribute('style');img.classList.add('dr-photo');img.setAttribute('loading','eager');if(/minh họa|illustrat|AI-generated|fictional|sample portrait/i.test(img.alt||'')){node.classList.add('dr-sample-photo');if(!node.querySelector('.dr-sample-caption'))node.append(element('span','dr-sample-caption',bi('Ảnh minh họa','Illustrative portrait')));}}node.classList.add('dr-photo-frame');};
@@ -74,7 +74,7 @@ for(const id of BRANDS){
   // On confirmed identities use only roster-source facts. Fictional profiles retain conspicuous disclosure.
   const isDemo=!['tth','phuc'].includes(id);
   if(isDemo)main.prepend(element('p','dr-note dr-demo',bi('Hồ sơ minh họa, không phải bác sĩ đang công tác tại cơ sở. Học hàm, học vị và lịch khám thực tế chưa được xác nhận.','Fictional demonstration profile; not an active clinician. Credentials and real availability are unverified.')));
-  const facts=element('section','dr-panel dr-facts','<h2>'+bi('Thông tin chuyên môn','Professional information')+'</h2><dl>'+[
+  const facts=element('section','dr-panel dr-facts','<h2>'+bi('Chuyên môn và kinh nghiệm','Specialty and experience')+'</h2><dl>'+[
     ['Học hàm, học vị / chứng chỉ','Qualifications',d?.[1]? [d[1],d[2]]:unknown],
     ['Chuyên môn','Specialty',d?.[3]?[d[3],d[4]]:unknown],
     ['Vị trí công tác','Position',d?.[5]?[d[5],d[6]]:unknown],
@@ -86,11 +86,32 @@ for(const id of BRANDS){
   for(const table of main.querySelectorAll('.med-table'))if(/\b\d{2}:\d{2}\b/.test(table.textContent||'')){if(table.previousElementSibling?.matches('h3,h2')&&/lịch|schedule/i.test(table.previousElementSibling.textContent))table.previousElementSibling.remove();table.remove()}
   for(const x of main.querySelectorAll('[data-tri-doctor]'))x.remove();
   // Remove duplicate name from secondary profile heading (route banner retains name).
-  for(const h of lead.querySelectorAll('h1,h2,h3'))if(exact&&h.textContent.includes(exact))h.innerHTML=bi('Hồ sơ chuyên môn','Professional profile');
+  for(const h of lead.querySelectorAll('h1,h2,h3'))if((exact&&h.textContent.includes(exact))||/Thông tin chuyên môn|Clinical profile|Hồ sơ chuyên môn|Professional profile|^BS\.|^Bác sĩ |^Dr\./i.test(h.textContent.trim()))h.innerHTML=bi('Giới thiệu bác sĩ','About the clinician');
   if(lead===main)main.append(facts);else lead.after(facts);
-  if(!archive)facts.insertAdjacentHTML('afterend',slotHTML());
+  if(!archive){const training=element('section','dr-panel dr-training','<h2>'+bi('Quá trình đào tạo','Education and training')+'</h2><p>'+bi('Thông tin chi tiết về quá trình đào tạo chưa được xác nhận.','Detailed education and training information has not been confirmed.')+'</p>');facts.after(training);training.insertAdjacentHTML('afterend',slotHTML());}
   for(const a of main.querySelectorAll('a[href="#med-book"],a[href*="page=med-book"]')){if(archive){a.remove();continue}const c=element('button','dr-link dr-local-book',bi('Chọn giờ khám minh họa','Choose sample appointment time'));c.type='button';c.setAttribute('data-dr-local-book','1');a.replaceWith(c);}
-  const related=element('section','dr-panel dr-related','<h2>'+bi('Dịch vụ, gói khám và kiến thức sức khỏe','Services, check-up options and health information')+'</h2><div class="dr-actions">'+[['services','Danh mục chuyên môn','Service directory'],['med-packages','Danh mục gói khám','Check-up options'],['news','Bài viết sức khỏe','Health articles'],['gallery','Hình ảnh, video','Gallery and videos']].filter(([k])=>get(k)).map(([k,v,e])=>link(k,v,e)).join('')+'</div><p>'+bi('Danh mục của bệnh viện; thông tin liên quan trực tiếp đến từng bác sĩ cần được xác nhận.','Hospital directory; individual clinician associations require confirmation.')+'</p>');
+  const relatedCard=(key,vi,en,pattern)=>{
+    const list=get(key);if(!list)return '';
+    const candidates=[...list.querySelectorAll('a[href^="#"]')].map(a=>({a,k:a.getAttribute('href').slice(1),card:a.closest('article,li,.un-topic,.tax-service-card,.tax-package-card,.hn-card,.hc-program-card,.med-card,.ttas-card')||a})).filter(x=>pattern.test(x.k)&&get(x.k));
+    let chosen=candidates.find(x=>x.card.querySelector('img'))||candidates[0];if(!chosen){const fallback=[...box.content.querySelectorAll('template[id^=tpl-]')].map(x=>x.id.slice(4)).find(k=>pattern.test(k)&&get(k)?.querySelector('h2,h3,h4'));if(fallback)chosen={k:fallback,card:get(fallback)};}
+    const target=chosen?get(chosen.k):list;
+    const title=chosen?.card.querySelector('h2,h3,h4,strong')||target.querySelector('h2,h3,h4');
+    const validImg=e=>e&&e.getAttribute('src')&&!/doctor|bác sĩ|portrait|avatar/i.test((e.getAttribute('alt')||'')+' '+(e.getAttribute('src')||''));const direct=[...chosen?.card.querySelectorAll('img')||[],...target.querySelectorAll('figure img,.page-visual img,.tth-page-media img')].find(validImg);const alternate=[...list.querySelectorAll('img'),...(get('home')?.querySelectorAll('img')||[])].find(e=>validImg(e)&&!e.getAttribute('src').startsWith('data:'));const img=direct||alternate;
+    const route=chosen?.k||key;
+    const image=img?.getAttribute('src');
+    const text=title?.textContent.trim();
+    const figure=image?'<figure><img src="'+esc(image)+'" alt="'+esc(img.getAttribute('alt')||vi)+'" loading="lazy" decoding="async">'+(!direct?'<figcaption>'+bi('Ảnh minh họa','Illustrative image')+'</figcaption>':'')+'</figure>':'';
+    const desc=chosen?.card.querySelector('p');
+    // Copy actual title/summary/asset only; never imply an individual doctor authored or provides it.
+    const heading=title?title.innerHTML:bi(vi,en);
+    return '<article class="dr-resource-card">'+figure+'<div class="dr-resource-copy"><p class="dr-resource-label">'+bi(vi,en)+'</p><h3>'+heading+'</h3>'+(desc?'<p class="dr-resource-desc">'+esc(desc.textContent.trim().slice(0,130))+'</p>':'')+link(route,'Xem chi tiết','View details')+'</div></article>';
+  };
+  const related=element('section','dr-panel dr-related','<h2>'+bi('Nội dung liên quan','Related information')+'</h2><p>'+bi('Nội dung tham khảo tại bệnh viện. Thông tin liên quan trực tiếp đến từng bác sĩ cần được xác nhận.','Hospital resources; individual clinician associations require confirmation.')+'</p><div class="dr-resource-grid">'+[
+    relatedCard('services','Dịch vụ chuyên môn','Clinical services',/^(med-service-|specialty-|care-)/),
+    relatedCard('med-packages','Gói khám','Check-up options',/^(med-package-|care-)/),
+    relatedCard('news','Kiến thức sức khỏe','Health articles',/^(article-|news-|tt-health-|np-read-|health-article-)/),
+    relatedCard('gallery','Hình ảnh, video','Gallery and videos',/^(gallery-|video-|article-|news-)/)
+  ].join('')+'</div>');
   main.append(related);
  }
  site.body=box.innerHTML;
