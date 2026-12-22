@@ -11,6 +11,11 @@ base=f"http://127.0.0.1:{server.server_port}/"
 records=[]
 dossier_records=[]
 service_records=[]
+package_records=[]
+health_records=[]
+architecture_records=[]
+artifacts=Path("artifacts/specialty-catalogue-qa")
+artifacts.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as p:
     browser=p.chromium.launch(channel="chrome",headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
     for width in [1440,390]:
@@ -32,6 +37,11 @@ with sync_playwright() as p:
               next:offer?.nextElementSibling?.querySelector('h2')?.innerText||''}}""")
             assert not home["capacity"] and not any(t.startswith(("Năng lực y khoa","Năng lực bệnh viện","Năng lực và cơ sở vật chất")) for t in home["titles"]),(site,width,home)
             assert "gói khám" in home["next"].lower(),(site,width,home["next"])
+            offer_layout=page.evaluate("""()=>{const grid=document.querySelector('main .sp-offers-home .sp-offer-grid'),g=grid.getBoundingClientRect(),cards=[...grid.querySelectorAll(':scope>.sp-offer-card')];return {count:cards.length,visible:cards.filter(c=>{const b=c.getBoundingClientRect();return b.left>=g.left-2&&b.right<=g.right+2}).length,geometry:cards.map(c=>{const b=c.getBoundingClientRect(),f=c.querySelector('figure').getBoundingClientRect(),t=c.querySelector('.rt-package-body').getBoundingClientRect();return {w:b.width,h:b.height,ratio:f.width/f.height,fullWidth:Math.abs(f.width-b.width)<=4,copyBelow:t.top>=f.bottom-2,fit:getComputedStyle(c.querySelector('img')).objectFit}})}}""")
+            assert offer_layout["count"]>=3 and offer_layout["visible"]==(2 if width>740 else 1),(site,width,offer_layout)
+            assert all(abs(x["ratio"]-16/9)<.03 and x["fullWidth"] and x["copyBelow"] and x["fit"]=="contain" for x in offer_layout["geometry"]),(site,width,offer_layout)
+            assert max(x["h"] for x in offer_layout["geometry"])-min(x["h"] for x in offer_layout["geometry"])<=2,(site,width,"offer cards inconsistent",offer_layout)
+            page.locator("main .sp-offers-home").screenshot(path=str(artifacts/f"{site}-{width}-offers.png"),animations="disabled")
             if site=="tth":
                 mast=page.locator("main .tth-mast-v3")
                 mast.wait_for(state="visible",timeout=25000)
@@ -81,6 +91,7 @@ with sync_playwright() as p:
             svc=page.locator("main [data-service-catalogue]")
             svc.wait_for(state="visible",timeout=25000)
             assert svc.count()==1 and svc.locator("[data-svc-filter]").count()==3,(site,width,"catalogue/filter duplicate")
+            page.screenshot(path=str(artifacts/f"{site}-{width}-services.png"),animations="disabled")
             assert svc.get_attribute("data-active-filter")=="medical",(site,width,"wrong initial filter")
             assert svc.locator("[data-svc-panel]:visible").count()==1,(site,width,"multiple visible panels")
             if site=="tth":
@@ -107,6 +118,38 @@ with sync_playwright() as p:
             alias=page.locator("main [data-service-catalogue]")
             alias.wait_for(state="visible",timeout=25000)
             assert alias.get_attribute("data-active-filter")=="packages",(site,width,"legacy package alias broken")
+            # Verify each real card has its own matching landing page; legacy URL remains valid.
+            pkgs=alias.locator("[data-svc-panel=packages] .rt-package,[data-svc-panel=packages] .pkg-final-card")
+            entries=pkgs.evaluate_all("""els=>els.map(c=>({title:c.querySelector('h3').innerText.trim(),route:[...c.querySelectorAll('a[href]')].find(a=>a.getAttribute('href').match(/^#(?:med-package-\d+|care-checkup-(?:person|business))$/))?.getAttribute('href')}))""")
+            assert len(entries)>=2 and all(x["route"] for x in entries) and len({x["route"] for x in entries})==len(entries),(site,width,"package card landing destinations",entries)
+            for entry in entries if width==1440 else entries[:1]:
+                alias.locator("[data-svc-panel=packages] a[href='"+entry["route"]+"']").first.click()
+                page.locator("main h1").wait_for(state="visible",timeout=20000)
+                page.wait_for_timeout(150)
+                assert "page="+entry["route"][1:] in page.url,(site,width,entry,page.url)
+                headings=page.locator("main h1,main h2").evaluate_all("(els)=>els.filter(e=>e.offsetWidth).map(e=>e.innerText.trim())")
+                assert entry["title"] in headings,(site,width,entry,headings)
+                if site in ["tri","chau","thao","tam","tth"]:
+                    assert page.locator("main [data-package-detail]").count()==1,(site,width,"detail body missing",entry)
+                package_records.append({"site":site,"width":width,**entry})
+                page.goto(base+f"?site={site}&page=med-packages&lang=vi",wait_until="domcontentloaded",timeout=90000)
+                alias.wait_for(state="visible",timeout=25000)
+            page.goto(base+f"?site={site}&page=health-programs&lang=vi",wait_until="domcontentloaded",timeout=90000)
+            page.locator("main a[href^='#health-event-']").first.wait_for(state="visible",timeout=20000)
+            events=page.locator("main h3 a[href^='#health-event-']").evaluate_all("(els)=>els.map(a=>({title:a.innerText.trim(),route:a.getAttribute('href').slice(1)}))")
+            assert len(events)==(3 if site=="bach" else 7),(site,width,events)
+            first_event=events[0]
+            page.locator("main h3 a[href='#"+first_event["route"]+"']").click()
+            page.locator("main h1").wait_for(state="visible",timeout=20000)
+            assert "page="+first_event["route"] in page.url,(site,width,"direct event link",page.url)
+            for event in events if width==1440 else events[:1]:
+                index=event["route"].split("-")[-1]
+                page.goto(base+f"?site={site}&page=med-program-{index}&lang=vi",wait_until="domcontentloaded",timeout=90000)
+                page.locator("main h1").wait_for(state="visible",timeout=20000)
+                assert "page="+event["route"] in page.url,(site,width,"old event link not canonical",event,page.url)
+                assert page.locator("main h1").inner_text().strip()==event["title"],(site,width,event,page.locator("main h1").inner_text())
+                health_records.append({"site":site,"width":width,**event})
+
             if site in ["tth","phuc"]:
                 page.goto(base+f"?site={site}&page=treatment&lang=vi",wait_until="domcontentloaded",timeout=90000)
                 page.locator("main h2").filter(has_text="Hồ sơ cần mang theo").wait_for(state="visible",timeout=20000)
@@ -122,9 +165,21 @@ with sync_playwright() as p:
             visible_views=page.locator("main .view:visible").evaluate_all("(els)=>els.map(e=>e.id)")
             assert visible_views == [route],(width,label,route,visible_views)
             dossier_records.append({"width":width,"label":label,"route":route})
+        if width==1440:
+            for brand in ["bach","tri","chau","thao","phuc","tam","tth"]:
+                page.goto(base+f"?site=architecture&page={brand}&lang=vi",wait_until="domcontentloaded",timeout=90000)
+                view=page.locator("main #"+brand+".view")
+                view.wait_for(state="visible",timeout=25000)
+                assert view.get_by_role("heading",name="Kiến trúc danh mục Dịch vụ & Gói khám",exact=True).count()==1,(brand,"dossier category missing")
+                assert "Dịch vụ, kỹ thuật y khoa" in view.inner_text() and "Gói khám, tầm soát" in view.inner_text() and "Liệu trình điều trị, chăm sóc" in view.inner_text(),(brand,"dossier filter list")
+                architecture_records.append(brand)
         page.close()
     browser.close()
 print("CATALOG_CAPACITY_GATE",json.dumps(records,ensure_ascii=False))
 print("CATALOG_DOSSIER_LINK_GATE",json.dumps(dossier_records,ensure_ascii=False))
 
 print("SPECIALTY_SERVICE_FILTER_GATE",json.dumps(service_records,ensure_ascii=False))
+
+print("SPECIALTY_PACKAGE_DETAIL_GATE",json.dumps(package_records,ensure_ascii=False))
+print("SPECIALTY_HEALTH_ALIAS_GATE",json.dumps(health_records,ensure_ascii=False))
+print("SPECIALTY_ARCHITECTURE_GATE",json.dumps(architecture_records,ensure_ascii=False))
