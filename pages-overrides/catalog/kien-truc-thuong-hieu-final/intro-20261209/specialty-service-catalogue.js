@@ -58,11 +58,17 @@
   // Rename the one existing top-level item, retaining separate fee and offer destinations.
   const menu=[...box.content.querySelectorAll('details')].find(d=>d.querySelector('summary a[href="#treatment"]')||d.querySelector('a[data-nav="treatment"]'));
   if(!menu)throw Error('Treatment menu not found '+id);
-  const main=menu.querySelector('summary a');if(!main)throw Error('Missing menu summary link '+id);
-  main.href='#'+key;if(main.hasAttribute('data-nav'))main.dataset.nav=key;main.innerHTML=bi(...title);
+  const summary=menu.querySelector('summary');if(!summary)throw Error('Missing menu summary '+id);
+  const main=summary.querySelector('a');if(main){main.href='#'+key;if(main.hasAttribute('data-nav'))main.dataset.nav=key;main.innerHTML=bi(...title)}else{summary.innerHTML=bi(...title)}
   const drop=menu.querySelector('.ck-drop,.g-drop,.ttas-drop,.tt-nav-drop')||menu.querySelector('div');
   if(!drop)throw Error('Missing menu drop '+id);
-  for(const a of drop.querySelectorAll('a'))if(['#treatment','#med-packages','#care-treatment-list','#programs'].includes(a.getAttribute('href')))a.remove();
+  // Before the central navigation initializer, the original summary is plain text.
+  // Keep the first source dropdown link as the canonical route; the initializer builds the
+  // one clickable summary link from this destination. This is an overview link, not a second category.
+  const first=drop.querySelector('a[href="#treatment"],a[data-nav="treatment"]')||document.createElement('a');
+  if(!first.isConnected&&!drop.contains(first))drop.prepend(first);
+  first.href='#'+key;first.dataset.nav=key;first.innerHTML=bi('Xem danh mục','View catalogue')+'<span aria-hidden="true">›</span>';
+  for(const a of drop.querySelectorAll('a'))if(a!==first&&['#treatment','#med-packages','#care-treatment-list','#programs'].includes(a.getAttribute('href')))a.remove();
   // Patient guidance from the two historical #treatment pages remains independently available.
   if(id==='tth'||id==='phuc'){
    const guides=[...box.content.querySelectorAll('details')].find(d=>d.querySelector('summary a[href="#guide"]')||d.querySelector('a[data-nav="guide"]'));
