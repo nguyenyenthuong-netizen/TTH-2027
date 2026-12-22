@@ -117,11 +117,26 @@
       for(const field of clone.querySelectorAll('select[id]'))field.removeAttribute('id');
       const host=target.querySelector('.ck-home,.un-home')||target;host.append(clone);
    }
-   const detail=(name,enName,scope,status,notice,backRoute='facilities')=>
-    '<section class="loc-section planned-facility-detail" data-project-facility-detail="1" data-project-state="'+status+'"><div class="wrap"><header class="loc-heading"><span class="planned-state">'+bi(...(status==='planned'?state:['Mẫu chưa xác minh','Unverified sample']))+'</span><h2>'+bi(name,enName)+'</h2><p>'+bi(...notice)+'</p></header><div class="planned-scope"><h3>'+bi(status==='planned'?'Chuyên khoa theo phạm vi dự án':'Mô hình chuyên môn minh họa',status==='planned'?'Specialties in project scope':'Illustrative specialty model')+'</h3>'+(scope.length?'<div class="loc-chips">'+scope.map(k=>chip(k,id)).join('')+'</div>':'<p>'+bi('Phạm vi chuyên môn chưa xác nhận.','Specialty scope is not verified.')+'</p>')+'</div><p class="planned-no-booking">'+bi('Chưa tiếp nhận đặt khám tại cơ sở này.','Appointments are not accepted at this location.')+'</p><nav class="planned-detail-nav">'+anchor(backRoute,'Về hệ thống cơ sở','Back to locations')+'</nav></div></section>';
-   for(const r of b.rows)set(r.route,detail(b.vi+' – '+r.vi,b.en+' – '+r.en,r.specialties,'planned',plannedNotice),b.vi+' – '+r.vi,b.en+' – '+r.en);
+   // Use existing approved specialist mock photographs, never claim a depicted facility is the planned location.
+   const care={
+     dental:{photo:'@@PHOTO43@@',vi:'Chăm sóc răng miệng; khám tổng quát, tư vấn phục hình và chỉnh nha.',en:'Oral care, dental check-ups, restorative and orthodontic consultation.'},
+     eye:{photo:'@@PHOTO126@@',vi:'Tìm hiểu khám mắt, tật khúc xạ và theo dõi sức khỏe thị giác.',en:'Eye checks, refractive conditions and vision health monitoring.'},
+     ent:{photo:'@@PHOTO135@@',vi:'Tìm hiểu chăm sóc tai, mũi xoang, họng và thính lực.',en:'Ear, sinus, throat and hearing care.'},
+     derm:{photo:'@@PHOTO124@@',vi:'Tìm hiểu chăm sóc da, các vấn đề da thường gặp và tư vấn dự phòng.',en:'Skin care, common skin concerns and prevention consultation.'},
+     aesthetic:{photo:'@@PHOTO124@@',vi:'Tìm hiểu tư vấn thẩm mỹ, chăm sóc và theo dõi phù hợp sau can thiệp.',en:'Aesthetic consultation, care and appropriate follow-up.'},
+     endocrine:{photo:'',vi:'Tìm hiểu sức khỏe nội tiết, chuyển hóa và theo dõi định kỳ.',en:'Endocrine and metabolic health and regular monitoring.'}
+   };
+   const detail=(name,enName,scope,status,notice,backRoute='facilities',heroImage=images[0])=>{
+     const planned=status==='planned';
+     const cards=scope.map(k=>{
+       const c=care[k],src=c.photo||heroImage;
+       return '<article class="tth-showcase-card planned-care-card" data-project-care-card="'+k+'">'+(src?'<figure><img src="'+esc(src)+'" alt="Ảnh minh họa chuyên môn / Illustrative care image" loading="lazy" decoding="async"><figcaption>'+bi('Ảnh minh họa','Illustrative image')+'</figcaption></figure>':'')+'<div class="tth-showcase-copy"><h3>'+bi(specs[k].vi,specs[k].en)+'</h3><p>'+bi(c.vi,c.en)+'</p>'+(planned?anchor(specRoute(id,k),'Xem phạm vi chuyên khoa','View specialty scope','button outline'):'')+'</div></article>';
+     }).join('');
+     return '<section class="loc-section planned-facility-detail" data-project-facility-detail="1" data-project-state="'+status+'"><div class="wrap"><div class="planned-facility-hero"><header class="loc-heading"><span class="planned-state">'+bi(...(planned?state:['Mẫu chưa xác minh','Unverified sample']))+'</span><h2>'+bi(name,enName)+'</h2><p>'+bi(...notice)+'</p><p>'+bi('Định hướng chăm sóc sức khỏe theo từng chuyên khoa, với thông tin minh họa để tìm hiểu phạm vi dự kiến.','Explore the planned specialty scope through illustrative care information.')+'</p></header>'+photo(heroImage)+'</div><div class="planned-scope"><h3>'+bi(planned?'Chuyên khoa theo phạm vi dự án':'Mô hình chuyên môn minh họa',planned?'Specialties in project scope':'Illustrative specialty model')+'</h3>'+(scope.length?'<div class="loc-chips">'+scope.map(k=>chip(k,id,planned)).join('')+'</div><p>'+bi('Nội dung dưới đây là minh họa theo nhóm chuyên khoa, không phải danh mục dịch vụ đang tiếp nhận.','The following is illustrative specialty information, not a list of currently available services.')+'</p><div class="planned-care-grid">'+cards+'</div>':'<p>'+bi('Phạm vi chuyên môn chưa xác nhận.','Specialty scope is not verified.')+'</p>')+'</div><p class="planned-no-booking">'+bi('Chưa tiếp nhận đặt khám tại cơ sở này.','Appointments are not accepted at this location.')+'</p><nav class="planned-detail-nav">'+anchor(backRoute,'Về hệ thống cơ sở','Back to locations')+'</nav></div></section>';
+   };
+   for(const [i,r] of b.rows.entries())set(r.route,detail(b.vi+' – '+r.vi,b.en+' – '+r.en,r.specialties,'planned',plannedNotice,'facilities',images[i%images.length]),b.vi+' – '+r.vi,b.en+' – '+r.en);
    // Preserve every old URL but retire any old false addresses, hours, statuses and unsupported specialty claims.
-   for(const r of sampleCards.values())set(r.target,detail(r.name,r.name,b.sampleScope||[],'sample',sampleNotice),r.name+' · Mẫu',r.name+' · Sample');
+   for(const r of sampleCards.values())set(r.target,detail(r.name,r.name,b.sampleScope||[],'sample',sampleNotice,'facilities',r.img||images[0]),r.name+' · Mẫu',r.name+' · Sample');
    // Scope directory pages: links from union chips always land on the exact brand/spec project subset.
    for(const key of b.specialtyUnion){
      const list=b.rows.filter(r=>r.specialties.includes(key));
