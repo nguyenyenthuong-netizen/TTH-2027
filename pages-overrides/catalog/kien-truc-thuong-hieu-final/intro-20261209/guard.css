@@ -1,0 +1,5 @@
+/* Scope to THH; late site CSS uses high specificity so isolate only non-active language. */
+html[data-thh-language-fix]:not([lang^="en"]) body :is(header,footer,#app,#portalbar) .tth-official-bi[lang="en"],
+html[data-thh-language-fix][lang^="en"] body :is(header,footer,#app,#portalbar) .tth-official-bi[lang="vi"] {display:none!important;visibility:hidden!important;}
+html[data-thh-language-fix]:not([lang^="en"]) body #app#app#app#app#app#app .tth-official-bi[lang="en"],
+html[data-thh-language-fix][lang^="en"] body #app#app#app#app#app#app .tth-official-bi[lang="vi"] {display:none!important;visibility:hidden!important;}
