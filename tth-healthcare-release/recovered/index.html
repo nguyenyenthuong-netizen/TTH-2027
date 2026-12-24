@@ -1,0 +1,13 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>TTH Healthcare</title><body><p>Đang mở TTH Healthcare…</p><script>
+(async()=>{
+  try{
+    const [base,patch,pkg,net,display,catalog,hospitals]=await Promise.all([fetch("/__tth_base.html"),fetch("/doctor-profile.js"),fetch("/health-package.js"),fetch("/network.js?v=map3"),fetch("/display-fixes.js?v=3"),fetch("/catalog.js?v=2"),fetch("/hospital-names.js?v=1")]);
+    if(!base.ok||!patch.ok||!pkg.ok||!net.ok||!display.ok||!catalog.ok||!hospitals.ok)throw Error("Không tải được dữ liệu bản xem thử");
+    const html=(await base.text()).replace("next.setAttribute('referrerpolicy','no-referrer');","next.setAttribute('referrerpolicy','no-referrer');if(name==='HeThongYTe.html'||(name==='Demo_ChiTiet.html'&&(new URLSearchParams(query).get('catalog')||'').startsWith('lieu-trinh-')))next.sandbox.add('allow-popups','allow-popups-to-escape-sandbox');else next.sandbox.remove('allow-popups','allow-popups-to-escape-sandbox');");
+    const key='<script id="tth-healthcare-shell">';
+    if(!html.includes(key))throw Error("Bản gốc không đúng cấu trúc");
+    const change=(await patch.text())+"\n;"+(await pkg.text())+"\n;"+(await net.text())+"\n;"+(await display.text())+"\n;"+(await catalog.text())+"\n;"+(await hospitals.text());
+    document.open();document.write(html.replace(key,()=>'<script>'+change+'<\/script>'+key));document.close();
+  }catch(e){const p=document.querySelector("p");p.textContent="Không tải được bản xem thử. Vui lòng tải lại trang."}
+})();
+</script></body></html>
