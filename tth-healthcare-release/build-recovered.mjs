@@ -34,3 +34,19 @@ const safeContentPatch="(()=>{const root=document.getElementById('pagesData'),pa
 const direct=baseModified.replace(key,()=>'<script>'+change+'\n;'+safeContentPatch+'</script>'+key);
 writeFileSync(join(out,'index.html'),direct);
 console.log('PASS: layout and all content reversible; original '+Buffer.byteLength(source)+' bytes direct '+Buffer.byteLength(direct)+' bytes; '+count+' exact image refs / '+images.size+' unique images.');
+
+// Experimental route-lazy build. Precompute the exact legacy synchronous DOM transforms; no new clinical source.
+const {JSDOM}=await import('jsdom');
+const sourcePages=/<script id="pagesData" type="application\/json">([\s\S]*?)<\/script>/.exec(baseModified);
+if(!sourcePages)throw Error('Missing original pages source');
+const dom=new JSDOM('<!doctype html><html><body><script id="pagesData" type="application/json"></script></body></html>',{runScripts:'outside-only',url:'https://tth-healthcare-website.vercel.app/'});
+const root=dom.window.document.getElementById('pagesData');root.textContent=sourcePages[1];
+dom.window.eval(change+'\n;'+safeContentPatch);
+const compiled=JSON.parse(root.textContent);if(!compiled['Main.html']||!compiled['BacSi_DanhSach.html']||Object.keys(compiled).length<126)throw Error('Missing compiled pages');
+const routesDir=join(out,'__tth_routes_2512');mkdirSync(routesDir,{recursive:true});
+const manifest={};for(const [name,page] of Object.entries(compiled)){if(!/^[A-Za-z0-9_.-]+\.html$/.test(name)||typeof page!=='string')throw Error('Unsafe route name');writeFileSync(join(routesDir,name+'.json'),JSON.stringify(page));manifest[name]=name==='Main.html'?page:null;}
+const pagesManifest=JSON.stringify(manifest).replaceAll('<','\\u003c').replaceAll('>','\\u003e');
+let lazy=baseModified.replace(sourcePages[1],()=>pagesManifest);
+const before='function go(target,historyUpdate,restore){',after='let requestSerial=0;async function go(target,historyUpdate,restore){';if(lazy.split(before).length!==2)throw Error('Missing shell route function');lazy=lazy.replace(before,after);
+const guard='if(!Object.prototype.hasOwnProperty.call(pages,name)){unavailable();return;}';if(lazy.split(guard).length!==2)throw Error('Missing route registry guard');lazy=lazy.replace(guard,()=>guard+"const serial=++requestSerial;if(!pages[name]){try{const response=await fetch('/__tth_routes_2512/'+encodeURIComponent(name)+'.json');if(!response.ok)throw Error('Route '+response.status);const loaded=await response.json();if(typeof loaded!=='string')throw Error('Bad route payload');pages[name]=loaded;}catch(e){if(serial===requestSerial)unavailable();return;}if(serial!==requestSerial)return;}");
+writeFileSync(join(out,'index.html'),lazy);dom.window.close();console.log('PASS: route-lazy compiled '+Object.keys(compiled).length+' templates; initial '+Buffer.byteLength(lazy)+' bytes; source clinical data unchanged apart from targeted visibility/date/frame corrections.');
