@@ -78,7 +78,8 @@ jobs:
             for _ in range(12):
              more=frame.locator('[data-hc-roster-more]')
              if not more.is_visible():break
-             more.click()
+             more.evaluate("el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})")
+             more.click(timeout=10000)
             allm=metrics(frame);check(f'{w}-all',allm)
             if allm['count']!=233 or len({c["id"] for c in allm['cards']})!=233:ERR.append(f'{w}: incomplete all 233')
             RESULT.append({'width':w,'initial':m,'all':allm})
