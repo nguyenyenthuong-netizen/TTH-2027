@@ -256,7 +256,7 @@ function hcSpecialtyCompat(){
    groups.add(card.parentElement);
   }
   for(const grid of groups){if(![...grid.children].filter(x=>x.tagName==='ARTICLE').every(x=>x.classList.contains('hc20-doctor-card')))continue;
-   grid.classList.add('hc20-doctor-grid','hc59-grid');set(grid,'width','100%');set(grid,'max-width','none');set(grid,'grid-template-columns',innerWidth>800?'repeat(4, minmax(0px, 1fr))':'repeat(2, minmax(0px, 1fr))');set(grid,'grid-auto-rows','1fr');set(grid,'gap','16px');set(grid,'align-items','stretch');
+   grid.classList.add('hc20-doctor-grid','hc59-grid');set(grid,'width','100%');set(grid,'max-width','none');set(grid,'grid-template-columns',innerWidth>800?'repeat(4, minmax(0px, 1fr))':'repeat(2, minmax(0px, 1fr))');set(grid,'grid-auto-rows','1fr');set(grid,'gap',innerWidth<=430?'8px':innerWidth<=760?'10px':'16px');set(grid,'align-items','stretch');
   }
   setupDetailFilters(m);
  }
