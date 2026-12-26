@@ -160,7 +160,29 @@ function removeThhElderFooterLink2612(input) {
  return fixed;
 }
 
-await writeFile(resolve(out,'index.html'),removeThhElderFooterLink2612(scopeGroupOperatingBrands2612(offerLockedOutput.slice(0,chainEnd)+chainLayout2612+offerLockedOutput.slice(chainEnd))));
+
+// Restore the primary portrait from the 25 December profile-lock archive only.
+// Keep the approved 4:5 viewport, original image, CTA, schedule and peer cards.
+function restorePrimaryPortraitContain2612(input){
+ const originals=[
+  '.thh-profile-top .ttinside-portrait img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center top!important}',
+  '.np-std-profile-top .np-roster-photo img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center top!important}',
+  '.np-std-profile-top .np-roster-photo img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center top!important;}'
+ ];
+ let output=input;
+ for(const original of originals){
+  const restored=original.replace('object-fit:cover!important;object-position:center top!important','object-fit:contain!important;object-position:center center!important');
+  if(output.split(original).length!==2)throw Error('Primary portrait restoration scope changed: '+original);
+  output=output.replace(original,restored);
+ }
+ let reverted=output;
+ for(const original of originals)reverted=reverted.replace(original.replace('object-fit:cover!important;object-position:center top!important','object-fit:contain!important;object-position:center center!important'),original);
+ if(reverted!==input)throw Error('Unexpected change outside exact primary portrait rules');
+ console.log('25/12 portrait restore: THH/NP primary images only, 3 scoped CSS rules; original lock hash unchanged');
+ return output;
+}
+
+await writeFile(resolve(out,'index.html'),restorePrimaryPortraitContain2612(removeThhElderFooterLink2612(scopeGroupOperatingBrands2612(offerLockedOutput.slice(0,chainEnd)+chainLayout2612+offerLockedOutput.slice(chainEnd)))));
 const m=markup.match(/const detailedArticles=(.+?);\nconst articleExtras=/s);if(m)await outputEditorial(out,JSON.parse(m[1]));
 await mkdir(resolve(out,'mau-goi-kham'),{recursive:true});
 await writeFile(resolve(out,'mau-goi-kham','index.html'),'<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Gói khám</title><meta http-equiv="refresh" content="0;url=../?site=phuc&amp;page=med-packages&amp;lang=vi"><p><a href="../?site=phuc&amp;page=med-packages&amp;lang=vi">Xem thông tin gói khám</a></p></html>');

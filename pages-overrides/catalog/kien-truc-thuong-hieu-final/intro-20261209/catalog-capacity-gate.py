@@ -284,9 +284,19 @@ with sync_playwright() as p:
                     expected=("#care-aesthetics","#med-package-1") if n in [0,4] else (("#care-dermatology","#med-package-1") if n==3 else ("#care-dentistry","#med-package-0"))
                     assert related_paths[:2]==list(expected),(site,width,profile,"wrong specialty resource",related_paths)
                 assert page.locator("main .dr-resource-card").count()>=3 and page.locator("main .dr-resource-card img").count()==page.locator("main .dr-resource-card").count(),(site,width,profile,"illustrated related content missing")
-                assert page.locator("main .dr-photo-frame").count()==1 and page.locator("main .dr-related").count()==1,(site,width,profile,"profile missing content")
-                photo=page.locator("main .dr-photo-frame").evaluate("(e)=>({ratio:e.offsetWidth/e.offsetHeight,img:e.querySelector('img')?getComputedStyle(e.querySelector('img')).objectFit:null})")
+                primary_selector={"phuc":"main .np-std-profile-top .dr-photo-frame","tth":"main .thh-profile-top .dr-photo-frame"}.get(site,"main .dr-photo-frame")
+                primary=page.locator(primary_selector)
+                assert primary.count()==1 and page.locator("main .dr-related").count()==1,(site,width,profile,"primary profile portrait or related content missing")
+                photo=primary.evaluate("(e)=>({ratio:e.offsetWidth/e.offsetHeight,img:e.querySelector('img')?getComputedStyle(e.querySelector('img')).objectFit:null,loaded:e.querySelector('img')?e.querySelector('img').complete&&e.querySelector('img').naturalWidth>0:true})")
                 assert abs(photo["ratio"]-.8)<.04 and photo["img"] in [None,"contain"],(site,width,profile,"profile deformed photo",photo)
+                if site in ["phuc","tth"] and not (site=="phuc" and profile=="#med-doctor-1"):
+                    peer_selector={"phuc":"main .np-std-profile-peers","tth":"main .thh-profile-peers"}[site]
+                    peers=page.locator(peer_selector)
+                    assert peers.count()==1 and peers.locator("a[href='#doctors']").count()==1,(site,width,profile,"missing related doctors or View all")
+                    peer_links=peers.locator("a[href^='#med-doctor-']").evaluate_all("(els)=>els.map(e=>e.getAttribute('href'))")
+                    assert len(peer_links)>=1 and len(set(peer_links))==len(peer_links) and profile not in peer_links,(site,width,profile,"invalid related doctor links",peer_links)
+                    assert peers.locator("button").count()>=2,(site,width,profile,"related doctor carousel controls missing")
+                    assert photo["loaded"],(site,width,profile,"primary portrait failed to load")
                 archive=site=="phuc" and profile=="#med-doctor-1"
                 schedule=page.locator("main .dr-schedule")
                 assert schedule.count()==(0 if archive else 1),(site,width,profile,"duplicate or missing schedule")
