@@ -1,0 +1,144 @@
+name: Healthcare combined QA only (no deployments)
+on:
+  push:
+    branches: [qa-only-healthcare-combined-2612]
+    paths: ['.github/workflows/qa-only-healthcare-combined-2612.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compile exact Healthcare candidate, no deployment
+        run: |
+          cd tth-healthcare-release
+          npm install --ignore-scripts --no-audit --no-fund
+          echo "Source blob $(git hash-object build-recovered.mjs)"
+          test "$(git hash-object build-recovered.mjs)" = '4ea6ffb6b9647a8f96596d384ec4d07efa311245'
+          node --max-old-space-size=4096 build-recovered.mjs
+      - name: Install standard free browser runtime
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Browser QA of approved card, roster and first paint, localhost only
+        run: |
+          mkdir -p artifacts/healthcare-combined-2612
+          cat > /tmp/qa-card.py <<'PY'
+          """Isolated CI test only. Run against the exact combined built public directory via localhost."""
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          import os,json
+          BASE=os.environ.get("HC_QA_BASE","http://127.0.0.1:8765")
+          OUT=Path(os.environ.get("HC_QA_OUT","/tmp/hc-compact-qa"));OUT.mkdir(parents=True,exist_ok=True)
+          RESULT=[];ERR=[]
+          JS="""(m) => {
+           const root=m.querySelector('[data-hc-roster-grid]'),cards=[...root.querySelectorAll(':scope > article[data-hc-roster-card]')];
+           const info=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom,display:s.display,align:s.alignItems,justify:s.justifyContent,textDecoration:s.textDecorationLine,bg:s.backgroundColor}};
+           const c=cards.map(e=>{const p=e.querySelector('.hc20-portrait'),b=e.querySelector('.hc20-copy'),a=[...e.querySelectorAll('.hc20-actions>a')];return{id:e.dataset.doctorId,title:b.querySelector('h3').textContent,dept:[...b.querySelectorAll('.hc59-specialty')].map(t=>t.textContent),rawDept:e.dataset.hcDept,card:info(e),photo:info(p),actions:a.map(info),compact:e.dataset.hcCompactBody,lazy:!!p.querySelector('[data-hc-src]')||p.querySelector('img')?.loading==='lazy'}});
+           return{w:innerWidth,documentOverflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,total:root.dataset.hcRosterTotal,matched:root.dataset.hcRosterMatched,count:cards.length,cards:c};
+          }"""
+          def metrics(frame):return frame.locator("main").evaluate(JS)
+          def check(view,m):
+           if m['documentOverflow']>1:ERR.append(f'{view}: horizontal overflow {m["documentOverflow"]}')
+           for c in m['cards']:
+            a=c['actions']
+            if len(a)!=2 or c['compact']!='approved-2612':ERR.append(f'{view}: missing compact actions {c["id"]}');continue
+            if any(abs(x['h']-44)>1 or x['align']!='center' or x['justify']!='center' or x['textDecoration']!='none' for x in a):ERR.append(f'{view}: invalid CTA {c["id"]}')
+            if abs(a[0]['w']-a[1]['w'])>1:ERR.append(f'{view}: uneven CTA {c["id"]}')
+            if c['photo']['h'] and abs(c['photo']['w']/c['photo']['h']-.8)>0.015:ERR.append(f'{view}: ratio {c["id"]}')
+            expected=' / '.join(x.strip() for x in c['rawDept'].split(' / ')) if c['rawDept'] else 'Đang cập nhật'
+            if ' / '.join(c['dept'])!=expected:ERR.append(f'{view}: dept text changed {c["id"]}')
+            if c['card']['w']>=350 and abs(a[0]['y']-a[1]['y'])>1:ERR.append(f'{view}: expected equal row {c["id"]}')
+            if c['card']['w']<330 and abs(a[0]['y']-a[1]['y'])<1:ERR.append(f'{view}: expected stack {c["id"]}')
+           # Card CTA bottom equals all other cards on same grid row (within 1px).
+           byrow={}
+           for c in m['cards']:
+            byrow.setdefault(round(c['card']['y']),[]).append(c['actions'][-1]['bottom'] if c['actions'] else 0)
+           if any(max(rows)-min(rows)>2 for rows in byrow.values()):ERR.append(f'{view}: unequal CTA bottom alignment')
+          with sync_playwright() as p:
+           browser=p.chromium.launch(headless=True)
+           for w in (1440,1707,390):
+            page=browser.new_page(viewport={'width':w,'height':950})
+            page.goto(BASE+'/#BacSi_DanhSach.html%3Flang%3Dvi',wait_until='domcontentloaded',timeout=60000)
+            frame=page.frame_locator('#frame')
+            grid=frame.locator('[data-hc-roster-grid]')
+            grid.wait_for(state='visible',timeout=45000)
+            frame.locator('[data-hc-roster-grid][data-ready="1"]').wait_for(state='visible',timeout=45000)
+            m=metrics(frame);check(f'{w}-initial',m)
+            if m['count']!=24 or m['total']!='233':ERR.append(f'{w}: not 24 initial /233 total')
+            page.screenshot(path=str(OUT/f'directory-{w}.png'),animations='disabled')
+            for _ in range(12):
+             more=frame.locator('[data-hc-roster-more]')
+             if not more.is_visible():break
+             more.click()
+            allm=metrics(frame);check(f'{w}-all',allm)
+            if allm['count']!=233 or len({c["id"] for c in allm['cards']})!=233:ERR.append(f'{w}: incomplete all 233')
+            RESULT.append({'width':w,'initial':m,'all':allm})
+            # Verify exact approved two-department doctor and filtering; no patient submission.
+            frame.locator('#sq').fill('Lương Từ Hải Thanh')
+            sample=metrics(frame);check(f'{w}-sample',sample)
+            if sample['count']!=1 or sample['cards'][0]['dept']!=['Khoa Ngoại Tổng Hợp','Khoa Ung bướu']:ERR.append(f'{w}: exact doctor/department mismatch')
+            page.screenshot(path=str(OUT/f'filtered-{w}.png'),animations='disabled')
+            if w==1440:
+             # Test the actual same DOM selected card at the two expressly approved widths on this isolated browser only.
+             c=frame.locator('article[data-hc-compact-body]').first
+             for cw in (401,240):
+              c.evaluate("(el,w)=>{el.style.setProperty('width',w+'px','important');el.style.setProperty('max-width',w+'px','important');el.style.setProperty('min-width',w+'px','important')}",cw)
+              z=metrics(frame);check(f'card-{cw}',z);RESULT.append({'approved_width':cw,'sample':z})
+              c.screenshot(path=str(OUT/f'card-{cw}.png'),animations='disabled')
+            page.close()
+           browser.close()
+          (OUT/'results.json').write_text(json.dumps({'results':RESULT,'errors':ERR},ensure_ascii=False,indent=2))
+          print('compact card QA errors:',ERR)
+          raise SystemExit(1 if ERR else 0)
+          
+          PY
+          cat > /tmp/qa-firstpaint.py <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          import json
+          out=Path("artifacts/healthcare-combined-2612")
+          out.mkdir(parents=True,exist_ok=True)
+          results=[]
+          with sync_playwright() as p:
+           b=p.chromium.launch(headless=True)
+           for route in ["Main.html","BacSi_DanhSach.html","BacSi_HoSo_bs-cki-ngo-quang-kien.html"]:
+            page=b.new_page(viewport={"width":1440,"height":900})
+            url="http://127.0.0.1:8765"+("" if route=="Main.html" else "/#"+route+"%3Flang%3Dvi")
+            page.goto(url,wait_until="domcontentloaded",timeout=60000)
+            frame=page.frame_locator("#frame")
+            frame.locator("main h1").wait_for(state="visible",timeout=45000)
+            page.wait_for_function("document.documentElement.dataset.hcFirstVisibleMs",timeout=45000)
+            outer=page.locator("html").evaluate("(e)=>Object.fromEntries(Object.entries(e.dataset).filter(([k])=>k.startsWith('hc')))")
+            assert outer["hcPreloadRoute"]==route,(route,outer)
+            assert outer["hcRouteFetched"]==("false" if route=="Main.html" else "true"),(route,outer)
+            data=frame.locator("main").evaluate("(e)=>({title:e.querySelector('h1').textContent,imgTotal:e.querySelectorAll('img').length,eager:[...e.querySelectorAll('img')].filter(x=>x.loading==='eager').length,farLoaded:[...e.querySelectorAll('img')].filter(x=>x.getBoundingClientRect().top>2000&&x.complete&&x.naturalWidth>0).length,rosterTotal:e.querySelector('[data-hc-roster-grid]')?.dataset.hcRosterTotal||null,profileId:e.dataset.doctorCode||null})")
+            if route=="Main.html":assert data["eager"]==1 and data["farLoaded"]==0,data
+            if route=="BacSi_DanhSach.html":assert data["rosterTotal"]=="233",data
+            if route.startswith("BacSi_HoSo_"):assert data["profileId"]=="BS-NA2-018",data
+            results.append({"route":route,"outer":outer,"content":data})
+            page.screenshot(path=str(out/("firstpaint-"+route+".jpg")),type="jpeg",quality=78)
+            page.close()
+           b.close()
+          (out/"firstpaint-results.json").write_text(json.dumps(results,ensure_ascii=False,indent=2))
+          print("First-paint instrumentation PASS:",json.dumps(results,ensure_ascii=False))
+          PY
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory tth-healthcare-release/public >/tmp/hc-local.log 2>&1 &
+          export HC_QA_BASE=http://127.0.0.1:8765
+          export HC_QA_OUT=artifacts/healthcare-combined-2612
+          python3 /tmp/qa-firstpaint.py
+          python3 /tmp/qa-card.py
+      - name: Save only small QA results and screenshots for one day
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: healthcare-combined-2612-QA
+          path: artifacts/healthcare-combined-2612/
+          retention-days: 1
+          if-no-files-found: warn
