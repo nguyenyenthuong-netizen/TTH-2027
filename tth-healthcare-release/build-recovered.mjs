@@ -42,7 +42,7 @@ if(!sourcePages)throw Error('Missing original pages source');
 const dom=new JSDOM('<!doctype html><html><body><script id="pagesData" type="application/json"></script></body></html>',{runScripts:'outside-only',url:'https://tth-healthcare-website.vercel.app/'});
 const root=dom.window.document.getElementById('pagesData');root.textContent=sourcePages[1];
 dom.window.eval(change+'\n;'+safeContentPatch);
-const compiled=JSON.parse(root.textContent);if(!compiled['Main.html']||!compiled['BacSi_DanhSach.html']||Object.keys(compiled).length<126)throw Error('Missing compiled pages');
+const compiled=JSON.parse(root.textContent);dom.window.close();if(!compiled['Main.html']||!compiled['BacSi_DanhSach.html']||Object.keys(compiled).length<126)throw Error('Missing compiled pages');
 // Additive shared navigation controls. Preserve existing floating stack and every clinical template.
 const hcNavigationAddition="<style id=\"tth-hc-scroll-nav-css\">.tth-cta-stack .tth-scroll-nav-button{font:inherit;box-sizing:border-box}.tth-cta-stack .tth-scroll-nav-button[aria-disabled=\"true\"]{opacity:.44;cursor:default;pointer-events:none}.tth-cta-stack .tth-scroll-nav-button:focus-visible{outline:2px solid #0837A1;outline-offset:3px}html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app article[data-tth-name][style*=\"display: none\"],html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app article[data-tth-name][style*=\"display:none\"]{display:none!important}</style><script id=\"tth-hc-scroll-nav-runtime\">(()=>{\n'use strict';\nlet stack,back,down,canBack=false;\nconst token=()=>window.__TTH_SHELL_NAV_ID__;\nconst locale=()=>new URLSearchParams(window.__TTH_OFFLINE_ROUTE_QUERY__||location.search).get('lang')==='en'||window.__TTH_NAV_CONFIG__?.page==='EN_TrangChu.html';\nfunction sync(){if(!back)return;back.tabIndex=canBack?0:-1;back.setAttribute('aria-disabled',String(!canBack));}\naddEventListener('message',e=>{if(e.source!==parent||e.data?.type!=='TTH_HC_SAFE_NAV_STATE'||e.data.token!==token())return;canBack=e.data.canBack===true;sync();});\nfunction mount(){\n const rail=document.querySelector('.tth-cta-stack');\n const top=rail?.querySelector('a[href=\"#top\"], [data-nav-action=\"top\"]');\n if(!rail||!top||rail===stack)return;\n stack=rail;\n const en=locale(),make=(id,label,path)=>{\n  const b=document.createElement('a');b.setAttribute('role','button');b.tabIndex=0;b.id=id;b.className=top.className+' tth-scroll-nav-button';\n  b.style.cssText=top.style.cssText+';padding:0;cursor:pointer;appearance:none;';\n  b.setAttribute('aria-label',label);b.title=label;\n  b.innerHTML='<span class=\"ic\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#0837A1\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"'+path+'\"></path></svg></span><span class=\"lb\"></span>';\n  b.querySelector('.lb').textContent=label;return b;\n };\n back=make('tth-hc-go-back',en?'Go back':'Quay lại','M19 12H5M12 19l-7-7 7-7');\n down=make('tth-hc-go-bottom',en?'Go to bottom':'Về cuối trang','M12 5v14M5 12l7 7 7-7');\n top.before(back);top.after(down);sync();\n\n if(window!==parent)parent.postMessage({type:'TTH_HC_SAFE_NAV_QUERY',token:token()},'*');\n}\nfunction activate(e){const target=e.target.closest?.('#tth-hc-go-back,#tth-hc-go-bottom');if(!target)return;e.preventDefault();e.stopImmediatePropagation();if(target===back){if(canBack&&window!==parent){canBack=false;sync();parent.postMessage({type:'TTH_HC_SAFE_BACK',token:token()},'*');}}else if(target===down){const root=document.scrollingElement||document.documentElement;document.querySelector('footer')?.scrollIntoView({block:'end',behavior:'instant'});window.scrollTo({top:root.scrollHeight,behavior:'instant'});root.scrollTop=root.scrollHeight;}}\naddEventListener('click',activate,true);addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')activate(e)},true);\nfunction ready(){mount();new MutationObserver(mount).observe(document.body,{subtree:true,childList:true});}\nif(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();\n})()</script>";
 for(const [name,doc] of Object.entries(compiled)){
@@ -440,31 +440,6 @@ function hcProgressiveImages(){
  document.addEventListener('DOMContentLoaded',schedule,{once:true});if(document.readyState!=='loading')schedule();new MutationObserver(schedule).observe(document.documentElement,{subtree:true,childList:true});
 }
 const progressiveRuntime='<script id="hc-progressive-images-2612">('+hcProgressiveImages.toString()+')()</script>';
-let lazyImages=0,eagerHeroes=0;
-for(const [name,body] of Object.entries(compiled)){
- const doc=new JSDOM(body).window.document,main=doc.querySelector('#tpl')?.content.querySelector('main');
- if(main){
-  let first=main.querySelector('img:not([data-hc-src])');
-  const nameIsHero=name==='Main.html'||/^ChuyenKhoa_(?!DanhSach)|^TimMach_|^BacSi_HoSo_|^Trang_.*__bac-si__/.test(name);
-  for(const img of main.querySelectorAll('img')){
-   img.setAttribute('decoding','async');
-   if(nameIsHero&&img===first){img.setAttribute('loading','eager');img.setAttribute('fetchpriority','high');eagerHeroes++;}
-   else{img.setAttribute('loading','lazy');img.setAttribute('fetchpriority','low');lazyImages++;}
-  }
-  const style=doc.createElement('style');style.id='hc-perf-image-fallback';style.textContent='img[data-hc-src]{visibility:hidden}';doc.head.append(style);
- }
- let output='<!doctype html>'+doc.documentElement.outerHTML;
- // Do not block render on remote fonts/visible pictures beyond 900ms. All geometry and scroll restore stay in the approved templates.
- output=output.replace('await Promise.race([painted,new Promise(resolve=>{timer=setTimeout(()=>{timedOut=true;resolve();},4000);})]);','if(!window.__TTH_SHELL_FIRST_ROUTE__)await Promise.race([painted,new Promise(resolve=>{timer=setTimeout(()=>{timedOut=true;resolve();},900);})]);');
- output=output.replace('</head>',()=>progressiveRuntime+'</head>');
- compiled[name]=output;doc.defaultView.close();
-}
-console.log('PASS: progressive lazy images: '+lazyImages+' belowfold images; '+eagerHeroes+' first heroes; roster directory templates inert until filter/show more.');
-
-// User approved the 401px / 240px doctor card body on 26/12. Scope: roster cards ONLY.
-// Insert this block immediately before const routesDir=..., after first-paint/lazy-template transformation.
-// Preserve V59 arc background, 4:5 portraits, links, original data and lazy attributes. No handlers.
-{
 const compactCardCss = `
 /* Locked visual approval: body only, Healthcare roster cards. */
 html body #app#app#app#app#app#app article[data-hc-roster-card][data-hc-compact-body] {
@@ -546,9 +521,8 @@ html body #app#app#app#app#app#app article[data-hc-compact-body] .hc20-actions >
 }
 `;
 let compactCount=0,compactPages=0,splitDepartments=0,directoryIds=new Set;
-for(const [name,page] of Object.entries(compiled)){
- if(!page.includes('data-hc-roster-card'))continue;
- const d=new JSDOM(page);const doc=d.window.document;
+
+function applyCompactCard(doc,name){
  const visited=new Set;const scopes=[doc.querySelector('#tpl')?.content].filter(Boolean);let n=0;
  // Include inert first-paint directory roster templates so search/show-more cards have the same design.
  while(scopes.length){
@@ -566,12 +540,35 @@ for(const [name,page] of Object.entries(compiled)){
    if(name==='BacSi_DanhSach.html')directoryIds.add(card.dataset.doctorId);n++;compactCount++;
   }
  }
- if(n){const style=doc.createElement('style');style.id='hc-roster-compact-card-approved-2612';style.textContent=compactCardCss.replaceAll('html body #app#app#app#app#app#app','html body '+'#app'.repeat(101));doc.head.append(style);compiled[name]='<!doctype html>'+doc.documentElement.outerHTML;compactPages++;}
- d.window.close();
+ if(n){const style=doc.createElement('style');style.id='hc-roster-compact-card-approved-2612';style.textContent=compactCardCss.replaceAll('html body #app#app#app#app#app#app','html body '+'#app'.repeat(101));doc.head.append(style);compactPages++;}
+
 }
+
+let lazyImages=0,eagerHeroes=0;
+let perfPageCount=0;
+for(const [name,body] of Object.entries(compiled)){
+ const doc=new JSDOM(body).window.document,main=doc.querySelector('#tpl')?.content.querySelector('main');
+ if(main){
+  let first=main.querySelector('img:not([data-hc-src])');
+  const nameIsHero=name==='Main.html'||/^ChuyenKhoa_(?!DanhSach)|^TimMach_|^BacSi_HoSo_|^Trang_.*__bac-si__/.test(name);
+  for(const img of main.querySelectorAll('img')){
+   img.setAttribute('decoding','async');
+   if(nameIsHero&&img===first){img.setAttribute('loading','eager');img.setAttribute('fetchpriority','high');eagerHeroes++;}
+   else{img.setAttribute('loading','lazy');img.setAttribute('fetchpriority','low');lazyImages++;}
+  }
+  const style=doc.createElement('style');style.id='hc-perf-image-fallback';style.textContent='img[data-hc-src]{visibility:hidden}';doc.head.append(style);
+ }
+ applyCompactCard(doc,name);
+ let output='<!doctype html>'+doc.documentElement.outerHTML;
+ // Do not block render on remote fonts/visible pictures beyond 900ms. All geometry and scroll restore stay in the approved templates.
+ output=output.replace('await Promise.race([painted,new Promise(resolve=>{timer=setTimeout(()=>{timedOut=true;resolve();},4000);})]);','if(!window.__TTH_SHELL_FIRST_ROUTE__)await Promise.race([painted,new Promise(resolve=>{timer=setTimeout(()=>{timedOut=true;resolve();},900);})]);');
+ output=output.replace('</head>',()=>progressiveRuntime+'</head>');
+ compiled[name]=output;doc.defaultView.close();if(++perfPageCount%15===0)global.gc?.();
+}
+console.log('PASS: progressive lazy images: '+lazyImages+' belowfold images; '+eagerHeroes+' first heroes; roster directory templates inert until filter/show more.');
 if(directoryIds.size!==233)throw Error('Compact layout directory identity count changed: '+directoryIds.size);
 console.log('PASS: approved compact card-body only: '+compactCount+' exact roster card instances on '+compactPages+' routes; '+directoryIds.size+' distinct directory IDs; '+splitDepartments+' multi-department card instances split into exact labels; portraits/links/data unchanged.');
-}
+
 
 const routesDir=join(out,'__tth_routes_2512');mkdirSync(routesDir,{recursive:true});
 const manifest={};for(const [name,page] of Object.entries(compiled)){if(!/^[A-Za-z0-9_.-]+\.html$/.test(name)||typeof page!=='string')throw Error('Unsafe route name');writeFileSync(join(routesDir,name+'.json'),JSON.stringify(page));manifest[name]=name==='Main.html'?page:null;}
@@ -602,4 +599,4 @@ replaceShell("window.__TTH_SHELL_NAV_ID__='+token+';window.__TTH_SHELL_SCROLL__=
 replaceShell("pending={frame:next,route,name,token,historyUpdate,activeStyle,started:performance.now(),timer:","pending={frame:next,route,name,token,historyUpdate,activeStyle,routeNetwork,routeWaitMs:performance.now()-requestStarted,started:performance.now(),timer:");
 replaceShell("document.documentElement.dataset.tthRoute=current;","document.documentElement.dataset.tthRoute=current;const navTiming=performance.getEntriesByType('navigation')[0],perf= document.documentElement.dataset;perf.hcTtfbMs=String(Math.round(navTiming?.responseStart||0));perf.hcResponseEndMs=String(Math.round(navTiming?.responseEnd||0));perf.hcRouteWaitMs=String(Math.round(p.routeWaitMs));perf.hcRouteFetched=String(p.routeNetwork);perf.hcFrameReadyMs=String(Math.round(performance.now()-p.started));perf.hcVisibleMs=String(Math.round(performance.now()));if(!perf.hcFirstVisibleMs)perf.hcFirstVisibleMs=perf.hcVisibleMs;perf.hcImagesReadyAtVisible=String(message.imagesReady);perf.hcImageWaitTimedOut=String(message.timedOut);");
 
-writeFileSync(join(out,'index.html'),lazy);dom.window.close();console.log('PASS: route-lazy compiled '+Object.keys(compiled).length+' templates; initial '+Buffer.byteLength(lazy)+' bytes; source clinical data unchanged apart from targeted visibility/date/frame corrections.');
+writeFileSync(join(out,'index.html'),lazy);console.log('PASS: route-lazy compiled '+Object.keys(compiled).length+' templates; initial '+Buffer.byteLength(lazy)+' bytes; source clinical data unchanged apart from targeted visibility/date/frame corrections.');
