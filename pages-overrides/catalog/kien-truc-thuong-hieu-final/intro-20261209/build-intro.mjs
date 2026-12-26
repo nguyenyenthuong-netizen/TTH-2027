@@ -194,7 +194,17 @@ function removeDuplicateNpPlaceholder2612(input){
  return output;
 }
 
-await writeFile(resolve(out,'index.html'),removeDuplicateNpPlaceholder2612(restorePrimaryPortraitContain2612(removeThhElderFooterLink2612(scopeGroupOperatingBrands2612(offerLockedOutput.slice(0,chainEnd)+chainLayout2612+offerLockedOutput.slice(chainEnd))))));
+// NP only — same locked desktop content/utility geometry as stable THH.
+function alignNpApprovedDetailRail2612(input){
+ const closing='</body>';if(input.split(closing).length!==2)throw Error('NP rail patch: invalid input');
+ const css='<style id="np-approved-detail-rail-2612">@media(min-width:901px){html[data-specialist-brand="phuc"] body[data-specialty-layout="phuc"] #app#app#app#app#app#app .pagebody.sp-inner.sp-editorial[data-tth-rail-layout]{grid-template-columns:minmax(0,1fr) 240px!important;gap:30px!important;align-items:start!important}}@media(min-width:801px) and (max-width:900px){html[data-specialist-brand="phuc"] body[data-specialty-layout="phuc"] #app#app#app#app#app#app .pagebody.sp-inner.sp-editorial[data-tth-rail-layout]{grid-template-columns:minmax(0,1fr)!important;gap:18px!important}html[data-specialist-brand="phuc"] body[data-specialty-layout="phuc"] #app#app#app#app#app#app .pagebody.sp-inner.sp-editorial[data-tth-rail-layout]>.sp-rail{grid-column:1!important;grid-row:auto!important}}</style>';
+ const output=input.replace(closing,css+closing);
+ if(output.replace(css,'')!==input)throw Error('NP rail patch altered existing HTML');
+ console.log('NP scoped width parity with stable THH: 240px rail, 30px gap; 801–900px stacked; only NP detail routes with existing rail.');
+ return output;
+}
+
+await writeFile(resolve(out,'index.html'),alignNpApprovedDetailRail2612(removeDuplicateNpPlaceholder2612(restorePrimaryPortraitContain2612(removeThhElderFooterLink2612(scopeGroupOperatingBrands2612(offerLockedOutput.slice(0,chainEnd)+chainLayout2612+offerLockedOutput.slice(chainEnd)))))));
 const m=markup.match(/const detailedArticles=(.+?);\nconst articleExtras=/s);if(m)await outputEditorial(out,JSON.parse(m[1]));
 await mkdir(resolve(out,'mau-goi-kham'),{recursive:true});
 await writeFile(resolve(out,'mau-goi-kham','index.html'),'<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Gói khám</title><meta http-equiv="refresh" content="0;url=../?site=phuc&amp;page=med-packages&amp;lang=vi"><p><a href="../?site=phuc&amp;page=med-packages&amp;lang=vi">Xem thông tin gói khám</a></p></html>');
