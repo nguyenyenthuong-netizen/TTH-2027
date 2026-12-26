@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: '71e099eae4237786aa8951fe1651468a227df7a5'
+          ref: 'e7b3e8ae2c54b75dc1697f0835066c98c95a61ef'
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -22,7 +22,7 @@ jobs:
           cd tth-healthcare-release
           npm install --ignore-scripts --no-audit --no-fund
           echo "Source blob $(git hash-object build-recovered.mjs)"
-          test "$(git hash-object build-recovered.mjs)" = 'fd029bb2d48f889ba8d7daee0fc5374435b7c3e7'
+          test "$(git hash-object build-recovered.mjs)" = '5cd1c2b412f6c50bc5d0a8a2b42b58860a7525bc'
           node --expose-gc --max-old-space-size=4096 build-recovered.mjs
       - name: Install standard free browser runtime
         run: |
@@ -78,8 +78,12 @@ jobs:
             for _ in range(12):
              more=frame.locator('[data-hc-roster-more]')
              if not more.is_visible():break
-             more.evaluate("el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})")
+             # Scroll only the inner document so the outer shell does not regain focus/scroll.
+             more.evaluate("el=>{window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-innerHeight/2,behavior:'instant'});document.querySelector('[data-hc-roster-card]').dataset.qaRetained='true'}")
+             page.wait_for_timeout(100)
+             print('SHOW MORE',w,_,more.evaluate("el=>{let r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {scrollY:scrollY,y:r.y,h:r.height,hit:hit?.tagName,hitText:hit?.textContent?.slice(0,60)}}"),flush=True)
              more.click(timeout=10000)
+             if frame.locator('[data-hc-roster-card]').first.get_attribute('data-qa-retained')!='true':ERR.append(f'{w}: show-more detached existing first node')
             allm=metrics(frame);check(f'{w}-all',allm)
             if allm['count']!=233 or len({c["id"] for c in allm['cards']})!=233:ERR.append(f'{w}: incomplete all 233')
             RESULT.append({'width':w,'initial':m,'all':allm})
