@@ -50,24 +50,34 @@ jobs:
               browser=p.chromium.launch(channel="chrome",headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
               for width in [1440,390]:
                   for site,stem in [("phuc","np-std"),("tth","thh")]:
-                      page=browser.new_page(viewport={"width":width,"height":900})
-                      page.goto(base+f"?site={site}&page=med-doctor-0&lang=vi",wait_until="domcontentloaded",timeout=90000)
-                      top=page.locator(f"main .{stem}-profile-top")
-                      top.wait_for(state="visible",timeout=30000)
-                      primary=top.locator(".dr-photo-frame")
-                      primary.locator("img").wait_for(state="visible",timeout=20000)
-                      page.wait_for_function("()=>{const i=document.querySelector('main .np-std-profile-top .dr-photo-frame img,main .thh-profile-top .dr-photo-frame img');return i&&i.complete&&i.naturalWidth>0}")
-                      info=primary.evaluate("""e=>{const i=e.querySelector('img'),r=e.getBoundingClientRect();return {ratio:r.width/r.height,w:r.width,h:r.height,fit:getComputedStyle(i).objectFit,p:getComputedStyle(i).objectPosition,original:[i.naturalWidth,i.naturalHeight],overflow:document.documentElement.scrollWidth>innerWidth+3}}""")
-                      assert abs(info["ratio"]-.8)<.04 and info["fit"]=="contain" and info["p"]=="50% 50%" and not info["overflow"],(site,width,info)
-                      peers=page.locator(f"main .{stem}-profile-peers")
-                      peers.wait_for(state="visible",timeout=25000)
-                      assert peers.locator("a[href='#doctors']").count()==1 and peers.locator("button").count()>=2
-                      assert page.locator("main .dr-related").count()==1 and page.locator("main .dr-schedule").count()==1
-                      assert top.locator("a,button").count()>0
-                      page.screenshot(path=str(out/f"{site}-{width}-full.png"),full_page=True,animations="disabled")
-                      top.screenshot(path=str(out/f"{site}-{width}-lead.png"),animations="disabled")
-                      results.append({"site":site,"width":width,**info})
-                      page.close()
+                      for n in range(6):
+                          page=browser.new_page(viewport={"width":width,"height":900})
+                          page.goto(base+f"?site={site}&page=med-doctor-{n}&lang=vi",wait_until="domcontentloaded",timeout=90000)
+                          top=page.locator(f"main .{stem}-profile-top")
+                          top.wait_for(state="visible",timeout=30000)
+                          primary=top.locator(".dr-photo-frame")
+                          assert primary.count()==1,(site,width,n,"primary portrait duplicate",primary.count())
+                          assert top.locator(".dr-created-photo").count()==0,(site,width,n,"unexpected generated placeholder")
+                          archive=site=="phuc" and n==1
+                          image=primary.locator("img")
+                          if image.count():
+                              image.wait_for(state="visible",timeout=20000)
+                              page.wait_for_function("()=>{const i=document.querySelector('main .np-std-profile-top .dr-photo-frame img,main .thh-profile-top .dr-photo-frame img');return i&&i.complete&&i.naturalWidth>0}")
+                          else:
+                              assert site=="phuc" and n in [1,3,4,5] and "Chưa có ảnh xác nhận" in primary.inner_text(),(site,width,n,"unexpected missing portrait")
+                          info=primary.evaluate("""e=>{const i=e.querySelector('img'),r=e.getBoundingClientRect();return {ratio:r.width/r.height,w:r.width,h:r.height,fit:i?getComputedStyle(i).objectFit:null,p:i?getComputedStyle(i).objectPosition:null,original:i?[i.naturalWidth,i.naturalHeight]:null,overflow:document.documentElement.scrollWidth>innerWidth+3}}""")
+                          assert abs(info["ratio"]-.8)<.04 and (info["fit"] is None or (info["fit"]=="contain" and info["p"]=="50% 50%")) and not info["overflow"],(site,width,n,info)
+                          peers=page.locator(f"main .{stem}-profile-peers")
+                          peers.wait_for(state="visible",timeout=25000)
+                          assert peers.locator("a[href='#doctors']").count()==1 and peers.locator("button").count()>=2,(site,width,n,"peers incomplete")
+                          assert page.locator("main .dr-related").count()==1 and page.locator("main .dr-schedule").count()==(0 if archive else 1),(site,width,n,"related or schedule mismatch")
+                          if not archive:
+                              assert top.locator("a,button").count()>0
+                          if n==0 or (site=="phuc" and n in [1,3]):
+                              page.screenshot(path=str(out/f"{site}-{n}-{width}-full.png"),full_page=True,animations="disabled")
+                              top.screenshot(path=str(out/f"{site}-{n}-{width}-lead.png"),animations="disabled")
+                          results.append({"site":site,"index":n,"width":width,**info})
+                          page.close()
               browser.close()
           print("PORTRAIT_TARGETED_GATE",json.dumps(results,ensure_ascii=False))
           (out/"results.json").write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding="utf-8")

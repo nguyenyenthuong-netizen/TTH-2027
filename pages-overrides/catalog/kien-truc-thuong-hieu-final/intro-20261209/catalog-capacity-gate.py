@@ -289,6 +289,10 @@ with sync_playwright() as p:
                 assert primary.count()==1 and page.locator("main .dr-related").count()==1,(site,width,profile,"primary profile portrait or related content missing")
                 photo=primary.evaluate("(e)=>({ratio:e.offsetWidth/e.offsetHeight,img:e.querySelector('img')?getComputedStyle(e.querySelector('img')).objectFit:null,loaded:e.querySelector('img')?e.querySelector('img').complete&&e.querySelector('img').naturalWidth>0:true})")
                 assert abs(photo["ratio"]-.8)<.04 and photo["img"] in [None,"contain"],(site,width,profile,"profile deformed photo",photo)
+                if site in ["phuc","tth"] and photo["img"] is None:
+                    assert site=="phuc" and profile in ("#med-doctor-1","#med-doctor-3","#med-doctor-4","#med-doctor-5") and "Chưa có ảnh xác nhận" in primary.inner_text(),(site,width,profile,"unexpected missing or unlabeled portrait")
+                if site in ["phuc","tth"]:
+                    assert page.locator("main .np-std-profile-top .dr-created-photo,main .thh-profile-top .dr-created-photo").count()==0,(site,width,profile,"unexpected duplicate/generated primary placeholder")
                 if site in ["phuc","tth"] and not (site=="phuc" and profile=="#med-doctor-1"):
                     peer_selector={"phuc":"main .np-std-profile-peers","tth":"main .thh-profile-peers"}[site]
                     peers=page.locator(peer_selector)

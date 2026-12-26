@@ -183,7 +183,18 @@ function restorePrimaryPortraitContain2612(input){
  return output;
 }
 
-await writeFile(resolve(out,'index.html'),restorePrimaryPortraitContain2612(removeThhElderFooterLink2612(scopeGroupOperatingBrands2612(offerLockedOutput.slice(0,chainEnd)+chainLayout2612+offerLockedOutput.slice(chainEnd)))));
+
+function removeDuplicateNpPlaceholder2612(input){
+ const needle="top.append(lead);if(frame&&i!==1&&schedule){const left=node('div','doctor-photo-cta-stack');";
+ const cleanup="if(frame&&frame.matches('.np-portrait-missing')&&!frame.querySelector('img')&&frame.textContent.includes('Chưa có ảnh xác nhận')){for(const dupe of lead.querySelectorAll(':scope > .dr-created-photo.dr-photo-frame')){if(dupe!==frame&&dupe.querySelector('.dr-placeholder')&&!dupe.querySelector('img,a,button,input,form')&&dupe.textContent.includes('Chưa có ảnh xác nhận'))dupe.remove();}}";
+ if(input.split(needle).length!==2)throw Error('Exact NP lead renderer scope changed');
+ const output=input.replace(needle,cleanup+needle);
+ if(output.replace(cleanup+needle,needle)!==input)throw Error('Unexpected changes outside duplicate NP placeholder guard');
+ console.log('NP duplicate placeholder guard: only generated empty siblings when original unverified placeholder already exists; no verified portrait or peer removed');
+ return output;
+}
+
+await writeFile(resolve(out,'index.html'),removeDuplicateNpPlaceholder2612(restorePrimaryPortraitContain2612(removeThhElderFooterLink2612(scopeGroupOperatingBrands2612(offerLockedOutput.slice(0,chainEnd)+chainLayout2612+offerLockedOutput.slice(chainEnd))))));
 const m=markup.match(/const detailedArticles=(.+?);\nconst articleExtras=/s);if(m)await outputEditorial(out,JSON.parse(m[1]));
 await mkdir(resolve(out,'mau-goi-kham'),{recursive:true});
 await writeFile(resolve(out,'mau-goi-kham','index.html'),'<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Gói khám</title><meta http-equiv="refresh" content="0;url=../?site=phuc&amp;page=med-packages&amp;lang=vi"><p><a href="../?site=phuc&amp;page=med-packages&amp;lang=vi">Xem thông tin gói khám</a></p></html>');
