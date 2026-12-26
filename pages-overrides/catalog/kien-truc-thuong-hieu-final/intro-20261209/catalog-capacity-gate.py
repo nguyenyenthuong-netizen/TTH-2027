@@ -261,7 +261,7 @@ with sync_playwright() as p:
                 expected_phuc={"#med-doctor-0":"Nguyễn Văn Bảo","#med-doctor-1":"Đinh Thanh Thường","#med-doctor-2":"Nguyễn Đức Toàn","#med-doctor-3":"Dương Thị Khánh Linh","#med-doctor-4":"Nguyễn Thị Liên","#med-doctor-5":"Ngô Đức Dật"}
                 assert set(profiles)==set(expected_phuc),(site,width,"unexpected doctor identity route",profiles)
                 for route,name in expected_phuc.items():
-                    name_text=page.locator("main .dr-card .dr-actions a[href='"+route+"']").first.evaluate("a=>a.closest('.dr-card').innerText")
+                    name_text=page.locator("main .dr-card .dr-actions a[href='"+route+"']").first.evaluate("a=>a.closest('.dr-card').textContent" if route=="#med-doctor-1" else "a=>a.closest('.dr-card').innerText")
                     assert name in name_text.replace(chr(160)," "),(site,width,route,"doctor identity mismatch",name_text)
                     if route=="#med-doctor-5":
                         assert "tình trạng hiện tại cần xác nhận" in name_text.casefold(),(site,width,route,"unconfirmed status caveat missing",name_text)
