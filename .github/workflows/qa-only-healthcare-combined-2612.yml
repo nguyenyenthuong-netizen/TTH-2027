@@ -12,6 +12,8 @@ jobs:
     timeout-minutes: 14
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: '71e099eae4237786aa8951fe1651468a227df7a5'
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -20,8 +22,8 @@ jobs:
           cd tth-healthcare-release
           npm install --ignore-scripts --no-audit --no-fund
           echo "Source blob $(git hash-object build-recovered.mjs)"
-          test "$(git hash-object build-recovered.mjs)" = '4ea6ffb6b9647a8f96596d384ec4d07efa311245'
-          node --max-old-space-size=4096 build-recovered.mjs
+          test "$(git hash-object build-recovered.mjs)" = 'fd029bb2d48f889ba8d7daee0fc5374435b7c3e7'
+          node --expose-gc --max-old-space-size=4096 build-recovered.mjs
       - name: Install standard free browser runtime
         run: |
           python3 -m pip install playwright
