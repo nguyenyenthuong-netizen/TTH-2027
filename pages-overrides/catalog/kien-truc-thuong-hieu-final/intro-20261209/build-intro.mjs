@@ -139,7 +139,23 @@ function scopeGroupOperatingBrands2612(input) {
  return source.slice(0,a)+changed+source.slice(b);
 }
 
-await writeFile(resolve(out,'index.html'),scopeGroupOperatingBrands2612(offerLockedOutput.slice(0,chainEnd)+chainLayout2612+offerLockedOutput.slice(chainEnd)));
+function removeThhElderFooterLink2612(input) {
+ const marker='const DATA=',a=input.indexOf(marker)+marker.length,b=input.indexOf(';\nwindow.tthHealthProgrammeSource',a);
+ if(a<marker.length||b<=a)throw Error('THH DATA marker missing');
+ const raw=input.slice(a,b),data=JSON.parse(raw),old=data.tth.body;
+ const link='<a data-site="elder" href="#home">Viện dưỡng lão Thái Thượng Hoàng ›</a>';
+ const lo=old.indexOf('<footer'),hi=old.indexOf('</footer>',lo);
+ if(lo<0||hi<lo||old.slice(lo,hi).split(link).length!==2)throw Error('Exact THH elder footer link missing');
+ const body=old.slice(0,lo)+old.slice(lo,hi).replace(link,'')+old.slice(hi);
+ if(old.replace(link,'')!==body||raw.split(JSON.stringify(old)).length!==2)throw Error('THH non-footer content changed');
+ const patched=raw.replace(JSON.stringify(old),()=>JSON.stringify(body)),parsed=JSON.parse(patched);
+ for(const key of Object.keys(data))if(key!=='tth'&&JSON.stringify(parsed[key])!==JSON.stringify(data[key]))throw Error('Other site/catalogue changed');
+ for(const key of Object.keys(data.tth))if(key!=='body'&&JSON.stringify(parsed.tth[key])!==JSON.stringify(data.tth[key]))throw Error('THH layout changed');
+ console.log('THH footer elder link: one removed; all other site data and layout preserved');
+ return input.slice(0,a)+patched+input.slice(b);
+}
+
+await writeFile(resolve(out,'index.html'),removeThhElderFooterLink2612(scopeGroupOperatingBrands2612(offerLockedOutput.slice(0,chainEnd)+chainLayout2612+offerLockedOutput.slice(chainEnd))));
 const m=markup.match(/const detailedArticles=(.+?);\nconst articleExtras=/s);if(m)await outputEditorial(out,JSON.parse(m[1]));
 await mkdir(resolve(out,'mau-goi-kham'),{recursive:true});
 await writeFile(resolve(out,'mau-goi-kham','index.html'),'<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Gói khám</title><meta http-equiv="refresh" content="0;url=../?site=phuc&amp;page=med-packages&amp;lang=vi"><p><a href="../?site=phuc&amp;page=med-packages&amp;lang=vi">Xem thông tin gói khám</a></p></html>');
