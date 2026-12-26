@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "node build-recovered.mjs",
+  "buildCommand": "node --expose-gc --max-old-space-size=4096 build-recovered.mjs",
   "outputDirectory": "public",
   "cleanUrls": true,
   "headers": [
