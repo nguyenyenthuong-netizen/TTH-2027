@@ -349,11 +349,11 @@ function updateHealthcareRoster(compiled,JSDOM,rows,profileCSS){
  if(doctorMap.size!==rows.length||rows.length<220)throw Error('Incomplete or duplicate verified roster: '+rows.length);
  const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'), norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ').trim(), title=r=>r.label===r.name&&r.degree ? ((/^CK\s*I$/i.test(r.degree)?'BS.CKI':/^CK\s*II$/i.test(r.degree)?'BS.CKII':r.degree)+' '+r.name):r.label, hospital=r=>'Bệnh viện Đa khoa TTH '+r.site, facility=r=>'Microsite_'+branch[r.site]+'.html', routeMaster=k=>'ChuyenKhoa_'+k+'.html', profileLink=r=>r.route, pending='Đang cập nhật';
  const q=(r,extra={})=>new URLSearchParams({lang:'vi',doctor:r.name,branch:hospital(r),specialty:r.dept,nav_subject:r.name,nav_object:r.route,nav_from:r.route,...extra});
- const profileTemplate=compiled['BacSi_HoSo_bs-cki-ngo-quang-kien.html'], out=(d)=>'<!doctype html>'+d.documentElement.outerHTML, parse=s=>new JSDOM(s).window.document, main=d=>d.querySelector('#tpl').content.querySelector('main');
+ const profileTemplate=compiled['BacSi_HoSo_bs-cki-ngo-quang-kien.html'], out=(d)=>{const html='<!doctype html>'+d.documentElement.outerHTML;d.defaultView.close();return html;}, parse=s=>new JSDOM(s).window.document, main=d=>d.querySelector('#tpl').content.querySelector('main');
  // Use existing canonical archive route aliases; a stable doctor ID is canonical.
  for(const r of rows){byRoute.set(r.route,r);byRoute.set(r.alias,r);}
  // Preserve prior public profile URLs by unique name only (not guessed alias).
- for(const n of original){if(!/^BacSi_HoSo(?:_|\.html)/.test(n)||byRoute.has(n))continue;const d=parse(compiled[n]), name=main(d)?.querySelector('h1')?.textContent.trim(),matches=rows.filter(r=>norm(r.name)===norm(name));if(matches.length===1)byRoute.set(n,matches[0]);}
+ for(const n of original){if(!/^BacSi_HoSo(?:_|\.html)/.test(n)||byRoute.has(n))continue;const d=parse(compiled[n]), name=main(d)?.querySelector('h1')?.textContent.trim(),matches=rows.filter(r=>norm(r.name)===norm(name));if(matches.length===1)byRoute.set(n,matches[0]);d.defaultView.close();}
  const allRoutes=[...new Set([...original,...byRoute.keys()])].sort(), entities=rows.map(r=>({page:r.route,title:title(r)}));
  const card=(r)=>'<article class="card hc20-doctor-card" data-hc-roster-card="1" data-doctor-id="'+r.id+'" data-tth-name="'+esc(title(r)+' '+r.role)+'" data-tth-specialty="'+esc(r.masters.map(k=>labels[k]).join('|')||r.dept)+'" data-tth-facility="'+esc(hospital(r))+'" data-hc-dept="'+esc(r.dept)+'" data-hc-degree="'+esc(r.degree||r.role)+'" style="display:flex;flex-direction:column;overflow:hidden"><div class="hc20-portrait" style="position:relative;aspect-ratio:4/5;background:#edf4fc;display:grid;place-items:center;overflow:hidden"><span style="color:#46678a;font-weight:600;font-size:13px">Ảnh đang cập nhật</span>'+(r.portrait?'<img data-hc-src="'+esc(r.portrait)+'" loading="lazy" decoding="async" fetchpriority="low" alt="Ảnh bác sĩ '+esc(r.name)+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain" onload="this.previousElementSibling.hidden=true" onerror="this.remove()">':'')+'</div><div class="hc20-copy" style="display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1"><h3 style="margin:0;font-size:16px;line-height:1.3">'+esc(title(r))+'</h3><p style="margin:0;font-size:13.5px">'+esc(r.role||'Bác sĩ')+'</p><div class="hc59-facility"><a href="'+facility(r)+'">'+esc(hospital(r))+'</a></div><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="hc59-specialty">'+esc(r.dept||pending)+'</span></div><div class="hc20-actions" style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><a class="hc59-book" href="DatLich_Offline.html?'+esc(q(r))+'">Đặt lịch khám</a><a class="hc59-profile" href="'+profileLink(r)+'">Hồ sơ bác sĩ</a></div></div></article>';
  const rosterCards=arr=>arr.slice(0,24).map(card).join('')+(arr.length>24?'<template data-hc-roster-rest>'+arr.slice(24).map(card).join('')+'</template>':'');
@@ -390,11 +390,11 @@ function updateHealthcareRoster(compiled,JSDOM,rows,profileCSS){
  for(const site of Object.keys(branch)){const n='MS_'+branch[site]+'_BacSi.html';if(!original.has(n))continue;const d=parse(compiled['BacSi_DanhSach.html']),m=main(d),g=m.querySelector('[data-hc-roster-grid]'),selected=rows.filter(r=>r.site===site);g.dataset.defaultBranch=hospital(selected[0]);g.innerHTML=rosterCards(selected);g.dataset.hcRosterTotal=String(selected.length);m.querySelector('h1').textContent='Đội ngũ bác sĩ – TTH '+site;m.querySelector('[data-hc-roster-count]').textContent=selected.length+' bác sĩ';const f=m.querySelector('[data-hc-roster-filter="branch"]');f.value=hospital(selected[0]);f.disabled=true;d.title='Đội ngũ bác sĩ – TTH '+site;compiled[n]=out(d);}
  // Profiles and legacy routes share the approved profile CSS, not the archived whole page.
  for(const [n,r] of byRoute){const d=parse(profileTemplate);makeProfile(d,r);d.title=title(r)+' – TTH Healthcare';compiled[n]=out(d);}
- for(const n of original){if(!/^BacSi_HoSo_/.test(n)||byRoute.has(n))continue;const d=parse(compiled[n]),m=main(d);m.innerHTML='<nav><a href="BacSi_DanhSach.html">Đội ngũ bác sĩ</a></nav><h1>Hồ sơ bác sĩ đang cập nhật</h1><p>Vui lòng tra cứu danh sách bác sĩ của cơ sở.</p><a class="btn" href="BacSi_DanhSach.html">Xem đội ngũ bác sĩ</a>';d.title='Hồ sơ bác sĩ đang cập nhật';compiled[n]=out(d);}
+ for(const n of original){if(!/^BacSi_HoSo(?:_|\.html)/.test(n)||byRoute.has(n))continue;const d=parse(compiled[n]),m=main(d);m.innerHTML='<nav><a href="BacSi_DanhSach.html">Đội ngũ bác sĩ</a></nav><h1>Hồ sơ bác sĩ đang cập nhật</h1><p>Vui lòng tra cứu danh sách bác sĩ của cơ sở.</p><a class="btn" href="BacSi_DanhSach.html">Xem đội ngũ bác sĩ</a>';d.title='Hồ sơ bác sĩ đang cập nhật';compiled[n]=out(d);}
  // Replace roster card regions in existing home/specialty/micro pages without replacing specialty layouts.
  for(const n of original){
   if(!/^Main\.html$|^Microsite_TTH(?:Vinh|HaTinh|QuangBinh)\.html$|^ChuyenKhoa_(?!DanhSach)|^TimMach_/.test(n))continue;
-  const d=parse(compiled[n]),m=main(d);if(!m)continue;
+  const d=parse(compiled[n]),m=main(d);if(!m){d.defaultView.close();continue;}
   let oldCards=[...m.querySelectorAll('article')].filter(c=>c.querySelector('a[href*="BacSi_HoSo"]')||c.querySelector('a[data-nav-original*="BacSi_HoSo_"]')||c.classList.contains('hc20-doctor-card'));
   const parents=new Set(oldCards.map(c=>c.parentElement));let changed=false;
    const master=Object.keys(labels).find(k=>n===routeMaster(k));const site=Object.keys(branch).find(k=>n==='Microsite_'+branch[k]+'.html'), candidates=site?rows.filter(r=>r.site===site):[];
@@ -413,7 +413,7 @@ function updateHealthcareRoster(compiled,JSDOM,rows,profileCSS){
     const key=master||'TimMach', pool=rows.filter(r=>r.masters.includes(key)&&(!n.startsWith('TimMach_')||r.site==='Hà Tĩnh')), content=m.querySelector('.hc58-content');
     if(pool.length&&content){const sec=d.createElement('section');sec.className='hc58-roster-section';sec.id='bac-si';sec.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h2>Đội ngũ bác sĩ</h2><a href="BacSi_DanhSach.html?dept='+encodeURIComponent(labels[key])+(n.startsWith('TimMach_')?'&branch=TTH%20H%C3%A0%20T%C4%A9nh':'')+'">Xem tất cả bác sĩ →</a></div>'+grid(pool.slice(0,4));content.append(sec);changed=true;}
    }
-  if(changed)compiled[n]=out(d);
+  if(changed)compiled[n]=out(d);else d.defaultView.close();
  }
  // Expand only route registry and doctor provider map, not page templates/approved styles.
  for(const [n,page] of Object.entries(compiled)){let s=page;s=s.replace('if(!main||main.dataset.tthDoctorFilter)return;', `if(!main||main.dataset.tthDoctorFilter||main.querySelector('[data-hc-roster-grid]'))return;`);
@@ -457,7 +457,7 @@ for(const [name,body] of Object.entries(compiled)){
  // Do not block render on remote fonts/visible pictures beyond 900ms. All geometry and scroll restore stay in the approved templates.
  output=output.replace('await Promise.race([painted,new Promise(resolve=>{timer=setTimeout(()=>{timedOut=true;resolve();},4000);})]);','if(!window.__TTH_SHELL_FIRST_ROUTE__)await Promise.race([painted,new Promise(resolve=>{timer=setTimeout(()=>{timedOut=true;resolve();},900);})]);');
  output=output.replace('</head>',()=>progressiveRuntime+'</head>');
- compiled[name]=output;
+ compiled[name]=output;doc.defaultView.close();
 }
 console.log('PASS: progressive lazy images: '+lazyImages+' belowfold images; '+eagerHeroes+' first heroes; roster directory templates inert until filter/show more.');
 
