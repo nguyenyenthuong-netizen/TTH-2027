@@ -461,6 +461,118 @@ for(const [name,body] of Object.entries(compiled)){
 }
 console.log('PASS: progressive lazy images: '+lazyImages+' belowfold images; '+eagerHeroes+' first heroes; roster directory templates inert until filter/show more.');
 
+// User approved the 401px / 240px doctor card body on 26/12. Scope: roster cards ONLY.
+// Insert this block immediately before const routesDir=..., after first-paint/lazy-template transformation.
+// Preserve V59 arc background, 4:5 portraits, links, original data and lazy attributes. No handlers.
+{
+const compactCardCss = `
+/* Locked visual approval: body only, Healthcare roster cards. */
+html body #app#app#app#app#app#app article[data-hc-roster-card][data-hc-compact-body] {
+  container-type:inline-size;container-name:hcRosterCard;
+}
+html body #app#app#app#app#app#app article[data-hc-compact-body] > .hc20-copy {
+  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;flex:1 1 auto!important;
+  min-width:0!important;min-height:0!important;gap:8px!important;padding:14px 14px 14px!important;justify-content:flex-start!important;
+}
+html body #app#app#app#app#app#app article[data-hc-compact-body] > .hc20-copy > h3 {
+  margin:0!important;padding:0!important;min-height:0!important;height:auto!important;
+  color:#0b2f73!important;font-size:16px!important;font-weight:700!important;line-height:1.25!important;
+  text-align:left!important;overflow-wrap:anywhere!important;word-break:normal!important;
+}
+html body #app#app#app#app#app#app article[data-hc-compact-body] > .hc20-copy > p {
+  margin:0!important;padding:0!important;min-height:0!important;height:auto!important;color:#465a71!important;
+  font-size:13px!important;line-height:1.35!important;overflow-wrap:anywhere!important;text-align:left!important;
+}
+html body #app#app#app#app#app#app article[data-hc-compact-body] .hc59-facility {
+  min-width:0!important;margin:0!important;padding:0!important;
+}
+html body #app#app#app#app#app#app article[data-hc-compact-body] .hc59-facility > a {
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;
+  width:100%!important;box-sizing:border-box!important;min-height:35px!important;height:auto!important;
+  background:#f2f6fc!important;border:1px solid #cfdbeF!important;border-radius:7px!important;
+  padding:7px 9px!important;text-align:left!important;text-decoration:none!important;
+  color:#183c80!important;font-size:12px!important;font-weight:700!important;line-height:1.25!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;
+}
+html body #app#app#app#app#app#app article[data-hc-compact-body] .hc59-facility > a::before {
+ content:"";display:block;flex:0 0 16px;width:16px;height:16px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%230837A1' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='1.5' width='12' height='13' rx='1'/%3E%3Cpath d='M6 6h4M8 4v4M6 14v-3h4v3'/%3E%3C/svg%3E");
+}
+html body #app#app#app#app#app#app article[data-hc-compact-body] [data-hc-card-dept-set] {
+  display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;gap:6px!important;
+  margin:0!important;padding:0!important;min-width:0!important;
+}
+html body #app#app#app#app#app#app article[data-hc-compact-body] .hc59-specialty {
+  display:inline-block!important;box-sizing:border-box!important;max-width:100%!important;height:auto!important;
+  min-height:28px!important;padding:6px 9px!important;margin:0!important;
+  border:1px solid #d4e0f2!important;border-radius:6px!important;background:#f1f5fc!important;
+  color:#0837a1!important;font-size:12px!important;font-weight:400!important;line-height:1.3!important;
+  text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+html body #app#app#app#app#app#app article[data-hc-compact-body] .hc20-actions {
+  box-sizing:border-box!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  gap:8px!important;margin-top:auto!important;padding:10px 0 0!important;border-top:1px solid #e5ebf5!important;
+  width:100%!important;min-width:0!important;align-items:stretch!important;
+}
+html body #app#app#app#app#app#app article[data-hc-compact-body] .hc20-actions > a:is(.hc59-book,.hc59-profile) {
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;height:44px!important;min-height:44px!important;
+  margin:0!important;padding:5px 8px!important;border:0!important;border-radius:7px!important;
+  font-size:13px!important;line-height:1.2!important;font-weight:700!important;text-align:center!important;text-decoration:none!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;color:#fff!important;
+}
+html body #app#app#app#app#app#app article[data-hc-compact-body] .hc20-actions > .hc59-book {background:#c7192e!important}
+html body #app#app#app#app#app#app article[data-hc-compact-body] .hc20-actions > .hc59-profile {background:#0837a1!important}
+html body #app#app#app#app#app#app article[data-hc-compact-body] .hc20-actions > a::before {
+ content:"";display:block;flex:0 0 16px;width:16px;height:16px;background:center/contain no-repeat;
+}
+html body #app#app#app#app#app#app article[data-hc-compact-body] .hc20-actions > .hc59-book::before {
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='1' y='3' width='14' height='12' rx='2'/%3E%3Cpath d='M1 7h14M5 1v4m6-4v4'/%3E%3C/svg%3E");
+}
+html body #app#app#app#app#app#app article[data-hc-compact-body] .hc20-actions > .hc59-profile::before {
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='1' width='12' height='14' rx='2'/%3E%3Cpath d='M5 6h6M5 9h6'/%3E%3C/svg%3E");
+}
+@container hcRosterCard (min-width:345px) {
+ html body #app#app#app#app#app#app article[data-hc-compact-body] > .hc20-copy {padding:16px!important;gap:8px!important}
+ html body #app#app#app#app#app#app article[data-hc-compact-body] > .hc20-copy > h3 {font-size:19px!important}
+ html body #app#app#app#app#app#app article[data-hc-compact-body] .hc59-facility > a {font-size:13px!important}
+ html body #app#app#app#app#app#app article[data-hc-compact-body] .hc20-actions {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+}
+@container hcRosterCard (max-width:190px) {
+ html body #app#app#app#app#app#app article[data-hc-compact-body] > .hc20-copy {padding:10px!important;gap:7px!important}
+ html body #app#app#app#app#app#app article[data-hc-compact-body] > .hc20-copy > h3 {font-size:14px!important;line-height:1.3!important}
+ html body #app#app#app#app#app#app article[data-hc-compact-body] > .hc20-copy > p {font-size:12px!important}
+ html body #app#app#app#app#app#app article[data-hc-compact-body] .hc59-facility > a {padding:6px!important;gap:5px!important;font-size:11.5px!important}
+ html body #app#app#app#app#app#app article[data-hc-compact-body] .hc20-actions > a {font-size:12px!important;padding:4px 5px!important;gap:4px!important}
+}
+`;
+let compactCount=0,compactPages=0,splitDepartments=0,directoryIds=new Set;
+for(const [name,page] of Object.entries(compiled)){
+ if(!page.includes('data-hc-roster-card'))continue;
+ const d=new JSDOM(page);const doc=d.window.document;
+ const visited=new Set;const scopes=[doc.querySelector('#tpl')?.content].filter(Boolean);let n=0;
+ // Include inert first-paint directory roster templates so search/show-more cards have the same design.
+ while(scopes.length){
+  const root=scopes.pop();if(!root||visited.has(root))continue;visited.add(root);
+  for(const t of root.querySelectorAll('template'))scopes.push(t.content);
+  for(const card of root.querySelectorAll('article[data-hc-roster-card][data-doctor-id]')){
+   const body=card.querySelector(':scope>.hc20-copy'),portrait=card.querySelector(':scope>.hc20-portrait'),actions=body?.querySelector(':scope>.hc20-actions'),tags=body?.querySelector('.hc59-specialty');
+   if(!body||!portrait||!actions||!tags)throw Error('Malformed approved roster card: '+name+' '+card.dataset.doctorId);
+   const beforePortrait=portrait.outerHTML,beforeLinks=[...card.querySelectorAll('a')].map(a=>[a.getAttribute('href'),a.textContent]);
+   const beforeAttributes=[...card.attributes].map(x=>[x.name,x.value]); const oldTitle=body.querySelector('h3')?.textContent,oldRole=body.querySelector('p')?.textContent;
+   card.dataset.hcCompactBody='approved-2612';const wrap=tags.parentElement;wrap.dataset.hcCardDeptSet='';
+   const parts=tags.textContent.split(/\s+\/\s+/).map(x=>x.trim()).filter(Boolean);
+   if(parts.length>1&&!tags.children.length){const original=tags.textContent;for(const value of parts){const sub=tags.cloneNode(false);sub.textContent=value;wrap.insertBefore(sub,tags);}tags.remove();if(parts.join(' / ')!==original.trim().replace(/\s+\/\s+/g,' / '))throw Error('Department text changed '+card.dataset.doctorId);splitDepartments++;}
+   if(beforePortrait!==portrait.outerHTML||JSON.stringify(beforeLinks)!==JSON.stringify([...card.querySelectorAll('a')].map(a=>[a.getAttribute('href'),a.textContent]))||beforeAttributes.some(([key,value])=>card.getAttribute(key)!==value)||oldTitle!==body.querySelector('h3')?.textContent||oldRole!==body.querySelector('p')?.textContent)throw Error('Card content/portrait changed '+name+' '+card.dataset.doctorId);
+   if(name==='BacSi_DanhSach.html')directoryIds.add(card.dataset.doctorId);n++;compactCount++;
+  }
+ }
+ if(n){const style=doc.createElement('style');style.id='hc-roster-compact-card-approved-2612';style.textContent=compactCardCss.replaceAll('html body #app#app#app#app#app#app','html body '+'#app'.repeat(101));doc.head.append(style);compiled[name]='<!doctype html>'+doc.documentElement.outerHTML;compactPages++;}
+ d.window.close();
+}
+if(directoryIds.size!==233)throw Error('Compact layout directory identity count changed: '+directoryIds.size);
+console.log('PASS: approved compact card-body only: '+compactCount+' exact roster card instances on '+compactPages+' routes; '+directoryIds.size+' distinct directory IDs; '+splitDepartments+' multi-department card instances split into exact labels; portraits/links/data unchanged.');
+}
+
 const routesDir=join(out,'__tth_routes_2512');mkdirSync(routesDir,{recursive:true});
 const manifest={};for(const [name,page] of Object.entries(compiled)){if(!/^[A-Za-z0-9_.-]+\.html$/.test(name)||typeof page!=='string')throw Error('Unsafe route name');writeFileSync(join(routesDir,name+'.json'),JSON.stringify(page));manifest[name]=name==='Main.html'?page:null;}
 const pagesManifest=JSON.stringify(manifest).replaceAll('<','\\u003c').replaceAll('>','\\u003e');
