@@ -1,0 +1,63 @@
+name: QA only — five specialty projects
+on:
+  push:
+    branches: [qa-paused-specialty-layout-2612]
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [bach, tri, chau, thao, tam, tth, phuc]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check playwright==1.55.0 Pillow
+      - run: node pages-overrides/catalog/kien-truc-thuong-hieu-final/build.mjs /tmp/tth-catalog
+      - name: Audit real rendered routes only; no publishing
+        env:
+          SITE: ${{ matrix.site }}
+        run: |
+          cd /tmp/tth-catalog
+          python - <<'PY'
+          import functools,http.server,threading,json,os
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=Path('.').resolve()))
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          base=f'http://127.0.0.1:{server.server_port}/'
+          JS=r"""()=>{const m=document.querySelector('main'),v=e=>e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden',r=e=>{if(!e)return null;let b=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:Math.round(b.x),y:Math.round(b.y),w:Math.round(b.width),h:Math.round(b.height),fit:s.objectFit,ratio:s.aspectRatio,bg:s.backgroundColor,cls:typeof e.className==='string'?e.className:'svg',text:e.innerText?.trim().slice(0,130)}};let cards=[...m.querySelectorAll('.doctor-profile-card,.sp-offer-card,.unified-clinical-card,.rt-package,.pkg-final-card')].filter(v);
+          return {h1:m.querySelector('h1')?.innerText,title:document.title,overview:m.innerText.slice(0,450),main:r(m),overflow:document.documentElement.scrollWidth>innerWidth+3,hero:m.querySelector('.tth-mast-v3-frame')?.querySelectorAll('img').length||0,heads:[...m.querySelectorAll('h2')].filter(v).map(x=>x.innerText),cards:cards.slice(0,12).map(c=>({box:r(c),image:r(c.querySelector('figure,.site-thumb-frame,.dr-photo-frame')),action:[...c.querySelectorAll('a,button')].filter(x=>v(x)&&x.innerText.trim()).slice(-3).map(r)})),profile:[...m.querySelectorAll('img,.dr-photo-frame,.np-roster-photo,.doctor-photo-cta-stack,.dr-profile-lead,.ttinside-portrait')].filter(v).slice(0,10).map(r),offer:m.querySelector('.sp-offer-grid')?r(m.querySelector('.sp-offer-grid')):null,actions:[...m.querySelectorAll('a,button')].filter(v).filter(x=>/Đặt lịch|Thử đặt lịch|Xem chi tiết|Đăng ký|Xem tất cả/i.test(x.innerText)).slice(0,12).map(x=>({...r(x),href:x.getAttribute('href')})),pill:[...m.querySelectorAll('button')].filter(v).slice(0,8).map(r),forms:m.querySelectorAll('form').length,nav:[...document.querySelectorAll('header nav a')].filter(v).map(x=>x.innerText)}}"""
+          site=os.environ['SITE']
+          routes=['home','services','clinical-0','doctors','med-doctor-0','service-catalogue','med-package-0','health-programs']
+          output=Path('/tmp/qa');output.mkdir(exist_ok=True)
+          with sync_playwright() as p:
+              b=p.chromium.launch(channel='chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+              records=[]
+              for width in [1440,390]:
+                  pg=b.new_page(viewport={'width':width,'height':900})
+                  for route in routes:
+                      try:
+                          pg.goto(base+f'?site={site}&page={route}&lang=vi',wait_until='domcontentloaded',timeout=60000)
+                          pg.locator('main h1').first.wait_for(state='attached',timeout=10000)
+                          pg.wait_for_timeout(500)
+                          d=pg.evaluate(JS);d.update(site=site,width=width,route=route,url=pg.url)
+                          print(site,width,route,d['h1'],d['overflow'],len(d['cards']),flush=True)
+                          records.append(d)
+                          pg.screenshot(path=str(output/f'{site}-{width}-{route}.png'),full_page=True,animations='disabled',timeout=25000)
+                      except Exception as e:
+                          records.append(dict(site=site,width=width,route=route,error=str(e)));print('ERROR',site,width,route,str(e)[:300],flush=True)
+                  pg.close()
+              (output/'results.json').write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding='utf-8')
+              b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: specialty-qa-${{ matrix.site }}
+          path: /tmp/qa
