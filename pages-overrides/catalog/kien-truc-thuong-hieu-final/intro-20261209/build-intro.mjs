@@ -125,7 +125,37 @@ if(beforeInterior.split(mobileOriginal).length!==2||beforeInterior.split('</head
 const preparedHtml=Buffer.from(beforeInterior.replace(mobileOriginal,()=>mobileCorrection).replace('</head>',()=>'<style id="specialty-layout-20261215">'+specialtyInteriorCss+'</style></head>').replace('</body>',()=>'<script id="specialty-interior-20261215">'+specialtyInteriorJs+'</script></body>'),'utf8');
 const finalHtml=await externalizePhotos(await applyTtHomepageDesign(publishPackageLayouts(preparedHtml)),out);
 await mkdir(out,{recursive:true});
-await writeFile(resolve(out,'index.html'),finalHtml);
+
+function scopeGroupOperatingBrands2612(input) {
+ const source=Buffer.isBuffer(input)?input.toString('utf8'):input;
+ const marker='const DATA=', a=source.indexOf(marker)+marker.length; let b=a,depth=0,inString=false,escape=false; for(;b<source.length;b++){const c=source[b];if(inString){if(escape)escape=false;else if(c==='\\')escape=true;else if(c==='"')inString=false;continue;}if(c==='"')inString=true;else if(c==='{'||c==='[')depth++;else if(c==='}'||c===']'){depth--;if(depth===0){b++;break;}}}
+ if(a<marker.length||b<=a)throw Error('Group data marker missing');
+ const raw=source.slice(a,b),data=JSON.parse(raw),old=data.group.body;
+ const paused=/(?:data-site="(?:bach|tri|chau|thao|tam|elder)"|openSite\(['"](?:bach|tri|chau|thao|tam|elder)['"]\)|data-nav-object-id="[^"]*nguyen-(?:bach|tri|chau|thao|tam)[^"]*")/i;
+ let counts={};
+ const fixed=old.replace(/<template id="tpl-(brands|network|field-specialty|clinical-capacity)"[^>]*>[\s\S]*?<\/template>/g,(tpl,route)=>{
+  let removed=0;
+  let t=tpl.replace(/<article\b[^>]*>[\s\S]*?<\/article>/g,card=>paused.test(card)?(removed++,''):card);
+  if(route==='brands') {
+   t=t.replace(/<a\b[^>]*>[\s\S]*?<\/a>/g,card=>paused.test(card)?(removed++,''):card);
+   t=t.replace('Hai hệ thống y tế cấp trên và các thương hiệu chuyên khoa độc lập của TTH Group.','Hệ thống y tế và các thương hiệu chuyên khoa đang hoạt động của TTH Group.')
+      .replace('Hai hệ thống y tế cấp trên','Hệ thống y tế')
+      .replace('Khám phá từng thương hiệu theo chuyên môn; không phải danh sách cơ sở thuộc Nguyên Bách Healthcare.','Khám phá các thương hiệu chuyên khoa đang hoạt động theo lĩnh vực chuyên môn.')
+      .replace('TTH Healthcare · TTH Hospital · TTH Clinic','TTH Healthcare');
+  }
+  counts[route]=removed;
+  return t;
+ });
+ if(Object.keys(counts).length!==4||counts['clinical-capacity']!==5)throw Error('Expected five paused clinical brands, found '+JSON.stringify(counts));
+ if(raw.split(JSON.stringify(old)).length!==2)throw Error('Group body must be uniquely scoped');
+ const changed=raw.replace(JSON.stringify(old),()=>JSON.stringify(fixed)),parsed=JSON.parse(changed);
+ for(const key of Object.keys(data))if(key!=='group'&&JSON.stringify(data[key])!==JSON.stringify(parsed[key]))throw Error('Catalogue or other site changed');
+ for(const key of Object.keys(data.group))if(key!=='body'&&JSON.stringify(data.group[key])!==JSON.stringify(parsed.group[key]))throw Error('Group non-body changed');
+ console.log('Group paused operation gate:',JSON.stringify(counts));
+ return source.slice(0,a)+changed+source.slice(b);
+}
+
+await writeFile(resolve(out,'index.html'),scopeGroupOperatingBrands2612(finalHtml));
 const mediaDir=new URL('media/',import.meta.url);
 await mkdir(resolve(out,'hospital-media'),{recursive:true});
 for (const file of await readdir(mediaDir)) await copyFile(new URL(file,mediaDir),resolve(out,'hospital-media',file));
