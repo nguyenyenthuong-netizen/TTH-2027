@@ -1,0 +1,22 @@
+name: Catalogue isolated QA - verified doctor identities
+on:
+  push:
+    branches: [qa-np-doctor-identities-2612]
+permissions:
+  contents: read
+jobs:
+  catalogue-full-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check playwright==1.55.0 Pillow
+      - name: Build exact current locked catalogue
+        run: node pages-overrides/catalog/kien-truc-thuong-hieu-final/build.mjs /tmp/tth-catalog
+      - name: Test all catalogue and specialty routes desktop mobile
+        run: python pages-overrides/catalog/kien-truc-thuong-hieu-final/intro-20261209/catalog-capacity-gate.py /tmp/tth-catalog
