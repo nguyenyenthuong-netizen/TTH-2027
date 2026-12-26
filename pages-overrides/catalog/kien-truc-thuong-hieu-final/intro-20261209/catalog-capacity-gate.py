@@ -149,7 +149,7 @@ with sync_playwright() as p:
             assert alias.get_attribute("data-active-filter")=="packages",(site,width,"legacy package alias broken")
             # Verify each real card has its own matching landing page; legacy URL remains valid.
             pkgs=alias.locator("[data-svc-panel=packages] .rt-package,[data-svc-panel=packages] .pkg-final-card")
-            entries=pkgs.evaluate_all("""els=>els.map(c=>({title:c.querySelector('h3').innerText.trim(),route:[...c.querySelectorAll('a[href]')].find(a=>a.getAttribute('href').match(/^#(?:med-package-\d+|care-checkup-(?:person|business))$/))?.getAttribute('href')}))""")
+            entries=pkgs.evaluate_all("""els=>els.map(c=>({title:c.querySelector('h3').innerText.trim(),route:[...c.querySelectorAll('a[href]')].find(a=>a.getAttribute('href').match(/^#(?:med-package-\d+|care-checkup-(?:person|business)|np-package-review)$/))?.getAttribute('href')}))""")
             assert len(entries)>=2 and all(x["route"] for x in entries) and len({x["route"] for x in entries})==len(entries),(site,width,"package card landing destinations",entries)
             for entry in entries if width==1440 else entries[:1]:
                 alias.locator("[data-svc-panel=packages] a[href='"+entry["route"]+"']").first.click()
