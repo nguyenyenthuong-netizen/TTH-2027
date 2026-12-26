@@ -212,12 +212,36 @@ console.log('PASS: mapped existing doctor profiles '+Object.keys(hcBookingProvid
 
 
 function hcSpecialtyCompat(){
+ function setupDetailFilters(m){
+  const sec=m.querySelector('#bacsi');if(!sec||sec.dataset.hcSpecFilters)return;
+  const cards=[...sec.querySelectorAll('article.hc20-doctor-card')];if(!cards.length)return;
+  const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/\s+/g,' ').trim();
+  const selects=[...sec.querySelectorAll('select')];
+  const [facility,rank,scheduleSelect]=['chon co so','hoc ham/hoc vi','lich kham'].map(t=>selects.find(x=>x.options.length===1&&fold(x.options[0].textContent)===t));
+  const query=[...sec.querySelectorAll('input')].find(x=>fold(x.getAttribute('placeholder')).includes('tim theo ten bac si'));
+  if(!facility&&!rank&&!scheduleSelect&&!query)return;
+  sec.dataset.hcSpecFilters='1';
+  const meta=cards.map(card=>{const label=card.querySelector('h3')?.textContent||'',f=[...card.querySelectorAll('a[href^="Microsite_"]')].map(x=>x.textContent.trim()),rankText=fold(label);let ranks=[];for(const [key,re] of [['GS',/^gs[.,\s]/],['PGS',/^pgs[.,\s]/],['TS',/^ts[.,\s]/],['ThS',/^ths[.,\s]/],['BS.CKII',/bs(?:nt)?[.\s]*ckii(?:[.\s]|$)/],['BS.CKI',/bs(?:nt)?[.\s]*cki(?:[.\s]|$)/],['BSNT',/bsnt(?:[.\s]|$)/],['TTƯT',/^ttut[.,\s]/]])if(re.test(rankText))ranks.push(key);return{card,f,ranks,text:fold(card.textContent),initial:card.style.getPropertyValue('display'),priority:card.style.getPropertyPriority('display')};});
+  function options(select,label,values){if(!select)return;select.options[0].text=label;select.options[0].value='';for(const value of values){let opt=document.createElement('option');opt.value=value;opt.textContent=value;select.append(opt);}select.setAttribute('aria-label',label);}
+  options(facility,'Tất cả cơ sở',[...new Set(meta.flatMap(v=>v.f))]);options(rank,'Tất cả học hàm, học vị',[...new Set(meta.flatMap(v=>v.ranks))]);
+  if(rank&&rank.options.length===1){rank.disabled=true;rank.title='Chưa có học hàm, học vị để lọc';}
+  if(scheduleSelect){scheduleSelect.disabled=true;scheduleSelect.title='Lịch khám chưa được cơ sở xác nhận';scheduleSelect.setAttribute('aria-label','Lịch khám chưa được xác nhận');}
+  const firstGrid=cards[0].parentElement,status=document.createElement('p');status.setAttribute('role','status');status.hidden=true;status.style.cssText='margin:8px 0;font-size:13px;color:#53657a';firstGrid.before(status);
+  function render(){const f=facility?.value||'',r=rank?.value||'',q=fold(query?.value||'');let count=0;
+   for(const item of meta){const show=(!f||item.f.includes(f))&&(!r||item.ranks.includes(r))&&(!q||item.text.includes(q));if(show){item.card.hidden=false;if(item.initial)item.card.style.setProperty('display',item.initial,item.priority);else item.card.style.removeProperty('display');count++;}else{item.card.hidden=true;item.card.style.setProperty('display','none','important');}}
+   status.hidden=!f&&!r&&!q;status.textContent=count?'Hiển thị '+count+'/'+meta.length+' hồ sơ, nhóm bác sĩ':'Không có kết quả phù hợp.';
+  }
+  facility?.addEventListener('change',render);rank?.addEventListener('change',render);query?.addEventListener('input',render);
+ }
+
  'use strict';let queued=false;let main=null;
  const set=(el,k,v)=>{if(el.style.getPropertyValue(k)!==v||el.style.getPropertyPriority(k)!=='important')el.style.setProperty(k,v,'important');};
  function mount(){
   const m=document.querySelector('#app main[data-hc58-specialty]');if(!m)return;
   if(main!==m){main=m;new MutationObserver(schedule).observe(m,{attributes:true,attributeFilter:['style']});}
   set(m,'width','100%');set(m,'max-width','100%');set(m,'padding','0px 0px 32px');
+  const shell=m.querySelector('.hc58-detail-layout');if(shell){set(shell,'box-sizing','border-box');set(shell,'max-width','1256px');}
+
   const groups=new Set();
   for(const card of m.querySelectorAll('article.tth-balanced-card')){
    const body=card.querySelector(':scope > .tth-card-copy'),actions=body?.querySelector('.tth-card-actions'),im=card.querySelector(':scope > img,:scope > div > img');
@@ -234,6 +258,7 @@ function hcSpecialtyCompat(){
   for(const grid of groups){if(![...grid.children].filter(x=>x.tagName==='ARTICLE').every(x=>x.classList.contains('hc20-doctor-card')))continue;
    grid.classList.add('hc20-doctor-grid','hc59-grid');set(grid,'width','100%');set(grid,'max-width','none');set(grid,'grid-template-columns',innerWidth>800?'repeat(4, minmax(0px, 1fr))':'repeat(2, minmax(0px, 1fr))');set(grid,'grid-auto-rows','1fr');set(grid,'gap','16px');set(grid,'align-items','stretch');
   }
+  setupDetailFilters(m);
  }
  function schedule(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;mount()});}}
  document.addEventListener('click',e=>{const b=e.target.closest?.('.hc58-rail button[data-hc58-target]');if(!b)return;const el=document.getElementById(b.dataset.hc58Target);if(el)el.scrollIntoView({block:'start',behavior:'smooth'});});
