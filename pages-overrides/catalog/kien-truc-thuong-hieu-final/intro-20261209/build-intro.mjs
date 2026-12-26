@@ -152,7 +152,12 @@ function removeThhElderFooterLink2612(input) {
  for(const key of Object.keys(data))if(key!=='tth'&&JSON.stringify(parsed[key])!==JSON.stringify(data[key]))throw Error('Other site/catalogue changed');
  for(const key of Object.keys(data.tth))if(key!=='body'&&JSON.stringify(parsed.tth[key])!==JSON.stringify(data.tth[key]))throw Error('THH layout changed');
  console.log('THH footer elder link: one removed; all other site data and layout preserved');
- return input.slice(0,a)+patched+input.slice(b);
+ const output=input.slice(0,a)+patched+input.slice(b);
+ const runtime="if(active==='tth')list.push(['related',en?'Thai Thuong Hoang Senior Care':'Viện dưỡng lão Thái Thượng Hoàng','elder']);";
+ if(output.split(runtime).length!==2)throw Error('Exact runtime THH footer related link missing');
+ const fixed=output.replace(runtime,'');
+ if(fixed.length!==output.length-runtime.length)throw Error('Footer runtime scope changed');
+ return fixed;
 }
 
 await writeFile(resolve(out,'index.html'),removeThhElderFooterLink2612(scopeGroupOperatingBrands2612(offerLockedOutput.slice(0,chainEnd)+chainLayout2612+offerLockedOutput.slice(chainEnd))));
