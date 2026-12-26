@@ -258,9 +258,13 @@ function hcSpecialtyCompat(){
   for(const grid of groups){if(![...grid.children].filter(x=>x.tagName==='ARTICLE').every(x=>x.classList.contains('hc20-doctor-card')))continue;
    grid.classList.add('hc20-doctor-grid','hc59-grid');set(grid,'width','100%');set(grid,'max-width','none');set(grid,'grid-template-columns',innerWidth>800?'repeat(4, minmax(0px, 1fr))':'repeat(2, minmax(0px, 1fr))');set(grid,'grid-auto-rows','1fr');set(grid,'gap',innerWidth<=430?'8px':innerWidth<=760?'10px':'16px');set(grid,'align-items','stretch');
   }
-  setupDetailFilters(m);
+  setupDetailFilters(m);enableLocalPills(m);
  }
  function schedule(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;mount()});}}
+ // Handle in-page pills in the iframe explicitly: <base> must not turn #anchors into a new website.
+ function localPillTarget(a){const main=a.closest('main[data-hc58-specialty]');if(!main)return null;const ref=a.getAttribute('data-nav-original')||a.getAttribute('href');if(!['#gioithieu','#coso','#bacsi','#dichvu','#benhly'].includes(ref))return null;let target=main.querySelector(ref);if(!target&&ref==='#benhly')target=[...main.querySelectorAll('.hc58-content>section')].find(sec=>/^Bệnh lý thường gặp$/i.test(sec.querySelector('h2')?.textContent.trim()||''));return target||null;}
+ function enableLocalPills(m){for(const a of m.querySelectorAll('nav[aria-label="Trong trang"]>.chip')){const target=localPillTarget(a);if(!target)continue;a.removeAttribute('aria-disabled');a.removeAttribute('title');a.removeAttribute('role');a.removeAttribute('tabindex');a.setAttribute('href','#'+target.id);a.setAttribute('data-nav-action','anchor');a.setAttribute('data-nav-status','configured');}}
+ window.addEventListener('click',e=>{const a=e.target.closest?.('main[data-hc58-specialty] nav[aria-label="Trong trang"]>.chip');const target=a&&localPillTarget(a);if(!target)return;e.preventDefault();e.stopImmediatePropagation();target.scrollIntoView({block:'start',behavior:'smooth'});},true);
  document.addEventListener('click',e=>{const b=e.target.closest?.('.hc58-rail button[data-hc58-target]');if(!b)return;const el=document.getElementById(b.dataset.hc58Target);if(el)el.scrollIntoView({block:'start',behavior:'smooth'});});
  function ready(){mount();new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',schedule);}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
