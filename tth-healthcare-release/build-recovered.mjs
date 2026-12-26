@@ -210,6 +210,37 @@ for(const [name,doc] of Object.entries(compiled)){if(!doc.includes('<head>'))thr
 console.log('PASS: mapped existing doctor profiles '+Object.keys(hcBookingProviderMap).length+'; only booking context and contact truthfulness repaired.');
 
 
+
+function hcSpecialtyCompat(){
+ 'use strict';let queued=false;let main=null;
+ const set=(el,k,v)=>{if(el.style.getPropertyValue(k)!==v||el.style.getPropertyPriority(k)!=='important')el.style.setProperty(k,v,'important');};
+ function mount(){
+  const m=document.querySelector('#app main[data-hc58-specialty]');if(!m)return;
+  if(main!==m){main=m;new MutationObserver(schedule).observe(m,{attributes:true,attributeFilter:['style']});}
+  set(m,'width','100%');set(m,'max-width','100%');set(m,'padding','0px 0px 32px');
+  const groups=new Set();
+  for(const card of m.querySelectorAll('article.tth-balanced-card')){
+   const body=card.querySelector(':scope > .tth-card-copy'),actions=body?.querySelector('.tth-card-actions'),im=card.querySelector(':scope > img,:scope > div > img');
+   if(!im||!body||!actions||!body.querySelector('h3')||!/(ảnh chân dung|portrait)/i.test(im.alt))continue;
+   const profile=[...actions.querySelectorAll('a,button')].find(e=>/hồ sơ bác sĩ/i.test(e.textContent));
+   const scheduleBtn=[...actions.querySelectorAll('a,button')].find(e=>e!==profile&&/lịch khám/i.test(e.textContent));
+   if(!profile||!scheduleBtn)continue;
+   let wrap=im.parentElement;
+   if(wrap===card){wrap=document.createElement('div');wrap.style.position='relative';im.before(wrap);wrap.append(im);}
+   card.classList.add('hc20-doctor-card');wrap.classList.add('hc20-portrait');body.classList.add('hc20-copy');actions.classList.add('hc20-actions');profile.classList.add('hc59-profile');scheduleBtn.classList.add('hc59-book');card.dataset.hc59Mapped='1';
+   const facility=[...body.children].find(n=>n.querySelector('a[href*="Microsite_"]'));if(facility){facility.classList.add('hc59-facility');const specialty=facility.nextElementSibling?.querySelector('span');if(specialty)specialty.classList.add('hc59-specialty');}
+   groups.add(card.parentElement);
+  }
+  for(const grid of groups){if(![...grid.children].filter(x=>x.tagName==='ARTICLE').every(x=>x.classList.contains('hc20-doctor-card')))continue;
+   grid.classList.add('hc20-doctor-grid','hc59-grid');set(grid,'width','100%');set(grid,'max-width','none');set(grid,'grid-template-columns',innerWidth>800?'repeat(4, minmax(0px, 1fr))':'repeat(2, minmax(0px, 1fr))');set(grid,'grid-auto-rows','1fr');set(grid,'gap','16px');set(grid,'align-items','stretch');
+  }
+ }
+ function schedule(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;mount()});}}
+ document.addEventListener('click',e=>{const b=e.target.closest?.('.hc58-rail button[data-hc58-target]');if(!b)return;const el=document.getElementById(b.dataset.hc58Target);if(el)el.scrollIntoView({block:'start',behavior:'smooth'});});
+ function ready(){mount();new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',schedule);}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
+}
+
 function restoreApprovedSpecialtyLayouts(compiled,JSDOM,source,adapted){
  if(createHash('sha256').update(source).digest('hex')!=='c9ea5d2f22081dd205d9d8696255850d1293bb361297d75d94beb0d5aaa239ca')throw Error('Unverified V64 layout source');
  const known=Object.keys(compiled),targets=known.filter(x=>/^ChuyenKhoa_(?!DanhSach)|^TimMach_/.test(x)),qa=[];
@@ -217,7 +248,7 @@ function restoreApprovedSpecialtyLayouts(compiled,JSDOM,source,adapted){
  const attrs=(m,sel,key)=>[...m.querySelectorAll(sel)].map(x=>x.getAttribute(key)||'').sort();
  const retain=(before,after,label)=>{let count=new Map;for(const v of after)count.set(v,(count.get(v)||0)+1);for(const v of before){if(!count.get(v))throw Error('Lost '+label+' '+v.slice(0,80));count.set(v,count.get(v)-1);}};
  const texts=(d,m)=>{let w=d.createTreeWalker(m,d.defaultView.NodeFilter.SHOW_TEXT),o=[];while(w.nextNode()){let s=normalized(w.currentNode.nodeValue);if(s)o.push(s);}return o;};
- const railRuntime="(()=>{document.addEventListener('click',e=>{const b=e.target.closest?.('.hc58-rail button[data-hc58-target]');if(!b)return;const el=document.getElementById(b.dataset.hc58Target);if(el)el.scrollIntoView({block:'start',behavior:'smooth'});});})();";
+ const railRuntime='('+hcSpecialtyCompat.toString()+')()';
  for(const route of targets){
   const d=new JSDOM(compiled[route]).window.document,t=d.querySelector('#tpl'),main=t?.content.querySelector('main');if(!main)throw Error('Missing source specialty main '+route);
   const title=normalized(main.querySelector('h1')?.textContent);if(!title)throw Error('Missing specialty heading '+route);
