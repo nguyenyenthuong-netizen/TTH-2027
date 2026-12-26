@@ -48,7 +48,7 @@ with sync_playwright() as p:
             assert not home["capacity"] and not any(t.startswith(("Năng lực y khoa","Năng lực bệnh viện","Năng lực và cơ sở vật chất")) for t in home["titles"]),(site,width,home)
             assert "gói khám" in home["next"].lower(),(site,width,home["next"])
             offer_layout=page.evaluate("""()=>{const grid=document.querySelector('main .sp-offers-home .sp-offer-grid'),g=grid.getBoundingClientRect(),cards=[...grid.querySelectorAll(':scope>.sp-offer-card')];return {count:cards.length,visible:cards.filter(c=>{const b=c.getBoundingClientRect();return b.left>=g.left-2&&b.right<=g.right+2}).length,geometry:cards.map(c=>{const b=c.getBoundingClientRect(),f=c.querySelector('figure').getBoundingClientRect(),t=c.querySelector('.rt-package-body').getBoundingClientRect();return {w:b.width,h:b.height,ratio:f.width/f.height,fullWidth:Math.abs(f.width-b.width)<=4,copyBelow:t.top>=f.bottom-2,fit:getComputedStyle(c.querySelector('img')).objectFit}})}}""")
-            assert offer_layout["count"]>=3 and offer_layout["visible"]==(2 if width>740 else 1),(site,width,offer_layout)
+            assert offer_layout["count"]>=3 and offer_layout["visible"]==1,(site,width,offer_layout)
             assert all(abs(x["ratio"]-16/9)<.03 and x["fullWidth"] and x["copyBelow"] and x["fit"]=="contain" for x in offer_layout["geometry"]),(site,width,offer_layout)
             assert max(x["h"] for x in offer_layout["geometry"])-min(x["h"] for x in offer_layout["geometry"])<=2,(site,width,"offer cards inconsistent",offer_layout)
             page.locator("main .sp-offers-home").screenshot(path=str(artifacts/f"{site}-{width}-offers.png"),animations="disabled")
@@ -237,7 +237,7 @@ with sync_playwright() as p:
             roster.wait_for(state="visible",timeout=25000)
             page.wait_for_timeout(350)
             cols=roster.evaluate("(e)=>getComputedStyle(e).gridTemplateColumns.split(' ').length")
-            assert cols==(2 if width==1440 else 1),(site,width,"doctor grid columns",cols)
+            assert cols==(4 if width==1440 else 1),(site,width,"doctor grid columns",cols)
             geom=page.evaluate("""()=>{const g=document.querySelector(".dr-grid:not(.dr-archive)"),rail=document.querySelector("[data-tth-rail-owned],.tth-rail-content,.sp-rail");return {rail:!!rail&&!!rail.getClientRects().length,right:!!rail&&rail.getBoundingClientRect().left>=g.getBoundingClientRect().right-3,overflow:document.documentElement.scrollWidth>innerWidth+3}}""")
             assert not geom["overflow"] and (width!=1440 or geom["rail"] and geom["right"]),(site,width,"doctor utility/overflow",geom)
             assert_booking_icons(site,"doctors")
@@ -289,6 +289,22 @@ with sync_playwright() as p:
                     page.screenshot(path=str(artifacts/f"{site}-{width}-doctor-profile.png"),animations="disabled")
 
             service_records.append({"site":site,"width":width,"filters":3,"package_alias":True,"distinct_content":True})
+        # Group operating scope: paused brands are absent in active clinical/brand/network pages,
+        # but all individual catalogue sites remain available.
+        paused_names=("Nguyên Bách","Nguyên Trí","Nguyên Châu","Nguyên Thảo","Nguyên Tâm")
+        for route in ("clinical-capacity","brands","network","field-specialty"):
+            page.goto(base+f"?site=group&page={route}&lang=vi",wait_until="domcontentloaded",timeout=90000)
+            page.locator("main h1").wait_for(state="visible",timeout=25000)
+            page.wait_for_timeout(300)
+            words=page.locator("main").inner_text().replace(chr(160)," ")
+            assert not any(x.casefold() in words.casefold() for x in paused_names),(width,route,"paused project in Group operating scope")
+            if route=="clinical-capacity":
+                assert "Nguyên Phúc" in words and "Thái Thượng Hoàng" in words,(width,route,"active specialist lost")
+            assert page.locator("#specialist-layout-lock-2612").count()==1,(width,route,"approved layout lock missing")
+        page.goto(base+"?site=catalog&page=home&lang=vi",wait_until="domcontentloaded",timeout=90000)
+        page.locator(".cat-card").first.wait_for(state="visible",timeout=25000)
+        catalog=page.locator("body").inner_text().replace(chr(160)," ")
+        assert all(x.casefold() in catalog.casefold() for x in paused_names+("Viện dưỡng lão Thái Thượng Hoàng",)),(width,"catalogue project missing")
         # The three dossier cards must be tested through actual clicks, not just matching hrefs.
         for label,route in [("Kiến trúc & hành trình","home"),("Dữ liệu & vận hành","data"),("Kiểm soát y khoa & pháp lý","legal")]:
             page.goto(base+"?site=catalog&page=home&lang=vi",wait_until="domcontentloaded",timeout=90000)
