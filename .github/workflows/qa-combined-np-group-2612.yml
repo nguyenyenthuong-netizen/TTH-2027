@@ -67,7 +67,7 @@ jobs:
                 pg.goto(f'http://127.0.0.1:8765/?site=group&page={route}&lang=vi',wait_until='domcontentloaded')
                 pg.locator('main h1').first.wait_for(state='visible',timeout=25000)
                 pg.wait_for_timeout(250)
-                txt=pg.locator('main').inner_text()
+                txt=pg.locator('#app').inner_text()
                 if any(p.casefold() in txt.casefold() for p in paused):errors.append(f'Group {route}/{width} includes paused projects')
                 if route=='clinical-capacity' and not all(x in txt for x in ['Nguyên Phúc','Thái Thượng Hoàng']):errors.append('Group active brand lost')
                 if pg.locator('#specialist-layout-lock-2612').count()!=1:errors.append('layout lock missing')
