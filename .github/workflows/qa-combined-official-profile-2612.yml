@@ -1,0 +1,73 @@
+name: QA combined official catalogue profile layout
+on:
+  push:
+    branches: [qa-catalogue-official-2612-combined]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [bach, tri, chau, thao, tam]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check playwright==1.55.0 Pillow
+      - run: node pages-overrides/catalog/kien-truc-thuong-hieu-final/build.mjs /tmp/tth-catalog
+      - name: Verify each existing illustrative profile safely
+        env:
+          SITE: ${{ matrix.site }}
+        run: |
+          cd /tmp/tth-catalog
+          python - <<'PY'
+          import functools,http.server,threading,json,os
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=Path('.').resolve()))
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          base=f'http://127.0.0.1:{server.server_port}/';site=os.environ['SITE'];out=Path('/tmp/profile-qa');out.mkdir(exist_ok=True)
+          records=[];errors=[]
+          with sync_playwright() as p:
+              b=p.chromium.launch(channel='chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+              for width in [1440,390]:
+                  pg=b.new_page(viewport={'width':width,'height':900})
+                  pg.goto(base+f'?site={site}&page=doctors&lang=vi',wait_until='domcontentloaded',timeout=90000)
+                  pg.locator('.dr-grid .dr-card').first.wait_for(state='visible',timeout=25000)
+                  profiles=pg.locator("main .dr-card .dr-actions a[href^='#med-doctor-']").evaluate_all("(xs)=>[...new Set(xs.map(a=>a.getAttribute('href').slice(1)))]")
+                  assert len(profiles)==(3 if site=='bach' else 2),(site,profiles)
+                  for route in profiles:
+                      try:
+                          pg.goto(base+f'?site={site}&page={route}&lang=vi',wait_until='domcontentloaded',timeout=90000)
+                          h=pg.locator('[data-paused-specialty-profile]');h.wait_for(state='visible',timeout=25000)
+                          pg.locator('[data-paused-demo-cta]').wait_for(state='visible',timeout=25000)
+                          d=pg.evaluate("""()=>{const h=document.querySelector('[data-paused-specialty-profile]'),t=h.querySelector('.paused-profile-top'),l=t.querySelector('.doctor-photo-cta-stack'),p=l.querySelector('.dr-photo-frame'),i=p.querySelector('img'),a=l.querySelector('[data-paused-demo-cta]'),c=t.querySelector('.paused-profile-copy'),s=c.querySelector('.dr-schedule'),r=e=>{let b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height}},style=getComputedStyle(a);return {photo:r(p),image:r(i),fit:getComputedStyle(i).objectFit,loaded:i.complete&&i.naturalWidth>0,cta:r(a),color:style.color,bg:style.backgroundColor,ctaText:a.innerText,copy:r(c),schedule:r(s),left:r(l),demo:h.querySelector('.dr-demo').innerText,heading:c.querySelector('h1').innerText,forms:h.querySelectorAll('form,input[type=submit]').length,related:!!h.querySelector('.dr-related'),rail:[...document.querySelectorAll('[data-tth-rail-owned],.sp-rail')].filter(e=>e.getClientRects().length).length,overflow:document.documentElement.scrollWidth>innerWidth+3,primary:h.querySelectorAll('.paused-profile-top .dr-photo-frame').length,allSchedules:h.querySelectorAll('.dr-schedule').length}}""")
+                          assert d['loaded'] and d['fit']=='contain' and abs(d['photo']['w']/d['photo']['h']-.8)<.03 and d['photo']['w']>=235,(route,width,'portrait',d)
+                          assert not d['overflow'] and d['primary']==1 and d['allSchedules']==1 and d['related'] and d['forms']==0 and 'minh họa' in d['demo'].lower() and 'giả lập' in d['heading'].lower(),(route,width,'safety',d)
+                          assert d['cta']['h']>=42 and abs(d['cta']['w']-d['photo']['w'])<5 if width==1440 else d['cta']['h']>=42,(route,width,'cta',d)
+                          if width==1440: assert d['photo']['x']<d['copy']['x'] and d['schedule']['x']>=d['copy']['x'] and abs(d['left']['h']-d['copy']['h'])<3 and d['rail'],(route,width,'columns',d)
+                          else: assert d['photo']['w']>=260 and d['copy']['y']>d['photo']['y'] and d['cta']['y']>d['schedule']['y'],(route,width,'mobile',d)
+                          assert d['color']=='rgb(255, 255, 255)' and d['bg']!='rgba(0, 0, 0, 0)',(route,width,'contrast',d)
+                          old=pg.url;pg.locator('[data-paused-demo-cta]').click();assert pg.url==old,(route,width,'CTA must not send or navigate')
+                          s=h.locator('.dr-schedule');s.locator('button[data-dr-day]').nth(1).click();s.locator('button[data-dr-time]').first.click()
+                          assert 'Chưa gửi yêu cầu' in s.locator('.dr-choice').inner_text() and s.locator('form,input,[type=submit]').count()==0,(route,width,'no real booking')
+                          d.update(site=site,width=width,route=route);records.append(d)
+                          print('PASS',site,width,route,d['photo'],d['bg'],flush=True)
+                          pg.screenshot(path=str(out/f'{site}-{width}-{route}-full.png'),full_page=True,animations='disabled')
+                          h.locator('.paused-profile-top').screenshot(path=str(out/f'{site}-{width}-{route}-lead.png'),animations='disabled')
+                      except Exception as e:
+                          errors.append((site,width,route,str(e)));print('FAIL',site,width,route,str(e),flush=True);pg.screenshot(path=str(out/f'{site}-{width}-{route}-failure.png'),full_page=True,animations='disabled')
+                  pg.close()
+              b.close()
+          (out/'results.json').write_text(json.dumps({'passed':records,'errors':errors},ensure_ascii=False,indent=2))
+          assert not errors,errors
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paused-profile-final-${{ matrix.site }}
+          path: /tmp/profile-qa
