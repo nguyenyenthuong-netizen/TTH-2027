@@ -328,9 +328,10 @@ html body #app#app#app main[data-hc58-specialty] nav[aria-label="Trong trang"]{a
 html body #app#app#app main[data-hc58-specialty] nav[aria-label="Trong trang"]>.chip{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;min-height:44px!important;height:auto!important;line-height:1.35!important;padding:8px 16px!important;text-align:center!important;white-space:normal!important}
 @media(min-width:981px){
  html body #app#app#app main[data-hc58-specialty]{--hc58-common-shell-width:min(100%,1810px,calc(100vw - var(--tth-website-left-gap,104px) - var(--tth-website-cta-gap,104px)))}
- html body #app#app#app main[data-hc58-specialty] .hc58-detail-layout{padding-left:24px!important;padding-right:68px!important}
- html body #app#app#app main[data-hc58-specialty] .hc58-pagehead{padding-left:max(24px,calc((100% - var(--hc58-common-shell-width))/2 + 24px))!important;padding-right:max(68px,calc((100% - var(--hc58-common-shell-width))/2 + 68px))!important}
+ html body #app#app#app main[data-hc58-specialty] .hc58-detail-layout{padding-left:24px!important;padding-right:var(--hc58-common-right-inset,24px)!important}
+ html body #app#app#app main[data-hc58-specialty] .hc58-pagehead{padding-left:max(24px,calc((100% - var(--hc58-common-shell-width))/2 + 24px))!important;padding-right:max(var(--hc58-common-right-inset,24px),calc((100% - var(--hc58-common-shell-width))/2 + var(--hc58-common-right-inset,24px)))!important}
 }
+@media(min-width:981px) and (max-width:1399px){body:has(.fab.tth-cta-fixed[data-collapsed="false"]) #app main[data-hc58-specialty]{--hc58-common-right-inset:68px}}
 `;
 let specialtySizingCount=0;
 for(const route of Object.keys(compiled)){if(!/^ChuyenKhoa_(?!DanhSach)|^TimMach_/i.test(route))continue;const d=new JSDOM(compiled[route]);if(!d.window.document.querySelector('#tpl')?.content.querySelector('main[data-hc58-specialty]'))throw Error('No approved specialty layout: '+route);const style=d.window.document.createElement('style');style.id='hc58-common-sizing-2612';style.textContent=specialtySizingCss;d.window.document.head.append(style);compiled[route]=d.serialize();d.window.close();specialtySizingCount++;}
