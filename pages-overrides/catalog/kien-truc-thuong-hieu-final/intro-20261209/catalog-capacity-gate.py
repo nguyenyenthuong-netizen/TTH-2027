@@ -249,8 +249,22 @@ with sync_playwright() as p:
             links=visible_cards.locator(".dr-actions a").all_inner_texts()
             assert sum("Xem hồ sơ" in x for x in links)==visible_cards.count() and sum("Đặt lịch" in x for x in links)==visible_cards.count(),(site,width,"doctor CTA wording")
             profiles=page.locator("main .dr-card .dr-actions a[href^='#med-doctor-']").evaluate_all("(els)=>[...new Set(els.map(e=>e.getAttribute('href')))]")
-            count={"bach":3,"tri":2,"chau":2,"thao":2,"phuc":5,"tam":2,"tth":6}[site]
+            count={"bach":3,"tri":2,"chau":2,"thao":2,"phuc":6,"tam":2,"tth":6}[site]
             assert len(profiles)==count,(site,width,"lost doctor profiles",profiles)
+            if site=="phuc":
+                # Six existing sourced identities: five directory records plus one archive.
+                # The sixth record (med-doctor-5) is BS Ngô Đức Dật, mentioned in the
+                # hospital's official Cơ xương khớp publication:
+                # https://www.benhvienyhctnguyenphuc.vn/tin-tuc/cuoc-thi-giao-luu-van-nghe-trao-giai-co-tuong
+                # https://www.benhvienyhctnguyenphuc.vn/tin-tuc/to-chuc-sinh-hoat-khoa-hoc-chuyen-de-thang-102025
+                # Do not infer his present role; the card keeps its confirmation caveat.
+                expected_phuc={"#med-doctor-0":"Nguyễn Văn Bảo","#med-doctor-1":"Đinh Thanh Thường","#med-doctor-2":"Nguyễn Đức Toàn","#med-doctor-3":"Dương Thị Khánh Linh","#med-doctor-4":"Nguyễn Thị Liên","#med-doctor-5":"Ngô Đức Dật"}
+                assert set(profiles)==set(expected_phuc),(site,width,"unexpected doctor identity route",profiles)
+                for route,name in expected_phuc.items():
+                    name_text=page.locator("main .dr-card .dr-actions a[href='"+route+"']").first.evaluate("a=>a.closest('.dr-card').innerText")
+                    assert name in name_text.replace(chr(160)," "),(site,width,route,"doctor identity mismatch",name_text)
+                    if route=="#med-doctor-5":
+                        assert "tình trạng hiện tại cần xác nhận" in name_text.casefold(),(site,width,route,"unconfirmed status caveat missing",name_text)
             for profile in profiles:
                 page.goto(base+f"?site={site}&page={profile[1:]}&lang=vi",wait_until="domcontentloaded",timeout=90000)
                 facts=page.locator("main .dr-facts")
