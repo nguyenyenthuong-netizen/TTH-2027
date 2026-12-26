@@ -167,7 +167,8 @@ function restorePrimaryPortraitContain2612(input){
  const originals=[
   '.thh-profile-top .ttinside-portrait img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center top!important}',
   '.np-std-profile-top .np-roster-photo img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center top!important}',
-  '.np-std-profile-top .np-roster-photo img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center top!important;}'
+  '.np-std-profile-top .np-roster-photo img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center top!important;}',
+  ':is(.thh-profile-top,.np-std-profile-top)>.dr-profile-lead:has(>.doctor-photo-cta-stack)>.doctor-photo-cta-stack>:is(.ttinside-portrait,.dr-photo-frame,.np-roster-photo)>img{width:100%!important;height:100%!important;aspect-ratio:4/5!important;object-fit:cover!important;object-position:center top!important;max-height:none!important}'
  ];
  let output=input;
  for(const original of originals){
@@ -178,7 +179,7 @@ function restorePrimaryPortraitContain2612(input){
  let reverted=output;
  for(const original of originals)reverted=reverted.replace(original.replace('object-fit:cover!important;object-position:center top!important','object-fit:contain!important;object-position:center center!important'),original);
  if(reverted!==input)throw Error('Unexpected change outside exact primary portrait rules');
- console.log('25/12 portrait restore: THH/NP primary images only, 3 scoped CSS rules; original lock hash unchanged');
+ console.log('25/12 portrait restore: THH/NP primary images only, 4 scoped CSS rules; original lock hash unchanged');
  return output;
 }
 
