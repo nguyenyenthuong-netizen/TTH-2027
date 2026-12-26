@@ -1,0 +1,93 @@
+name: QA combined NP widths, stable THH and Group scope
+on:
+  push:
+    branches: [qa-catalogue-official-2612-combined]
+    paths: ['.github/workflows/qa-combined-np-group-2612.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build isolated candidate
+        run: node pages-overrides/catalog/kien-truc-thuong-hieu-final/build.mjs /tmp/tth-np-catalog
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install QA browser
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Verify exact geometry and links
+        shell: bash
+        run: |
+          mkdir -p /tmp/np-width-results
+          python -m http.server 8765 --directory /tmp/tth-np-catalog >/tmp/np-server.log 2>&1 &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          import json
+          out=Path('/tmp/np-width-results')
+          routes=['home','services','med-service-100','service-catalogue','doctors','med-doctor-0','med-doctor-1','med-doctor-2','med-doctor-3','med-doctor-4','med-doctor-5','offer-programs','offer-demo-0','np-package-review','care-neck-package','health-programs','np-health-program-example-current-0','med-book']
+          records=[]
+          errors=[]
+          js="""() => {const rt=document.querySelector('#app .pagebody.sp-inner.sp-editorial[data-tth-rail-layout]'),w=e=>Math.round(e.getBoundingClientRect().width*100)/100;const card=document.querySelector('#app [data-np-std-compact-profile] .np-std-profile-top .np-roster-photo'),frame=card?.getBoundingClientRect();const copy=rt?.querySelector(':scope>.sp-copy'),rail=rt?.querySelector(':scope>.sp-rail');return{title:document.querySelector('#app h1')?.innerText||'',root:w(document.querySelector('#app')),outer:rt?w(rt):null,copy:copy?w(copy):null,rail:rail?w(rail):null,gap:rt?getComputedStyle(rt).columnGap:null,picture:frame?[frame.width,frame.height]:null,related:[...document.querySelectorAll('#app .np-roster-card,.np-std-doctor-card')].map(x=>x.querySelector('h3')?.innerText||'').filter(Boolean),overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,forms:document.querySelectorAll('#app form').length}}"""
+          with sync_playwright() as p:
+            browser=p.chromium.launch(headless=True)
+            for width in (1440,390):
+              pg=browser.new_page(viewport={'width':width,'height':900})
+              for site,route in [('phuc',r) for r in routes]+[('tth','med-doctor-0'),('tth','doctors')]:
+                pg.goto(f'http://127.0.0.1:8765/?site={site}&page={route}&lang=vi',wait_until='domcontentloaded',timeout=45000)
+                pg.locator('#app h1').first.wait_for(state='visible',timeout=20000)
+                pg.wait_for_timeout(500)
+                d=pg.evaluate(js);d.update(site=site,route=route,width=width);records.append(d)
+                if d['overflow']>1:errors.append(f'{site}/{route}/{width}: horizontal overflow')
+                if site=='phuc' and d['outer'] and width==1440:
+                  if abs(d['rail']-240)>1 or abs(d['outer']-d['copy']-d['rail']-30)>1: errors.append(f'{route}/{width}: width {d}')
+                if site=='phuc' and d['outer'] and width==390 and d['copy'] and d['rail'] and abs(d['copy']-d['rail'])>2:errors.append(f'{route}/{width}: not stacked')
+                if d['picture'] and abs(d['picture'][0]/d['picture'][1]-.8)>.015: errors.append(f'{route}/{width}: portrait ratio {d["picture"]}')
+                if route in ['home','med-doctor-0','doctors','offer-programs','services','health-programs','med-service-100']:
+                  pg.screenshot(path=str(out/f'{site}-{route}-{width}.png'),full_page=False,animations='disabled')
+              # Actual booking click from NP home card, no patient data or submission.
+              pg.goto('http://127.0.0.1:8765/?site=phuc&page=home&lang=vi',wait_until='domcontentloaded')
+              card=pg.locator('article.np-roster-card').filter(has_text='Nguyễn Văn Bảo').first
+              card.get_by_role('link',name='Đặt lịch',exact=True).click()
+              pg.locator('#app form').wait_for(state='visible',timeout=20000)
+              selected=pg.locator('#app form select').first.locator('option:checked').inner_text()
+              records.append(dict(site='phuc',route='booking-from-home',width=width,selected=selected))
+              if 'Nguyễn Văn Bảo' not in selected:errors.append('wrong doctor booking prefill')
+              # Retain exact Group scope and the complete project catalogue. THH lock remains official.
+              paused=['Nguyên Bách','Nguyên Trí','Nguyên Châu','Nguyên Thảo','Nguyên Tâm']
+              for route in ['clinical-capacity','brands','network','field-specialty']:
+                pg.goto(f'http://127.0.0.1:8765/?site=group&page={route}&lang=vi',wait_until='domcontentloaded')
+                pg.locator('main h1').first.wait_for(state='visible',timeout=25000)
+                pg.wait_for_timeout(250)
+                txt=pg.locator('main').inner_text()
+                if any(p.casefold() in txt.casefold() for p in paused):errors.append(f'Group {route}/{width} includes paused projects')
+                if route=='clinical-capacity' and not all(x in txt for x in ['Nguyên Phúc','Thái Thượng Hoàng']):errors.append('Group active brand lost')
+                if pg.locator('#specialist-layout-lock-2612').count()!=1:errors.append('layout lock missing')
+              pg.goto('http://127.0.0.1:8765/?site=catalog&page=home&lang=vi',wait_until='domcontentloaded')
+              pg.locator('.cat-card').first.wait_for(state='visible',timeout=20000)
+              if not all(x in pg.locator('body').inner_text() for x in paused+['Viện dưỡng lão Thái Thượng Hoàng']):errors.append('catalogue project missing')
+              pg.goto('http://127.0.0.1:8765/?site=tth&page=home&lang=vi',wait_until='domcontentloaded')
+              pg.locator('.tth-mast-v3-frame').wait_for(state='visible',timeout=20000)
+              if pg.locator('footer a[href*="elder"]').count()!=0:errors.append('THH elder footer link returned')
+              if pg.locator('[data-paused-specialty-profile]').count()!=0:errors.append('paused profile patch touched THH')
+              pg.screenshot(path=str(out/f'tth-home-lock-{width}.png'),full_page=False,animations='disabled')
+              pg.close()
+            browser.close()
+          (out/'results.json').write_text(json.dumps({'records':records,'errors':errors},ensure_ascii=False,indent=2))
+          print(json.dumps({'tested':len(records),'errors':errors},ensure_ascii=False))
+          if errors:raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: NP-layout-1440-390
+          path: /tmp/np-width-results/
+          retention-days: 7
