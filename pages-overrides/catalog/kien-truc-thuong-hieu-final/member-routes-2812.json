@@ -1,0 +1,501 @@
+{
+  "winmed-xem-truoc": [
+    [
+      "trang-chu",
+      "Trang thiết bị y tế trọn vòng đời",
+      ""
+    ],
+    [
+      "giai-phap",
+      "Giải pháp theo lĩnh vực",
+      "gp"
+    ],
+    [
+      "linh-vuc-nha-khoa",
+      "Nha khoa",
+      "gp"
+    ],
+    [
+      "linh-vuc-tham-my",
+      "Thẩm mỹ và spa",
+      "gp"
+    ],
+    [
+      "linh-vuc-phong-mo",
+      "Phòng mổ",
+      "gp"
+    ],
+    [
+      "linh-vuc-khi-y-te",
+      "Hệ thống khí y tế",
+      "gp"
+    ],
+    [
+      "linh-vuc-phcn",
+      "Phục hồi chức năng",
+      "gp"
+    ],
+    [
+      "benh-vien-moi",
+      "Trang bị bệnh viện mới",
+      "gp"
+    ],
+    [
+      "san-pham",
+      "Sản phẩm",
+      "sp"
+    ],
+    [
+      "sp-zepu-zd1",
+      "Máy chuyển động rung sóng đứng ZEPU ZD1",
+      "sp"
+    ],
+    [
+      "sp-zepu-sg3",
+      "Hệ thống luyện tập chi trên và nhận thức bằng hình ảnh ZEPU SG3",
+      "sp"
+    ],
+    [
+      "sp-bang-ot",
+      "Bảng OT kỹ thuật số và hệ thống luyện tập",
+      "sp"
+    ],
+    [
+      "sp-ban-mo-et800",
+      "Bàn mổ điện thủy lực đa năng Techartmed ET800",
+      "sp"
+    ],
+    [
+      "sp-ban-mo-om6n",
+      "Bàn mổ chỉnh điện Uzumcu OM-6N",
+      "sp"
+    ],
+    [
+      "sp-den-mo-exled5500",
+      "Đèn LED treo trần 1 nhánh 51 bóng Zenva EXLED5500",
+      "sp"
+    ],
+    [
+      "sp-tru-khi-ex50",
+      "Trụ khí treo trần Zenva EX-50",
+      "sp"
+    ],
+    [
+      "sp-body-jet",
+      "Hệ thống hút mỡ hỗ trợ tia nước Body-Jet",
+      "sp"
+    ],
+    [
+      "sp-implant-m3",
+      "Implant M3",
+      "sp"
+    ],
+    [
+      "sp-implant-m2",
+      "Implant M2",
+      "sp"
+    ],
+    [
+      "sp-implant-msdi",
+      "Implant MSDI",
+      "sp"
+    ],
+    [
+      "sp-demdetect",
+      "Máy dò implant DemDetect",
+      "sp"
+    ],
+    [
+      "sp-coxo-cx235",
+      "Tay khoan implant Coxo CX235",
+      "sp"
+    ],
+    [
+      "sp-mac-cai-venus",
+      "Mắc cài kim loại Venus Series",
+      "sp"
+    ],
+    [
+      "sp-cl-sinus-kit",
+      "Bộ nâng xoang C&L Sinus Kit",
+      "sp"
+    ],
+    [
+      "sp-osteon-xeno",
+      "Vật liệu ghép xương Osteon Xeno",
+      "sp"
+    ],
+    [
+      "sp-surgident",
+      "Bộ nong chẻ xương đa năng Surgident",
+      "sp"
+    ],
+    [
+      "dich-vu",
+      "Dịch vụ kỹ thuật",
+      "dv"
+    ],
+    [
+      "yeu-cau-ky-thuat",
+      "Gửi yêu cầu kỹ thuật",
+      "dv"
+    ],
+    [
+      "du-an",
+      "Dự án",
+      "da"
+    ],
+    [
+      "gioi-thieu",
+      "Về Winmed",
+      "gt"
+    ],
+    [
+      "doi-tac",
+      "Hãng đối tác",
+      "gt"
+    ],
+    [
+      "tin-tuc",
+      "Kiến thức và tin tức",
+      "tt"
+    ],
+    [
+      "kt-chon-ban-mo",
+      "Hướng dẫn chọn bàn mổ phù hợp chuyên khoa",
+      "tt"
+    ],
+    [
+      "kt-khi-y-te-co-ban",
+      "Hệ thống khí y tế trong bệnh viện: những điều cần biết",
+      "tt"
+    ],
+    [
+      "kt-bao-duong-phong-mo",
+      "Bảo dưỡng định kỳ thiết bị phòng mổ",
+      "tt"
+    ],
+    [
+      "bao-gia",
+      "Yêu cầu báo giá",
+      "bg"
+    ],
+    [
+      "trinh-dien",
+      "Đặt lịch trình diễn thiết bị",
+      "dv"
+    ],
+    [
+      "tai-lieu",
+      "Yêu cầu tài liệu kỹ thuật",
+      "dv"
+    ],
+    [
+      "tuyen-dung",
+      "Tuyển dụng",
+      "gt"
+    ],
+    [
+      "viec-lam-ky-su-thiet-bi-y-te",
+      "Kỹ sư thiết bị y tế",
+      "gt"
+    ],
+    [
+      "viec-lam-kinh-doanh-nha-khoa",
+      "Chuyên viên kinh doanh nha khoa",
+      "gt"
+    ],
+    [
+      "viec-lam-kinh-doanh-du-an-benh-vien",
+      "Chuyên viên kinh doanh dự án bệnh viện",
+      "gt"
+    ],
+    [
+      "viec-lam-ky-thuat-vien-khi-y-te",
+      "Kỹ thuật viên khí y tế",
+      "gt"
+    ],
+    [
+      "hoi-dap",
+      "Câu hỏi thường gặp",
+      "hd"
+    ],
+    [
+      "thong-tin-doanh-nghiep",
+      "Thông tin doanh nghiệp",
+      "gt"
+    ],
+    [
+      "lien-he",
+      "Liên hệ",
+      "lh"
+    ],
+    [
+      "bao-hanh",
+      "Chính sách bảo hành",
+      "dv"
+    ],
+    [
+      "doi-tra",
+      "Chính sách đổi trả",
+      "cs"
+    ],
+    [
+      "giao-nhan",
+      "Chính sách giao nhận, thanh toán",
+      "cs"
+    ],
+    [
+      "bao-mat",
+      "Chính sách bảo vệ dữ liệu cá nhân",
+      "cs"
+    ],
+    [
+      "dieu-khoan",
+      "Điều khoản sử dụng",
+      "cs"
+    ],
+    [
+      "khach-hang",
+      "Khách hàng và giải pháp theo phân khúc",
+      "gp"
+    ],
+    [
+      "nang-luc",
+      "Năng lực và pháp lý",
+      "gt"
+    ],
+    [
+      "ho-so-thau",
+      "Hồ sơ phục vụ đấu thầu",
+      "dv"
+    ],
+    [
+      "hop-tac",
+      "Hợp tác phân phối",
+      "gt"
+    ],
+    [
+      "danh-cho-dau-thau",
+      "Dành cho bộ phận đấu thầu, mua sắm",
+      "dc"
+    ],
+    [
+      "danh-cho-giam-doc",
+      "Dành cho ban giám đốc bệnh viện, phòng khám",
+      "dc"
+    ],
+    [
+      "danh-cho-chu-dau-tu",
+      "Dành cho chủ đầu tư dự án bệnh viện mới",
+      "dc"
+    ],
+    [
+      "danh-cho-bac-si",
+      "Dành cho bác sĩ, người sử dụng",
+      "dc"
+    ],
+    [
+      "danh-cho-ky-su",
+      "Dành cho kỹ sư thiết bị, phòng vật tư",
+      "dc"
+    ],
+    [
+      "danh-cho-hang",
+      "Dành cho hãng sản xuất, đối tác",
+      "dc"
+    ]
+  ],
+  "tue-duc-thien-xem-truoc": [
+    [
+      "trang-chu",
+      "Tư vấn, thiết kế, thi công công trình y tế",
+      ""
+    ],
+    [
+      "linh-vuc",
+      "Dịch vụ",
+      "lv"
+    ],
+    [
+      "dv-lap-du-an",
+      "Tư vấn lập dự án, quy hoạch công năng",
+      "lv"
+    ],
+    [
+      "dv-thiet-ke",
+      "Thiết kế kiến trúc, kết cấu, cơ điện công trình y tế",
+      "lv"
+    ],
+    [
+      "dv-khu-chuyen-biet",
+      "Thiết kế, thi công khu chuyên biệt",
+      "lv"
+    ],
+    [
+      "dv-quan-ly-du-an",
+      "Quản lý dự án",
+      "lv"
+    ],
+    [
+      "dv-giam-sat",
+      "Giám sát thi công",
+      "lv"
+    ],
+    [
+      "dv-cai-tao",
+      "Cải tạo bệnh viện đang vận hành",
+      "lv"
+    ],
+    [
+      "loai-cong-trinh",
+      "Loại công trình",
+      "da"
+    ],
+    [
+      "du-an",
+      "Dự án",
+      "da"
+    ],
+    [
+      "quy-trinh",
+      "Quy trình làm việc",
+      "gt"
+    ],
+    [
+      "chuyen-mon",
+      "Góc chuyên môn",
+      "cm"
+    ],
+    [
+      "cm-khoi-phau-thuat",
+      "Nguyên tắc thiết kế khối phẫu thuật",
+      "cm"
+    ],
+    [
+      "cm-kiem-soat-nhiem-khuan",
+      "Thiết kế kiểm soát nhiễm khuẩn trong bệnh viện",
+      "cm"
+    ],
+    [
+      "cm-cai-tao-dang-van-hanh",
+      "Cải tạo bệnh viện khi vẫn đang khám, chữa bệnh",
+      "cm"
+    ],
+    [
+      "cm-dau-tu-phong-kham",
+      "Các bước chuẩn bị đầu tư phòng khám, bệnh viện tư nhân",
+      "cm"
+    ],
+    [
+      "gioi-thieu",
+      "Về Tuệ Đức Thiện",
+      "gt"
+    ],
+    [
+      "tu-van",
+      "Yêu cầu tư vấn dự án",
+      "tv"
+    ],
+    [
+      "ho-so-nang-luc",
+      "Hồ sơ năng lực",
+      "gt"
+    ],
+    [
+      "nha-cung-cap",
+      "Đăng ký nhà cung cấp",
+      "gt"
+    ],
+    [
+      "tuyen-dung",
+      "Tuyển dụng",
+      "gt"
+    ],
+    [
+      "viec-lam-kien-truc-su-thiet-ke-y-te",
+      "Kiến trúc sư thiết kế công trình y tế",
+      "gt"
+    ],
+    [
+      "viec-lam-ky-su-co-dien-mep",
+      "Kỹ sư cơ điện (MEP)",
+      "gt"
+    ],
+    [
+      "viec-lam-ky-su-giam-sat-thi-cong",
+      "Kỹ sư giám sát thi công",
+      "gt"
+    ],
+    [
+      "viec-lam-chuyen-vien-du-toan",
+      "Chuyên viên dự toán",
+      "gt"
+    ],
+    [
+      "hoi-dap",
+      "Câu hỏi thường gặp",
+      "hd"
+    ],
+    [
+      "thong-tin-doanh-nghiep",
+      "Thông tin doanh nghiệp",
+      "gt"
+    ],
+    [
+      "lien-he",
+      "Liên hệ",
+      "lh"
+    ],
+    [
+      "bao-mat",
+      "Chính sách bảo vệ dữ liệu cá nhân",
+      "cs"
+    ],
+    [
+      "dieu-khoan",
+      "Điều khoản sử dụng",
+      "cs"
+    ],
+    [
+      "khach-hang",
+      "Khách hàng và phân khúc",
+      "gt"
+    ],
+    [
+      "nang-luc",
+      "Năng lực và pháp lý",
+      "gt"
+    ],
+    [
+      "hop-tac",
+      "Hợp tác cùng Tuệ Đức Thiện",
+      "gt"
+    ],
+    [
+      "danh-cho-chu-dau-tu",
+      "Dành cho chủ đầu tư, nhà đầu tư",
+      "dc"
+    ],
+    [
+      "danh-cho-giam-doc",
+      "Dành cho ban giám đốc bệnh viện đang vận hành",
+      "dc"
+    ],
+    [
+      "danh-cho-ban-qlda",
+      "Dành cho ban quản lý dự án, bộ phận đấu thầu",
+      "dc"
+    ],
+    [
+      "danh-cho-chuyen-mon",
+      "Dành cho bác sĩ, điều dưỡng, khoa kiểm soát nhiễm khuẩn",
+      "dc"
+    ],
+    [
+      "danh-cho-nha-thau",
+      "Dành cho nhà thầu, nhà cung cấp",
+      "dc"
+    ]
+  ]
+}

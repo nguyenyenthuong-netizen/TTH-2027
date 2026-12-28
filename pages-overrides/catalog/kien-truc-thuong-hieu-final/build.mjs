@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { inflateSync } from 'node:zlib';
+import { appendMemberCatalogue } from './member-catalogue-2812.mjs';
 import { prepareDirectoryLayout, prepareElderSupportDialog, prepareMenuAndFilters, prepareNavigationContent, prepareUtilityLayout } from './navigation-build.mjs';
 const base=dirname(fileURLToPath(import.meta.url));
 const previous=execFileSync('unzip',['-p',join(base,'website.zip'),'index.html'],{maxBuffer:64*1024*1024});
@@ -68,9 +69,11 @@ if(headEnd<0||!html.includes('demo-figure'))throw Error('Missing expected websit
 const navigation = '<script id="tth-central-navigation">'+readFileSync(join(base,'navigation.js'),'utf8')+'</script>';
 const legacyPolicy = routingPolicy.replace("document.addEventListener('click',click,true);",'');
 const assistant = readFileSync(join(base, 'assistant-ui.html'), 'utf8').trim();
-const output=Buffer.from(html.slice(0,headEnd)+imagePolicy+navigation+legacyPolicy+assistant+html.slice(headEnd),'utf8');
+const baseline=Buffer.from(html.slice(0,headEnd)+imagePolicy+navigation+legacyPolicy+assistant+html.slice(headEnd),'utf8');
+if(sha(baseline)!=='0cee53a64870a6c2a7c8de3e10d0fc86d3364bf66471c64f2d2dc1013a1dabe8')throw Error('Unapproved catalogue baseline');
+const output=appendMemberCatalogue(baseline);
 mkdirSync(destination,{recursive:true});writeFileSync(join(destination,'index.html'),output);
 console.log(`Published ${output.length} bytes; sha256 ${sha(output)}; base verified ${digest}`);
 
 // Reconstruct the approved public introduction release, with a pinned source checksum.
-await import('./intro-20261209/build-intro.mjs');
+if(process.env.TTH_CATALOG_ONLY!=='1') await import('./intro-20261209/build-intro.mjs');
